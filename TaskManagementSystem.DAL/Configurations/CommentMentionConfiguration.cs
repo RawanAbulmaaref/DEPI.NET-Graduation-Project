@@ -8,28 +8,31 @@ public class CommentMentionConfiguration : IEntityTypeConfiguration<CommentMenti
 {
     public void Configure(EntityTypeBuilder<CommentMention> builder)
     {
-        // Table
-        builder.ToTable("CommentMentions");
 
-        // Composite Primary Key
-        builder.HasKey(cm => new { cm.CommentId, cm.UserId });
+       // Table
+builder.ToTable("CommentMentions");
 
-        // Properties
-        builder.Property(cm => cm.CommentId)
-               .IsRequired();
+// Composite Primary Key
+builder.HasKey(cm => new { cm.CommentId, cm.UserId });
 
-        builder.Property(cm => cm.UserId)
-               .IsRequired()
-               .HasMaxLength(450);
+// Properties
+builder.Property(cm => cm.CommentId)
+       .IsRequired();
 
-        // Comment Relationship
-        builder.HasOne(cm => cm.Comment)
-               .WithMany()
-               .HasForeignKey(cm => cm.CommentId);
+builder.Property(cm => cm.UserId)
+       .IsRequired()ٍ
+       .HasMaxLength(450);
 
-        // User Relationship
-        builder.HasOne(cm => cm.User)
-               .WithMany()
-               .HasForeignKey(cm => cm.UserId);
+// Comment Relationship
+builder.HasOne(cm => cm.Comment)
+       .WithMany()
+       .HasForeignKey(cm => cm.CommentId)
+       .OnDelete(DeleteBehavior.Cascade);
+
+// User Relationship
+builder.HasOne(cm => cm.User)
+       .WithMany()
+       .HasForeignKey(cm => cm.UserId)
+       .OnDelete(DeleteBehavior.Restrict);
     }
 }
