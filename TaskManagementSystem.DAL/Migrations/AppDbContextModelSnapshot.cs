@@ -165,16 +165,19 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("ActionType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<int?>("EntityId")
                         .HasColumnType("int");
 
                     b.Property<string>("EntityName")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("NewValues")
                         .HasColumnType("nvarchar(max)");
@@ -192,6 +195,7 @@ namespace TaskManagementSystem.DAL.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UserId")
+                        .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
@@ -202,7 +206,7 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("ActivityLogEntries");
+                    b.ToTable("ActivityLogEntries", (string)null);
                 });
 
             modelBuilder.Entity("TaskManagementSystem.Domain.Entities.ApplicationUser", b =>
@@ -306,7 +310,8 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("ContentType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<byte[]>("FileContent")
                         .IsRequired()
@@ -314,7 +319,8 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("FileName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<long>("FileSizeBytes")
                         .HasColumnType("bigint");
@@ -327,6 +333,7 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("UploadedById")
                         .IsRequired()
+                        .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
@@ -337,7 +344,10 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.HasIndex("UploadedById");
 
-                    b.ToTable("Attachments");
+                    b.ToTable("Attachments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Attachments_TaskOrComment", "([TaskId] IS NOT NULL AND [CommentId] IS NULL) OR ([TaskId] IS NULL AND [CommentId] IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("TaskManagementSystem.Domain.Entities.AutomationRule", b =>
@@ -526,6 +536,7 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("AuthorId")
                         .IsRequired()
+                        .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Content")
@@ -552,7 +563,7 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.HasIndex("TaskId");
 
-                    b.ToTable("Comments");
+                    b.ToTable("Comments", (string)null);
                 });
 
             modelBuilder.Entity("TaskManagementSystem.Domain.Entities.CommentMention", b =>
@@ -561,6 +572,7 @@ namespace TaskManagementSystem.DAL.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("UserId")
+                        .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("CommentId", "UserId");
@@ -781,17 +793,20 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("MessageText")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<int?>("TaskId")
                         .HasColumnType("int");
 
                     b.Property<string>("Type")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("UserId")
                         .IsRequired()
+                        .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
@@ -802,7 +817,7 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("TaskManagementSystem.Domain.Entities.NotificationChannel", b =>
@@ -815,7 +830,8 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("Channel")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<int>("NotificationId")
                         .HasColumnType("int");
@@ -824,7 +840,7 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.HasIndex("NotificationId");
 
-                    b.ToTable("NotificationChannels");
+                    b.ToTable("NotificationChannels", (string)null);
                 });
 
             modelBuilder.Entity("TaskManagementSystem.Domain.Entities.NotificationPreference", b =>
@@ -837,7 +853,8 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("DigestFrequency")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<bool>("EmailEnabled")
                         .HasColumnType("bit");
@@ -847,20 +864,23 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("NotificationType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int?>("ReminderLeadMinutes")
                         .HasColumnType("int");
 
                     b.Property<string>("UserId")
                         .IsRequired()
+                        .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "NotificationType")
+                        .IsUnique();
 
-                    b.ToTable("NotificationPreferences");
+                    b.ToTable("NotificationPreferences", (string)null);
                 });
 
             modelBuilder.Entity("TaskManagementSystem.Domain.Entities.Permission", b =>
@@ -1534,7 +1554,8 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("EntryMethod")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("datetime2");
@@ -1544,10 +1565,12 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("UserId")
                         .IsRequired()
+                        .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("WorkNote")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.HasKey("Id");
 
@@ -1555,7 +1578,7 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("TimeEntries");
+                    b.ToTable("TimeEntries", (string)null);
                 });
 
             modelBuilder.Entity("TaskManagementSystem.Domain.Entities.Webhook", b =>

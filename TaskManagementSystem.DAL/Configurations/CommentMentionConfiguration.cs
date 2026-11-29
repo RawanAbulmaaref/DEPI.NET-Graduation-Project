@@ -19,8 +19,8 @@ builder.HasKey(cm => new { cm.CommentId, cm.UserId });
 builder.Property(cm => cm.CommentId)
        .IsRequired();
 
-builder.Property(cm => cm.UserId)
-       .IsRequired()ٍ
+        builder.Property(cm => cm.UserId)
+               .IsRequired()
        .HasMaxLength(450);
 
 // Comment Relationship
