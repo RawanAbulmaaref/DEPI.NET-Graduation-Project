@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TaskManagementSystem.DAL.DBContext;
+using TaskManagementSystem.DAL.Seed;
 using TaskManagementSystem.Domain.Entities;
 
 namespace TaskMangementSystem.PL
@@ -26,6 +27,13 @@ namespace TaskMangementSystem.PL
             .AddDefaultTokenProviders();
 
             var app = builder.Build();
+
+            // Seed roles, permissions and project templates (only inserts what is missing)
+            using (var scope = app.Services.CreateScope())
+            {
+                var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                DbSeeder.SeedAsync(context).GetAwaiter().GetResult();
+            }
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
