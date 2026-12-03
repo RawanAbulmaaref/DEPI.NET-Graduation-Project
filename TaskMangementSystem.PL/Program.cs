@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using TaskManagementSystem.DAL.DBContext;
 using TaskManagementSystem.DAL.Seed;
 using TaskManagementSystem.Domain.Entities;
+using TaskManagementSystem.DAL.Repositories;
 
 namespace TaskMangementSystem.PL
 {
@@ -25,6 +26,9 @@ namespace TaskMangementSystem.PL
             })
             .AddEntityFrameworkStores<AppDbContext>()
             .AddDefaultTokenProviders();
+
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             var app = builder.Build();
 
