@@ -1,0 +1,9 @@
+@model TaskMangementSystem.PL.ViewModels.WorkspaceCardViewModel
+
+<a asp-controller="Workspace" asp-action="Switch" class="workspace-card" title="Switch workspace">
+    <span class="avatar avatar-oval">@Model.Initial</span>
+    <span>
+        <strong>@Model.Name</strong>
+        <small>@(Model.HasWorkspace ? Model.RoleName : "Choose a workspace")</small>
+    </span>
+</a>

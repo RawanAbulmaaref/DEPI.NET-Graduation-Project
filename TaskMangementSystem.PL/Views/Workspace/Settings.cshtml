@@ -1,0 +1,83 @@
+@model TaskMangementSystem.PL.ViewModels.WorkspaceSettingsViewModel
+@{
+    ViewData["Title"] = "Workspace settings";
+    ViewData["Section"] = "Settings";
+    var d = Model.Details;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+}
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success" role="status">@ok</div>
+}
+
+<div class="page-head align-items-center">
+    <div>
+        <div class="page-eyebrow">Settings / Workspace</div>
+        <h1 class="page-title">Workspace settings</h1>
+    </div>
+</div>
+
+<div class="split-layout settings-layout">
+    <section class="panel settings-card">
+        <div class="card-intro">
+            <span class="tile-icon"><i class="bi bi-building"></i></span>
+            <div>
+                <h2 class="panel-title">General information</h2>
+                <p class="panel-sub">Name and description shown to everyone in the workspace.</p>
+            </div>
+        </div>
+
+        <form asp-action="Settings" asp-route-workspaceId="@d.Id" method="post" class="ws-form" novalidate>
+            <input type="hidden" name="workspaceId" value="@d.Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Form.Name" class="form-label"></label>
+                <input asp-for="Form.Name" class="form-control" maxlength="200" />
+                <span asp-validation-for="Form.Name" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Form.Description" class="form-label"></label>
+                <textarea asp-for="Form.Description" class="form-control" rows="3" maxlength="1000"></textarea>
+                <span asp-validation-for="Form.Description" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn-tf">Save changes</button>
+        </form>
+
+        <h3 class="section-title mt-5">Ownership</h3>
+        <ul class="setting-list">
+            <li>
+                <div class="setting-row">
+                    <span class="step"><i class="bi bi-person"></i></span>
+                    <span><strong>@d.OwnerName</strong><small>@d.OwnerEmail</small></span>
+                    <span class="pill pill-owner ms-auto">Owner</span>
+                </div>
+            </li>
+        </ul>
+    </section>
+
+    <aside class="panel glance-card">
+        <h2 class="panel-title">At a glance</h2>
+        <dl class="glance-list">
+            <div><dt>Status</dt><dd><span class="pill pill-green">Active</span></dd></div>
+            <div><dt>Created</dt><dd>@d.CreatedAt.ToString("MMM d, yyyy")</dd></div>
+            <div><dt>Your role</dt><dd>@d.RoleName</dd></div>
+        </dl>
+        <div class="notice">
+            <i class="bi bi-shield-check"></i>
+            <div>
+                <strong>Permission protected</strong>
+                <p>Only people with the Workspace.Manage permission can change these settings.</p>
+            </div>
+        </div>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

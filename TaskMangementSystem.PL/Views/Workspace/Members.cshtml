@@ -1,0 +1,78 @@
+@model IReadOnlyList<TaskManagementSystem.BLL.DTOs.WorkspaceMemberDto>
+@{
+    ViewData["Title"] = "Members";
+    ViewData["Section"] = "Workspace";
+
+    string Initials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return string.Concat(parts.Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    }
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">@ViewBag.WorkspaceName / Workspace</div>
+        <h1 class="page-title">Workspace members</h1>
+    </div>
+    <a asp-controller="Team" asp-action="Index" class="btn-tf"><i class="bi bi-people"></i>Go to teams</a>
+</div>
+
+<nav class="tf-tabs">
+    <span class="tf-tab active">All members <span>@Model.Count</span></span>
+</nav>
+
+<section class="panel overflow-hidden">
+    <div class="toolbar">
+        <label class="search-box"><i class="bi bi-search"></i><input id="memberSearch" type="text" placeholder="Search members..."></label>
+    </div>
+    <div class="table-responsive">
+        <table class="table member-table">
+            <thead>
+                <tr><th style="width: 38%">Member</th><th style="width: 20%">Role</th><th>Teams</th></tr>
+            </thead>
+            <tbody id="memberRows">
+                @foreach (var m in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="member-cell">
+                                <span class="avatar avatar-sm">@Initials(m.FullName)</span>
+                                <span><strong>@m.FullName</strong><small>@m.Email</small></span>
+                            </div>
+                        </td>
+                        <td><span class="pill @(m.IsOwner ? "pill-owner" : "pill-role")">@m.RoleName</span></td>
+                        <td>
+                            @if (m.Teams.Count == 0)
+                            {
+                                <span class="no-team">No team</span>
+                            }
+                            else
+                            {
+                                @string.Join(", ", m.Teams)
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Simple client-side filter on the rows already on the page
+        document.getElementById('memberSearch').addEventListener('input', function (e) {
+            var term = e.target.value.toLowerCase();
+            document.querySelectorAll('#memberRows tr').forEach(function (row) {
+                row.style.display = row.textContent.toLowerCase().indexOf(term) === -1 ? 'none' : '';
+            });
+        });
+    </script>
+}

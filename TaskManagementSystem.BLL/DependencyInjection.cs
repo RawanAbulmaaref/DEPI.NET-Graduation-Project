@@ -1,15 +1,27 @@
 
 using Microsoft.Extensions.DependencyInjection;
 using TaskManagementSystem.BLL.Interfaces;
+using TaskManagementSystem.BLL.Service;
 using TaskManagementSystem.BLL.Services;
 
 namespace TaskManagementSystem.BLL;
 
 public static class DependencyInjection
 {
+    // Program.cs: builder.Services.AddBusinessServices();
     public static IServiceCollection AddBusinessServices(
         this IServiceCollection services)
     {
+        // Workspace, Teams and Admin Services
+        services.AddScoped<IPermissionChecker, PermissionChecker>();
+        services.AddScoped<IWorkspaceService, WorkspaceService>();
+        services.AddScoped<ITeamService, TeamService>();
+        services.AddScoped<IInvitationService, InvitationService>();
+        services.AddScoped<IAdminService, AdminService>();
+        services.AddScoped<ISystemSettingService, SystemSettingService>();
+        services.AddScoped<IRoleAdminService, RoleAdminService>();
+
+        // Collaboration and Notifications
         services.AddScoped<ICommentService, CommentService>();
         services.AddScoped<ICommentMentionService, CommentMentionService>();
         services.AddScoped<IAttachmentService, AttachmentService>();

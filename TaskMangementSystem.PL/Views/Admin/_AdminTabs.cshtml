@@ -1,0 +1,10 @@
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+    string Active(string name) => string.Equals(action, name, StringComparison.OrdinalIgnoreCase) ? "active" : null!;
+}
+<nav class="tf-tabs">
+    <a asp-action="Index" class="tf-tab @Active("Index")">Overview</a>
+    <a asp-action="Users" class="tf-tab @Active("Users")">Users</a>
+    <a asp-action="Roles" class="tf-tab @Active("Roles")">Roles &amp; permissions</a>
+    <a asp-action="Settings" class="tf-tab @Active("Settings")">System settings</a>
+</nav>

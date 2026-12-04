@@ -1,0 +1,85 @@
+@model TaskMangementSystem.PL.ViewModels.TeamIndexViewModel
+@{
+    ViewData["Title"] = "Teams";
+    ViewData["Section"] = Model.WorkspaceName;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head align-items-center">
+    <div>
+        <div class="page-eyebrow">@Model.WorkspaceName / Teams</div>
+        <h1 class="page-title">Teams</h1>
+    </div>
+    <div class="d-flex gap-3">
+        <a asp-controller="Workspace" asp-action="Members" class="btn-tf-light">Workspace members</a>
+        @if (Model.CanCreate)
+        {
+            <a asp-action="Create" asp-route-workspaceId="@Model.WorkspaceId" class="btn-tf"><i class="bi bi-plus-lg"></i>Create team</a>
+        }
+    </div>
+</div>
+
+<div class="split-layout settings-layout">
+    <section class="panel settings-card">
+        <div class="card-intro">
+            <span class="tile-icon"><i class="bi bi-people"></i></span>
+            <div>
+                <h2 class="panel-title">Teams</h2>
+                <p class="panel-sub">Organize people and projects inside this workspace.</p>
+            </div>
+        </div>
+
+        @if (Model.Teams.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><i class="bi bi-people"></i></div>
+                <strong>No teams yet</strong>
+                <p class="panel-sub">@(Model.CanCreate ? "Create the first team to start adding people." : "You are not a member of any team in this workspace yet.")</p>
+            </div>
+        }
+        else
+        {
+            <ul class="setting-list">
+                @{ var n = 0; }
+                @foreach (var t in Model.Teams)
+                {
+                    n++;
+                    <li>
+                        <a asp-action="Details" asp-route-teamId="@t.Id" class="setting-row">
+                            <span class="step">@n</span>
+                            <span>
+                                <strong>@t.Name &middot; @t.MemberCount @(t.MemberCount == 1 ? "member" : "members") &middot; @t.ProjectCount @(t.ProjectCount == 1 ? "project" : "projects")</strong>
+                                <small>@(string.IsNullOrWhiteSpace(t.Description) ? "No description" : t.Description)</small>
+                            </span>
+                            @if (!string.IsNullOrEmpty(t.MyRoleName))
+                            {
+                                <span class="pill pill-role ms-auto">@t.MyRoleName</span>
+                            }
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <aside class="panel glance-card">
+        <h2 class="panel-title">At a glance</h2>
+        <dl class="glance-list">
+            <div><dt>Workspace</dt><dd>@Model.WorkspaceName</dd></div>
+            <div><dt>Teams</dt><dd>@Model.Teams.Count</dd></div>
+            <div><dt>Access</dt><dd>Role-aware</dd></div>
+        </dl>
+        <div class="notice">
+            <i class="bi bi-shield-check"></i>
+            <div>
+                <strong>Permission protected</strong>
+                <p>Actions shown here follow your workspace and team permissions.</p>
+            </div>
+        </div>
+    </aside>
+</div>

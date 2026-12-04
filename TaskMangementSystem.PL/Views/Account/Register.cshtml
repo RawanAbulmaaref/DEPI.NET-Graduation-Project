@@ -1,0 +1,65 @@
+@model TaskMangementSystem.PL.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Create account";
+    ViewData["HeroTitle"] = "Start your first project in minutes.";
+    ViewData["HeroText"] = "Bring your team, tasks and timelines into one calm workspace.";
+}
+
+<div class="auth">
+    <partial name="_AuthVisual" />
+
+    <main class="auth-panel">
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"><i class="bi bi-moon"></i></button>
+        <div class="form-wrap">
+            <h2>Create your account</h2>
+            <p class="lead2">Start planning with your team in minutes.</p>
+
+            @* Google / GitHub sign-up is not implemented yet. Re-enable when external login is added:
+            <div class="social"><a href="#" class="btn-social"><i class="bi bi-google"></i>Google</a><a href="#" class="btn-social"><i class="bi bi-github"></i>GitHub</a></div>
+            <div class="or">or continue with email</div>
+            *@
+
+            <form asp-action="Register" method="post" data-auth="register" novalidate>
+                <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+                <div class="field">
+                    <label asp-for="FullName">Full name</label>
+                    <div class="inp"><i class="bi bi-person"></i><input asp-for="FullName" type="text" placeholder="Alex Rivera" autocomplete="name" /></div>
+                    <span asp-validation-for="FullName" class="err" role="alert"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="Email">Work email</label>
+                    <div class="inp"><i class="bi bi-envelope"></i><input asp-for="Email" type="email" placeholder="you@company.com" autocomplete="email" /></div>
+                    <span asp-validation-for="Email" class="err" role="alert"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="Password">Password</label>
+                    <div class="inp">
+                        <i class="bi bi-lock"></i>
+                        <input asp-for="Password" type="password" placeholder="Create a password" autocomplete="new-password" />
+                        <button class="eye" type="button" data-toggle-password="Password" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                    </div>
+                    <div class="meter" id="strength" data-s="0"><i></i><i></i><i></i><i></i></div>
+                    <small class="hint">Use 8+ characters with upper &amp; lower case, a number and a symbol.</small>
+                    <span asp-validation-for="Password" class="err" role="alert"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="ConfirmPassword">Confirm password</label>
+                    <div class="inp">
+                        <i class="bi bi-shield-lock"></i>
+                        <input asp-for="ConfirmPassword" type="password" placeholder="Repeat your password" autocomplete="new-password" />
+                        <button class="eye" type="button" data-toggle-password="ConfirmPassword" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="err" role="alert"></span>
+                </div>
+
+                <button type="submit" class="btn-main">Create account</button>
+            </form>
+
+            <p class="foot">Already have an account? <a asp-action="Login" class="lnk">Sign in</a></p>
+        </div>
+    </main>
+</div>
