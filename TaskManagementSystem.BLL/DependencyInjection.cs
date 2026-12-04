@@ -1,15 +1,18 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+
+using Microsoft.Extensions.DependencyInjection;
 using TaskManagementSystem.BLL.Interfaces;
 using TaskManagementSystem.BLL.Service;
+using TaskManagementSystem.BLL.Services;
 
 namespace TaskManagementSystem.BLL;
 
 public static class DependencyInjection
 {
     // Program.cs: builder.Services.AddBusinessServices();
-    // Every team member adds ONE line here for each service he builds.
-    public static IServiceCollection AddBusinessServices(this IServiceCollection services)
+    public static IServiceCollection AddBusinessServices(
+        this IServiceCollection services)
     {
+        // Workspace, Teams and Admin Services
         services.AddScoped<IPermissionChecker, PermissionChecker>();
         services.AddScoped<IWorkspaceService, WorkspaceService>();
         services.AddScoped<ITeamService, TeamService>();
@@ -17,6 +20,16 @@ public static class DependencyInjection
         services.AddScoped<IAdminService, AdminService>();
         services.AddScoped<ISystemSettingService, SystemSettingService>();
         services.AddScoped<IRoleAdminService, RoleAdminService>();
+
+        // Collaboration and Notifications
+        services.AddScoped<ICommentService, CommentService>();
+        services.AddScoped<ICommentMentionService, CommentMentionService>();
+        services.AddScoped<IAttachmentService, AttachmentService>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<INotificationChannelService, NotificationChannelService>();
+        services.AddScoped<INotificationPreferenceService, NotificationPreferenceService>();
+        services.AddScoped<IActivityLogEntryService, ActivityLogEntryService>();
+
         return services;
     }
 }

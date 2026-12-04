@@ -7,8 +7,8 @@ using TaskManagementSystem.BLL.Interfaces;
 using TaskManagementSystem.DAL;
 using TaskManagementSystem.DAL.DBContext;
 using TaskManagementSystem.DAL.Seed;
-using TaskManagementSystem.Domain.Entities;
 using TaskManagementSystem.DAL.Repositories;
+using TaskManagementSystem.Domain.Entities;
 using TaskMangementSystem.PL.Authorization;
 using TaskMangementSystem.PL.Services;
 
@@ -39,8 +39,7 @@ namespace TaskMangementSystem.PL
             .AddEntityFrameworkStores<AppDbContext>()
             .AddDefaultTokenProviders();
 
-            // Check the user's security stamp on every request.
-            // This helps apply security changes without waiting for 30 minutes.
+            // Security stamp validation
             builder.Services.Configure<SecurityStampValidatorOptions>(options =>
             {
                 options.ValidationInterval = TimeSpan.Zero;
@@ -58,11 +57,11 @@ namespace TaskMangementSystem.PL
                 typeof(IGenericRepository<>),
                 typeof(GenericRepository<>));
 
-            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+            builder.Services.AddDataAccessRepositories();
+
+            // Workspace and email services
             builder.Services.AddScoped<ICurrentWorkspace, CurrentWorkspace>();
             builder.Services.AddScoped<IEmailService, LoggingEmailService>();
-
-            builder.Services.AddDataAccessRepositories();
 
             // Business layer + current user + permission policies
             builder.Services.AddHttpContextAccessor();

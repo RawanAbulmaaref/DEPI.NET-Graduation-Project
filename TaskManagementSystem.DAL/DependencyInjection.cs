@@ -1,3 +1,4 @@
+
 using Microsoft.Extensions.DependencyInjection;
 using TaskManagementSystem.DAL.Interfaces;
 using TaskManagementSystem.DAL.Repositories;
@@ -29,6 +30,28 @@ public static class DependencyInjection
         services.AddScoped<ILabelRepository, LabelRepository>();
         services.AddScoped<ICustomFieldRepository, CustomFieldRepository>();
         services.AddScoped<IApplicationUserRepository, ApplicationUserRepository>();
+
+        // Tasks
+        services.AddScoped<ITaskItemRepository, TaskItemRepository>();
+        services.AddScoped<ITaskDependencyRepository, TaskDependencyRepository>();
+        services.AddScoped<ITaskAssigneeRepository, TaskAssigneeRepository>();
+        services.AddScoped<ITaskLabelRepository, TaskLabelRepository>();
+        services.AddScoped<ITaskCustomFieldValueRepository, TaskCustomFieldValueRepository>();
+        services.AddScoped<IChecklistItemRepository, ChecklistItemRepository>();
+        services.AddScoped<ITaskTemplateRepository, TaskTemplateRepository>();
+        services.AddScoped<ITaskTemplateChecklistItemRepository, TaskTemplateChecklistItemRepository>();
+        services.AddScoped<ICustomFieldAllowedValueRepository, CustomFieldAllowedValueRepository>();
+
+        // Collaboration and Notifications
+        services.AddScoped<ICommentRepository, CommentRepository>();
+        services.AddScoped<ICommentMentionRepository, CommentMentionRepository>();
+        services.AddScoped<IAttachmentRepository, AttachmentRepository>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<INotificationChannelRepository, NotificationChannelRepository>();
+        services.AddScoped<INotificationPreferenceRepository, NotificationPreferenceRepository>();
+        services.AddScoped<IActivityLogEntryRepository, ActivityLogEntryRepository>();
+
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
     }
