@@ -30,17 +30,6 @@ public static class DependencyInjection
         services.AddScoped<ICustomFieldRepository, CustomFieldRepository>();
         services.AddScoped<IApplicationUserRepository, ApplicationUserRepository>();
 
-        // Tasks
-        services.AddScoped<ITaskItemRepository, TaskItemRepository>();
-        services.AddScoped<ITaskDependencyRepository, TaskDependencyRepository>();
-        services.AddScoped<ITaskAssigneeRepository, TaskAssigneeRepository>();
-        services.AddScoped<ITaskLabelRepository, TaskLabelRepository>();
-        services.AddScoped<ITaskCustomFieldValueRepository, TaskCustomFieldValueRepository>();
-        services.AddScoped<IChecklistItemRepository, ChecklistItemRepository>();
-        services.AddScoped<ITaskTemplateRepository, TaskTemplateRepository>();
-        services.AddScoped<ITaskTemplateChecklistItemRepository, TaskTemplateChecklistItemRepository>();
-        services.AddScoped<ICustomFieldAllowedValueRepository, CustomFieldAllowedValueRepository>();
-
         return services;
     }
 }

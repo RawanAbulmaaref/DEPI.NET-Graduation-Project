@@ -13,7 +13,6 @@
 
   <ItemGroup>
     <Folder Include="DTOs\" />
-    <Folder Include="Service\" />
   </ItemGroup>
 
   <ItemGroup>
