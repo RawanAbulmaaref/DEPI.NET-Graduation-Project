@@ -1,9 +1,12 @@
+
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TaskManagementSystem.DAL.DBContext;
 using TaskManagementSystem.DAL.Seed;
 using TaskManagementSystem.Domain.Entities;
 using TaskManagementSystem.DAL.Repositories;
+using TaskManagementSystem.BLL;
+using TaskManagementSystem.DAL;
 
 namespace TaskMangementSystem.PL
 {
@@ -15,6 +18,8 @@ namespace TaskMangementSystem.PL
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            builder.Services.AddDataAccessRepositories();
+            builder.Services.AddBusinessServices();
 
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -26,10 +31,6 @@ namespace TaskMangementSystem.PL
             })
             .AddEntityFrameworkStores<AppDbContext>()
             .AddDefaultTokenProviders();
-
-            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-
             var app = builder.Build();
 
             // Seed roles, permissions and project templates (only inserts what is missing)

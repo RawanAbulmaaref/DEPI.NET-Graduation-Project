@@ -30,6 +30,17 @@ public static class DependencyInjection
         services.AddScoped<ICustomFieldRepository, CustomFieldRepository>();
         services.AddScoped<IApplicationUserRepository, ApplicationUserRepository>();
 
+        services.AddScoped<ICommentRepository, CommentRepository>();
+        services.AddScoped<ICommentMentionRepository, CommentMentionRepository>();
+        services.AddScoped<IAttachmentRepository, AttachmentRepository>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<INotificationChannelRepository, NotificationChannelRepository>();
+        services.AddScoped<INotificationPreferenceRepository, NotificationPreferenceRepository>();
+        services.AddScoped<IActivityLogEntryRepository, ActivityLogEntryRepository>();
+
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+
         return services;
     }
 }
