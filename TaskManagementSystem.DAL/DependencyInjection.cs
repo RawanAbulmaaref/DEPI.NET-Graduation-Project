@@ -1,3 +1,4 @@
+
 using Microsoft.Extensions.DependencyInjection;
 using TaskManagementSystem.DAL.Interfaces;
 using TaskManagementSystem.DAL.Repositories;
@@ -30,7 +31,6 @@ public static class DependencyInjection
         services.AddScoped<ICustomFieldRepository, CustomFieldRepository>();
         services.AddScoped<IApplicationUserRepository, ApplicationUserRepository>();
 
-<<<<<<< HEAD
         // Tasks
         services.AddScoped<ITaskItemRepository, TaskItemRepository>();
         services.AddScoped<ITaskDependencyRepository, TaskDependencyRepository>();
@@ -41,7 +41,8 @@ public static class DependencyInjection
         services.AddScoped<ITaskTemplateRepository, TaskTemplateRepository>();
         services.AddScoped<ITaskTemplateChecklistItemRepository, TaskTemplateChecklistItemRepository>();
         services.AddScoped<ICustomFieldAllowedValueRepository, CustomFieldAllowedValueRepository>();
-=======
+
+        // Collaboration and Notifications
         services.AddScoped<ICommentRepository, CommentRepository>();
         services.AddScoped<ICommentMentionRepository, CommentMentionRepository>();
         services.AddScoped<IAttachmentRepository, AttachmentRepository>();
@@ -51,8 +52,6 @@ public static class DependencyInjection
         services.AddScoped<IActivityLogEntryRepository, ActivityLogEntryRepository>();
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
-
->>>>>>> b545495 (Add collaboration and notification services)
 
         return services;
     }

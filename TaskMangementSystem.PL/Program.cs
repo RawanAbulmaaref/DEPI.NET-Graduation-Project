@@ -5,10 +5,7 @@ using TaskManagementSystem.DAL.DBContext;
 using TaskManagementSystem.DAL.Seed;
 using TaskManagementSystem.Domain.Entities;
 using TaskManagementSystem.DAL.Repositories;
-<<<<<<< HEAD
-=======
 using TaskManagementSystem.BLL;
->>>>>>> b545495 (Add collaboration and notification services)
 using TaskManagementSystem.DAL;
 
 namespace TaskMangementSystem.PL
@@ -21,6 +18,7 @@ namespace TaskMangementSystem.PL
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+
             builder.Services.AddDataAccessRepositories();
             builder.Services.AddBusinessServices();
 
@@ -34,15 +32,7 @@ namespace TaskMangementSystem.PL
             })
             .AddEntityFrameworkStores<AppDbContext>()
             .AddDefaultTokenProviders();
-<<<<<<< HEAD
 
-            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-
-            builder.Services.AddDataAccessRepositories();
-
-=======
->>>>>>> b545495 (Add collaboration and notification services)
             var app = builder.Build();
 
             // Seed roles, permissions and project templates (only inserts what is missing)
@@ -56,7 +46,6 @@ namespace TaskMangementSystem.PL
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
