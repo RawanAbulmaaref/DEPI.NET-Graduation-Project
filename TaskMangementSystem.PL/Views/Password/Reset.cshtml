@@ -1,0 +1,53 @@
+@model TaskMangementSystem.PL.ViewModels.ResetPasswordViewModel
+@{
+    ViewData["Title"] = "Choose a new password";
+    ViewData["HeroTitle"] = "Almost there.";
+    ViewData["HeroText"] = "Pick a new password and you're back in.";
+}
+
+<div class="auth">
+    <partial name="~/Views/Account/_AuthVisual.cshtml" />
+
+    <main class="auth-panel">
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"><i class="bi bi-moon"></i></button>
+        <div class="form-wrap">
+            <h2>Choose a new password</h2>
+            <p class="lead2">Use at least 8 characters.</p>
+
+            <form asp-action="Reset" method="post" data-auth="reset" novalidate>
+                <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+                <input type="hidden" asp-for="Token" />
+
+                @* auth.js checks the Email field on every form, so it is shown (read only) instead of hidden *@
+                <div class="field">
+                    <label asp-for="Email">Email address</label>
+                    <div class="inp"><i class="bi bi-envelope"></i><input asp-for="Email" type="email" readonly /></div>
+                    <span asp-validation-for="Email" class="err" role="alert"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="Password">New password</label>
+                    <div class="inp">
+                        <i class="bi bi-lock"></i>
+                        <input asp-for="Password" type="password" placeholder="At least 8 characters" autocomplete="new-password" />
+                        <button class="eye" type="button" data-toggle-password="Password" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                    </div>
+                    <span asp-validation-for="Password" class="err" role="alert"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="ConfirmPassword">Confirm password</label>
+                    <div class="inp">
+                        <i class="bi bi-lock"></i>
+                        <input asp-for="ConfirmPassword" type="password" placeholder="Repeat the password" autocomplete="new-password" />
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="err" role="alert"></span>
+                </div>
+
+                <button type="submit" class="btn-main">Save new password</button>
+            </form>
+
+            <p class="foot"><a asp-action="Forgot" class="lnk">Request a new link</a></p>
+        </div>
+    </main>
+</div>

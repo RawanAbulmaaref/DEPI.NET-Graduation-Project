@@ -1,0 +1,62 @@
+@model TaskMangementSystem.PL.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+    ViewData["HeroTitle"] = "Move work forward, together.";
+    ViewData["HeroText"] = "Plan projects, align your team, and turn ambitious ideas into meaningful progress.";
+}
+
+<div class="auth">
+    <partial name="_AuthVisual" />
+
+    <main class="auth-panel">
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"><i class="bi bi-moon"></i></button>
+        <div class="form-wrap">
+            <h2>Welcome back</h2>
+            <p class="lead2">Enter your details to access your workspace.</p>
+
+            @* Google / GitHub sign-in is not implemented yet. Re-enable when external login is added:
+            <div class="social"><a href="#" class="btn-social"><i class="bi bi-google"></i>Google</a><a href="#" class="btn-social"><i class="bi bi-github"></i>GitHub</a></div>
+            <div class="or">or continue with email</div>
+            *@
+
+            <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" data-auth="login" novalidate>
+                <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+                <div class="field">
+                    <label asp-for="Email">Email address</label>
+                    <div class="inp"><i class="bi bi-envelope"></i><input asp-for="Email" type="email" placeholder="you@company.com" autocomplete="email" /></div>
+                    <span asp-validation-for="Email" class="err" role="alert"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="Password">Password</label>
+                    <div class="inp">
+                        <i class="bi bi-lock"></i>
+                        <input asp-for="Password" type="password" placeholder="At least 8 characters" autocomplete="current-password" />
+                        <button class="eye" type="button" data-toggle-password="Password" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                    </div>
+                    <span asp-validation-for="Password" class="err" role="alert"></span>
+                </div>
+
+                
+                <div class="opts">
+                    <label>
+                        <input asp-for="RememberMe" />
+                        Remember me
+                    </label>
+
+                    <a asp-controller="Password"
+                       asp-action="Forgot"
+                       class="lnk">
+                        Forgot password?
+                    </a>
+                </div>
+
+
+                <button type="submit" class="btn-main">Sign in</button>
+            </form>
+
+            <p class="foot">New to TaskFlow? <a asp-action="Register" class="lnk">Create an account</a></p>
+        </div>
+    </main>
+</div>

@@ -1,0 +1,73 @@
+/* Workspace screens (overview, settings, switcher, create) - page specific rules; shared rules live in tf-shell.css */
+/* ---------- Overview ---------- */
+.stat-card { height: 148px; padding: 24px; display: flex; gap: 16px; }
+.stat-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--tf-violet-soft); color: var(--tf-primary); display: grid; place-items: center; font-size: 22px; flex-shrink: 0; }
+.stat-label { font-size: 14px; color: var(--tf-muted); margin-top: 2px; }
+.stat-value { font-size: 30px; font-weight: 600; line-height: 1.3; margin: 4px 0 6px; }
+.stat-note { font-size: 13px; color: var(--tf-muted); }
+.panel-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 22px 24px 18px; border-bottom: 1px solid var(--tf-border); }
+.panel-title { margin: 0; font-size: 17px; font-weight: 500; }
+.panel-sub { margin-top: 8px; font-size: 13px; color: var(--tf-muted); }
+.view-all { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 15px; font-weight: 500; color: var(--tf-primary); }
+.view-all .bi { font-size: 12px; }
+.project-list { padding: 0 24px; margin: 0; list-style: none; }
+.project-row { display: flex; align-items: center; gap: 14px; height: 78px; border-bottom: 1px solid var(--tf-border); color: var(--tf-text); }
+.project-list li:last-child .project-row { border-bottom: 0; }
+.project-tile { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--tf-violet-soft); color: var(--tf-primary); font-size: 13px; font-weight: 700; }
+.project-row strong { display: block; font-size: 13px; font-weight: 600; }
+.project-row small { display: block; margin-top: 4px; font-size: 11px; color: var(--tf-muted); }
+.project-row .pill { margin-left: auto; margin-right: 8px; }
+.project-row > .bi-chevron-right { font-size: 14px; }
+.quick-list { margin: 0; padding: 4px 24px 8px; list-style: none; }
+.quick-list a { display: flex; align-items: center; gap: 14px; height: 54px; border-bottom: 1px solid var(--tf-border); font-size: 13px; color: var(--tf-text); }
+.quick-list li:last-child a { border-bottom: 0; }
+.quick-list .bi { font-size: 22px; }
+/* ---------- Workspace settings ---------- */
+.split-layout { display: grid; grid-template-columns: minmax(0, 2.67fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 1199.98px) { .split-layout { grid-template-columns: 1fr; } }
+.preview-pill { min-width: 0; height: 28px; padding: 0 12px; font-size: 11px; }
+.tile-icon { width: 52px; height: 52px; border-radius: 14px; background: var(--tf-violet-soft); color: var(--tf-primary); display: grid; place-items: center; font-size: 22px; flex-shrink: 0; }
+.card-intro { display: flex; gap: 16px; }
+.card-intro .panel-title { font-size: 18px; margin-top: 2px; }
+.card-intro .panel-sub { margin: 8px 0 0; }
+.settings-card { padding: 24px; }
+.settings-card .card-intro { padding-bottom: 24px; border-bottom: 1px solid var(--tf-border); }
+.setting-list { margin: 0; padding: 0; list-style: none; }
+.setting-row { display: flex; align-items: center; gap: 16px; height: 86px; border-bottom: 1px solid var(--tf-border); color: var(--tf-text); }
+.setting-row strong { display: block; font-size: 14px; font-weight: 600; }
+.setting-row small { display: block; margin-top: 4px; font-size: 11.5px; color: var(--tf-muted); }
+.setting-row .bi-chevron-right { margin-left: auto; margin-right: 18px; font-size: 14px; }
+.step { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--tf-chip); color: var(--tf-muted); font-size: 11px; font-weight: 700; margin-left: 6px; }
+.glance-card { padding: 24px; }
+.glance-card .panel-title { font-size: 18px; margin-bottom: 24px; }
+.glance-list { margin: 0; }
+.glance-list > div { display: flex; align-items: center; justify-content: space-between; height: 53px; border-bottom: 1px solid var(--tf-border); font-size: 12.5px; }
+.glance-list > div:first-child { height: 56px; }
+.glance-list dt { font-weight: 400; color: var(--tf-muted); }
+.glance-list dd { margin: 0; font-weight: 700; }
+.glance-list .pill { height: 28px; font-size: 11px; }
+.notice { display: flex; gap: 14px; margin-top: 22px; padding: 18px 20px; border-radius: 10px; background: #eaf0ff; }
+.notice .bi { font-size: 20px; color: var(--tf-blue); }
+.notice strong { display: block; font-size: 11px; font-weight: 700; color: #2f4fd6; }
+.notice p { margin: 8px 0 0; font-size: 10.5px; line-height: 1.5; color: #5b6b9a; }
+/* ---------- Workspace switcher ---------- */
+.ws-list { max-width: 900px; }
+.ws-item { display: flex; align-items: center; gap: 16px; height: 94px; margin-bottom: 12px; padding: 0 24px; color: var(--tf-text); }
+.ws-item:hover { border-color: #d6d8ea; }
+.ws-item strong { display: block; font-size: 15px; font-weight: 600; }
+.ws-item small { display: block; margin-top: 4px; font-size: 12.5px; color: var(--tf-muted); }
+.ws-item .pill { margin-left: auto; margin-right: 14px; }
+.ws-item .bi-chevron-right { font-size: 15px; }
+.empty-link { font-size: 12.5px; font-weight: 500; color: var(--tf-primary); }
+/* ---------- added for the MVC version ---------- */
+button.ws-item { width: 100%; text-align: left; font: inherit; cursor: pointer; }
+.ws-item > span:nth-child(2) { min-width: 0; }
+.ws-item small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 420px; }
+.ws-form { margin-top: 24px; }
+.section-title { margin: 0 0 16px; font-size: 15px; font-weight: 600; }
+.setting-row.is-disabled { opacity: .6; }
+.empty-state .empty-icon { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 18px; background: var(--tf-violet-soft); color: var(--tf-primary); display: grid; place-items: center; font-size: 28px; }
+.empty-state { padding: 48px 24px; text-align: center; }
+.empty-state strong { display: block; font-size: 16px; }
+.empty-state .btn-tf { margin-top: 16px; }
+a.workspace-card { text-decoration: none; }

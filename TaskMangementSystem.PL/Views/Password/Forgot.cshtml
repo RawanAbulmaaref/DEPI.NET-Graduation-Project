@@ -1,0 +1,38 @@
+@model TaskMangementSystem.PL.ViewModels.ForgotPasswordViewModel
+@{
+    ViewData["Title"] = "Reset your password";
+    ViewData["HeroTitle"] = "Locked out? It happens.";
+    ViewData["HeroText"] = "We'll get you back to your work in a minute.";
+}
+
+<div class="auth">
+    <partial name="~/Views/Account/_AuthVisual.cshtml" />
+
+    <main class="auth-panel">
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"><i class="bi bi-moon"></i></button>
+        <div class="form-wrap">
+            <a asp-controller="Account" asp-action="Login" class="back"><i class="bi bi-arrow-left"></i>Back to sign in</a>
+            <h2>Reset your password</h2>
+            <p class="lead2">Enter your email and we'll send you a link to choose a new one.</p>
+
+            @if (ViewBag.Sent == true)
+            {
+                <div class="ok show" role="status">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>If <b>@ViewBag.SentEmail</b> has an account, a reset link is on its way. Check your inbox.</span>
+                </div>
+            }
+
+            <form asp-action="Forgot" method="post" data-auth="forgot" novalidate>
+                <div class="field">
+                    <label asp-for="Email">Email address</label>
+                    <div class="inp"><i class="bi bi-envelope"></i><input asp-for="Email" type="email" placeholder="you@company.com" autocomplete="email" /></div>
+                    <span asp-validation-for="Email" class="err" role="alert"></span>
+                </div>
+                <button type="submit" class="btn-main">Send reset link</button>
+            </form>
+
+            <p class="foot">Remembered it? <a asp-controller="Account" asp-action="Login" class="lnk">Sign in</a></p>
+        </div>
+    </main>
+</div>
