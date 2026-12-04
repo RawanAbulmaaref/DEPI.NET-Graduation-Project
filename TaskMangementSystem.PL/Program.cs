@@ -4,6 +4,7 @@ using TaskManagementSystem.DAL.DBContext;
 using TaskManagementSystem.DAL.Seed;
 using TaskManagementSystem.Domain.Entities;
 using TaskManagementSystem.DAL.Repositories;
+using TaskManagementSystem.DAL;
 
 namespace TaskMangementSystem.PL
 {
@@ -29,6 +30,8 @@ namespace TaskMangementSystem.PL
 
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            builder.Services.AddDataAccessRepositories();
 
             var app = builder.Build();
 
