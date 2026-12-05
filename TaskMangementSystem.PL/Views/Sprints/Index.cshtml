@@ -1,0 +1,118 @@
+@model IReadOnlyList<SprintDto>
+@{
+    Layout = "_TaskFlowLayout";
+    var projects = ViewData["Projects"] as IReadOnlyList<ProjectOptionDto> ?? Array.Empty<ProjectOptionDto>();
+    var projectId = ViewData["ProjectId"] as int?;
+    var activeSprint = Model.FirstOrDefault(s => s.IsActive);
+    var totalTasks = Model.Sum(s => s.TaskCount);
+    var doneTasks = Model.Sum(s => s.CompletedTaskCount);
+    var averageProgress = Model.Count == 0 ? 0 : (int)Math.Round(Model.Average(s => s.ProgressPercent));
+}
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Northstar / Sprint management</div>
+        <h1 class="page-title">Sprints</h1>
+    </div>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+        <form method="get" class="d-flex gap-2">
+            <select name="projectId" class="form-select" style="min-width:200px" onchange="this.form.submit()" aria-label="Project">
+                @foreach (var project in projects)
+                {
+                    <option value="@project.Id" selected="@(projectId == project.Id)">@project.Name</option>
+                }
+            </select>
+        </form>
+        <a class="btn-ghost" asp-action="Burndown" asp-route-projectId="@projectId"><i class="bi bi-graph-down"></i>Burndown</a>
+        <a class="btn-ghost" asp-action="Velocity" asp-route-projectId="@projectId"><i class="bi bi-bar-chart-line"></i>Velocity</a>
+        <a class="btn-tf" asp-action="Create" asp-route-projectId="@projectId"><i class="bi bi-plus-lg"></i>New sprint</a>
+    </div>
+</div>
+
+<div class="tf-stat-strip">
+    <div class="panel stat">
+        <small>Active sprint</small>
+        <b>@(activeSprint == null ? "None" : activeSprint.Name)</b>
+        <span class="@(activeSprint == null ? "text-muted-tf" : "text-green")">@(activeSprint == null ? "Nothing running right now" : activeSprint.DateRangeText)</span>
+    </div>
+    <div class="panel stat">
+        <small>Tasks in sprints</small>
+        <b>@totalTasks</b>
+        <span class="text-muted-tf">@doneTasks done</span>
+    </div>
+    <div class="panel stat">
+        <small>Average progress</small>
+        <b>@averageProgress%</b>
+        <span class="text-muted-tf">across @Model.Count sprint(s)</span>
+    </div>
+    <div class="panel stat">
+        <small>Planned effort</small>
+        <b>@Math.Round(Model.Sum(s => s.EstimatedHours), 1) h</b>
+        <span class="text-muted-tf">estimated on the sprint tasks</span>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="panel card-pad">
+        <div class="tf-empty">
+            <i class="bi bi-lightning-charge"></i>
+            <strong>No sprints yet</strong>
+            <p>Create a sprint to plan the next two weeks and start tracking burndown.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var sprint in Model)
+        {
+            <div class="col-12 col-xl-6">
+                <section class="panel card-pad h-100">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <h2 class="panel-title mb-1">@sprint.Name</h2>
+                            <p class="panel-sub mb-0">@sprint.DateRangeText · @sprint.TotalDays day(s)</p>
+                        </div>
+                        <span class="pill @sprint.StatePillClass">@sprint.State</span>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(sprint.Goal))
+                    {
+                        <p class="small-xs text-muted-tf mb-3">@sprint.Goal</p>
+                    }
+
+                    <div class="d-flex justify-content-between small-xs text-muted-tf mb-1">
+                        <span>@sprint.CompletedTaskCount of @sprint.TaskCount task(s)</span>
+                        <span>@sprint.ProgressPercent%</span>
+                    </div>
+                    <div class="progress mb-3" style="height:8px">
+                        <div class="progress-bar bar-brand" style="width:@(sprint.ProgressPercent)%"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex gap-3 small-xs text-muted-tf">
+                            <span><i class="bi bi-clock-history"></i> @Math.Round(sprint.EstimatedHours, 1) h</span>
+                            <span><i class="bi bi-hourglass-split"></i> @sprint.DaysRemaining day(s) left</span>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <a class="btn-ghost" style="height:34px;padding:0 12px" asp-action="Burndown" asp-route-sprintId="@sprint.Id" asp-route-projectId="@sprint.ProjectId" aria-label="Burndown">
+                                <i class="bi bi-graph-down"></i>
+                            </a>
+                            <a class="btn-ghost" style="height:34px;padding:0 12px" asp-action="Edit" asp-route-id="@sprint.Id" aria-label="Edit sprint">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" asp-action="Delete" asp-route-projectId="@sprint.ProjectId"
+                                  onsubmit="return confirm('Delete this sprint? Its tasks stay in the project.');">
+                                <input type="hidden" name="id" value="@sprint.Id" />
+                                <button type="submit" class="btn-ghost" style="height:34px;padding:0 12px" aria-label="Delete sprint">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        }
+    </div>
+}

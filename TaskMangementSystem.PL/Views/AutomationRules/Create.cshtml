@@ -1,0 +1,26 @@
+@model TaskMangementSystem.PL.Models.AutomationRuleFormModel
+@{
+    Layout = "_TaskFlowLayout";
+}
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Northstar / Automation</div>
+        <h1 class="page-title">New automation rule</h1>
+    </div>
+    <a class="btn-ghost" asp-action="Index" asp-route-projectId="@Model.ProjectId"><i class="bi bi-arrow-left"></i>Back to rules</a>
+</div>
+
+<section class="panel tf-form-card" style="max-width:900px">
+    <form method="post" asp-action="Create">
+        <partial name="_FormFields" model="Model" />
+        <div class="tf-form-actions">
+            <a class="btn-ghost" asp-action="Index" asp-route-projectId="@Model.ProjectId">Cancel</a>
+            <button type="submit" class="btn-tf"><i class="bi bi-check2"></i>Create rule</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

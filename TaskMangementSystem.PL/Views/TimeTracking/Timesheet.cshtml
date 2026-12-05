@@ -1,0 +1,84 @@
+@model IReadOnlyList<TimesheetRowDto>
+@{
+    Layout = "_TaskFlowLayout";
+    var from = (DateOnly)ViewData["From"]!;
+    var to = (DateOnly)ViewData["To"]!;
+    var projectId = ViewData["ProjectId"] as int?;
+    var totalMinutes = Model.Sum(row => row.Minutes);
+}
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Northstar / Time tracking &amp; timesheets</div>
+        <h1 class="page-title">Timesheet</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn-ghost" asp-action="Index" asp-route-projectId="@projectId"><i class="bi bi-arrow-left"></i>Time tracking</a>
+        <a class="btn-tf" asp-action="Export" asp-route-from="@from.ToString("yyyy-MM-dd")" asp-route-to="@to.ToString("yyyy-MM-dd")">
+            <i class="bi bi-download"></i>Export CSV
+        </a>
+    </div>
+</div>
+
+<div class="tf-stat-strip">
+    <div class="panel stat"><small>Entries</small><b>@Model.Count</b><span style="color:var(--brand)">@from.ToString("dd MMM") - @to.ToString("dd MMM")</span></div>
+    <div class="panel stat"><small>Total logged</small><b>@DurationFormat.FromMinutes(totalMinutes)</b><span style="color:var(--mint)">@(Math.Round(totalMinutes / 60d, 2)) h</span></div>
+    <div class="panel stat"><small>Days with time</small><b>@Model.Select(row => row.Date).Distinct().Count()</b><span style="color:var(--muted)">distinct days</span></div>
+</div>
+
+<section class="panel card-pad">
+    <div class="tf-toolbar">
+        <div>
+            <h2 class="panel-title">Logged time</h2>
+            <p class="panel-sub">Every entry in the selected range (UTC).</p>
+        </div>
+        <form method="get" class="tf-filters">
+            <input class="form-control" type="date" name="from" value="@from.ToString("yyyy-MM-dd")" aria-label="From" />
+            <input class="form-control" type="date" name="to" value="@to.ToString("yyyy-MM-dd")" aria-label="To" />
+            <button class="btn-ghost" type="submit"><i class="bi bi-funnel"></i>Filter</button>
+        </form>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="tf-empty">
+            <i class="bi bi-calendar-x"></i>
+            <strong>Nothing logged in this range</strong>
+            <p>Change the dates or log time on the time tracking screen.</p>
+        </div>
+    }
+    else
+    {
+        <table class="tf-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Task</th>
+                    <th>Project</th>
+                    <th>Method</th>
+                    <th>Note</th>
+                    <th class="num">Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model)
+                {
+                    <tr>
+                        <td>@row.Date.ToString("ddd dd MMM")</td>
+                        <td>@row.TaskTitle</td>
+                        <td>@row.ProjectName</td>
+                        <td><span class="pill @(row.EntryMethod == "Timer" ? "pill-brand" : "pill-amber")">@row.EntryMethod</span></td>
+                        <td>@(string.IsNullOrWhiteSpace(row.WorkNote) ? "-" : row.WorkNote)</td>
+                        <td class="num">@row.MinutesText</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="num">Total</td>
+                    <td class="num">@DurationFormat.FromMinutes(totalMinutes)</td>
+                </tr>
+            </tfoot>
+        </table>
+    }
+</section>
