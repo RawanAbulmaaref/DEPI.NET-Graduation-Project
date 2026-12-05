@@ -21,6 +21,11 @@ public static class DependencyInjection
         services.AddScoped<ISystemSettingService, SystemSettingService>();
         services.AddScoped<IRoleAdminService, RoleAdminService>();
 
+        // Boards and Tasks
+        services.AddScoped<IBoardService, BoardService>();
+        services.AddScoped<ITaskService, TaskService>();
+        services.AddScoped<ITaskDependencyService, TaskDependencyService>();
+
         // Collaboration and Notifications
         services.AddScoped<ICommentService, CommentService>();
         services.AddScoped<ICommentMentionService, CommentMentionService>();
