@@ -26,6 +26,15 @@ public static class DependencyInjection
         services.AddScoped<ITaskService, TaskService>();
         services.AddScoped<ITaskDependencyService, TaskDependencyService>();
 
+        // Part 2 - Project picker, filters, automation and dashboard
+        services.AddScoped<IProjectPickerService, ProjectPickerService>();
+        services.AddScoped<ISavedFilterService, SavedFilterService>();
+        services.AddScoped<IWebhookService, WebhookService>();
+        services.AddScoped<IAutomationRuleService, AutomationRuleService>();
+        services.AddScoped<IDashboardWidgetService, DashboardWidgetService>();
+        services.AddScoped<IProjectService, ProjectService>();
+
+
         // Collaboration and Notifications
         services.AddScoped<ICommentService, CommentService>();
         services.AddScoped<ICommentMentionService, CommentMentionService>();

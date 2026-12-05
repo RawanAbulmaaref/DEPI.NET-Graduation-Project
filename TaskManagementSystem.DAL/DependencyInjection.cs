@@ -31,6 +31,18 @@ public static class DependencyInjection
         services.AddScoped<ICustomFieldRepository, CustomFieldRepository>();
         services.AddScoped<IApplicationUserRepository, ApplicationUserRepository>();
 
+
+        // Part 2 - Filters, Webhooks, Automation and Dashboard
+        services.AddScoped<ISavedFilterRepository, SavedFilterRepository>();
+        services.AddScoped<IWebhookRepository, WebhookRepository>();
+        services.AddScoped<IWebhookEventRepository, WebhookEventRepository>();
+        services.AddScoped<IAutomationRuleRepository, AutomationRuleRepository>();
+        services.AddScoped<IAutomationRuleLabelRepository, AutomationRuleLabelRepository>();
+        services.AddScoped<IAutomationRuleColumnRepository, AutomationRuleColumnRepository>();
+        services.AddScoped<IDashboardWidgetRepository, DashboardWidgetRepository>();
+        services.AddScoped<ISystemSettingRepository, SystemSettingRepository>();
+
+
         // Tasks
         services.AddScoped<ITaskItemRepository, TaskItemRepository>();
         services.AddScoped<ITaskDependencyRepository, TaskDependencyRepository>();

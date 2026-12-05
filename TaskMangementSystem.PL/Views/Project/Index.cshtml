@@ -1,0 +1,145 @@
+﻿@model IEnumerable<TaskManagementSystem.BLL.DTOs.ProjectDto>
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Projects</h2>
+
+        <a asp-action="Create"
+           asp-route-workspaceId="@ViewBag.WorkspaceId"
+           class="btn btn-primary">
+            Create Project
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="mb-3">
+        @if (ViewBag.IncludeArchived == true)
+        {
+            <a asp-action="Index"
+               asp-route-workspaceId="@ViewBag.WorkspaceId"
+               asp-route-includeArchived="false"
+               class="btn btn-outline-primary">
+                Active Projects
+            </a>
+        }
+        else
+        {
+            <a asp-action="Index"
+               asp-route-workspaceId="@ViewBag.WorkspaceId"
+               asp-route-includeArchived="true"
+               class="btn btn-outline-secondary">
+                Show Archived
+            </a>
+        }
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-3">
+            @foreach (var project in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+                                @project.Name
+                            </h5>
+
+                            <p class="card-text text-muted">
+                                @project.Description
+                            </p>
+
+                            <p>
+                                <small>
+                                    Start:
+                                    @(project.PlannedStartDate?.ToString("yyyy-MM-dd") ?? "Not set")
+                                </small>
+                            </p>
+
+                            <p>
+                                <small>
+                                    End:
+                                    @(project.PlannedEndDate?.ToString("yyyy-MM-dd") ?? "Not set")
+                                </small>
+                            </p>
+
+                            @if (project.IsArchived)
+                            {
+                                <span class="badge bg-secondary">Archived</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+
+                            <hr />
+
+                            @if (!project.IsArchived)
+                            {
+                                <a asp-action="Edit"
+                                   asp-route-id="@project.Id"
+                                   class="btn btn-sm btn-warning">
+                                    Edit
+                                </a>
+
+                                <form asp-action="Archive"
+                                      method="post"
+                                      class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@project.Id" />
+                                    <input type="hidden" name="workspaceId"
+                                           value="@ViewBag.WorkspaceId" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-danger"
+                                            onclick="return confirm('Archive this project?')">
+                                        Archive
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="Restore"
+                                      method="post"
+                                      class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@project.Id" />
+                                    <input type="hidden" name="workspaceId"
+                                           value="@ViewBag.WorkspaceId" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-success">
+                                        Restore
+                                    </button>
+                                </form>
+                            }
+
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            No projects found.
+        </div>
+    }
+
+</div>
