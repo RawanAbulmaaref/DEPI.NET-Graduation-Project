@@ -1,0 +1,101 @@
+@model WebhookIndexViewModel
+@{
+    ViewData["Title"] = "Webhooks";
+    ViewData["Section"] = Model.WorkspaceName;
+    ViewData["ProjectId"] = Model.ProjectId;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/automation.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head align-items-center">
+    <div>
+        <div class="page-eyebrow">@Model.WorkspaceName / Automation / Webhooks</div>
+        <h1 class="page-title">Webhooks</h1>
+    </div>
+    @if (Model.ProjectId.HasValue && Model.HasPermission)
+    {
+        <a asp-action="Create" asp-route-projectId="@Model.ProjectId" class="btn-tf"><i class="bi bi-plus-lg"></i>Add webhook</a>
+    }
+</div>
+
+<partial name="_AutomationTabs" />
+
+@if (!Model.HasPermission)
+{
+    <section class="panel settings-card">
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-shield-lock"></i></div>
+            <strong>You can't manage webhooks here</strong>
+            <p class="panel-sub">Ask a workspace owner or admin for the Automation permission.</p>
+        </div>
+    </section>
+}
+else if (Model.Projects.Count == 0)
+{
+    <section class="panel settings-card">
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-folder"></i></div>
+            <strong>No projects yet</strong>
+            <p class="panel-sub">Webhooks belong to a project. Create a project first.</p>
+        </div>
+    </section>
+}
+else
+{
+    <partial name="_ProjectPicker" model="Model" />
+
+    <section class="panel settings-card">
+        <div class="card-intro">
+            <span class="tile-icon"><i class="bi bi-link-45deg"></i></span>
+            <div>
+                <h2 class="panel-title">Webhooks</h2>
+                <p class="panel-sub">Send events from @Model.ProjectName to trusted external services.</p>
+            </div>
+        </div>
+
+        @if (Model.Webhooks.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><i class="bi bi-link-45deg"></i></div>
+                <strong>No webhooks yet</strong>
+                <p class="panel-sub">Add a webhook to notify another system when something happens.</p>
+            </div>
+        }
+        else
+        {
+            <ul class="rule-list">
+                @foreach (var w in Model.Webhooks)
+                {
+                    <li class="rule-row @(w.IsActive ? null : "is-paused")">
+                        <span class="rule-icon"><i class="bi bi-broadcast"></i></span>
+                        <div class="rule-main">
+                            <strong>@w.Name</strong>
+                            <small class="text-break">@w.TargetUrl</small>
+                            <small>@string.Join(", ", w.Events)</small>
+                        </div>
+                        <span class="pill @(w.IsActive ? "pill-green" : "pill-amber")">@(w.IsActive ? "Active" : "Paused")</span>
+                        <div class="rule-actions">
+                            <form asp-action="Toggle" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@w.Id" />
+                                <input type="hidden" name="projectId" value="@w.ProjectId" />
+                                <input type="hidden" name="active" value="@((!w.IsActive).ToString().ToLowerInvariant())" />
+                                <button type="submit" class="btn-tf-light btn-sm-tf">@(w.IsActive ? "Pause" : "Activate")</button>
+                            </form>
+                            <a asp-action="Edit" asp-route-id="@w.Id" class="row-action" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this webhook? Rules that call it will stop calling it.');">
+                                <input type="hidden" name="id" value="@w.Id" />
+                                <input type="hidden" name="projectId" value="@w.ProjectId" />
+                                <button type="submit" class="row-action" title="Delete"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+}

@@ -1,0 +1,79 @@
+@model SavedFilterIndexViewModel
+@using TaskManagementSystem.BLL.DTOs
+@{
+    ViewData["Title"] = "Saved filters";
+    ViewData["Section"] = Model.WorkspaceName;
+    ViewData["AllowNone"] = "All my filters";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/automation.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head align-items-center">
+    <div>
+        <div class="page-eyebrow">@Model.WorkspaceName / Saved filters</div>
+        <h1 class="page-title">Saved filters</h1>
+    </div>
+    <a asp-action="Create" asp-route-projectId="@Model.ProjectId" class="btn-tf"><i class="bi bi-plus-lg"></i>New filter</a>
+</div>
+
+@if (Model.Projects.Count > 0)
+{
+    <partial name="_ProjectPicker" model="Model" />
+}
+
+<section class="panel settings-card">
+    <div class="card-intro">
+        <span class="tile-icon"><i class="bi bi-funnel"></i></span>
+        <div>
+            <h2 class="panel-title">Saved filters</h2>
+            <p class="panel-sub">Return to the views that matter most.@(Model.ProjectId.HasValue ? $" Showing yours and the ones shared with {Model.ProjectName}." : "")</p>
+        </div>
+    </div>
+
+    @if (Model.Filters.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-funnel"></i></div>
+            <strong>No saved filters</strong>
+            <p class="panel-sub">Save a filter to come back to a view with one click.</p>
+        </div>
+    }
+    else
+    {
+        <ul class="rule-list">
+            @foreach (var f in Model.Filters)
+            {
+                var projectName = Model.Projects.FirstOrDefault(p => p.Id == f.ProjectId)?.Name;
+                <li class="rule-row">
+                    <span class="rule-icon"><i class="bi bi-funnel"></i></span>
+                    <div class="rule-main">
+                        <strong>@f.Name</strong>
+                        <small>@FilterCriteria.Describe(f.CriteriaJson)</small>
+                        <small>@(projectName ?? (f.ProjectId.HasValue ? "Another workspace" : "All projects"))</small>
+                    </div>
+                    <span class="pill @(f.SharingScope == FilterSharingScopes.Project ? "pill-green" : "pill-role")">@(f.SharingScope == FilterSharingScopes.Project ? "Shared with project" : "Private")</span>
+                    @if (f.IsMine)
+                    {
+                        <div class="rule-actions">
+                            <a asp-action="Edit" asp-route-id="@f.Id" class="row-action" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Remove this filter?');">
+                                <input type="hidden" name="id" value="@f.Id" />
+                                <input type="hidden" name="projectId" value="@Model.ProjectId" />
+                                <button type="submit" class="row-action" title="Remove"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="text-muted small">Shared by a teammate</span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>

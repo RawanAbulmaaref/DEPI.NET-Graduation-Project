@@ -1,0 +1,156 @@
+@model AutomationFormViewModel
+@using TaskManagementSystem.BLL.DTOs
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit rule" : "Create rule";
+    ViewData["Section"] = Model.WorkspaceName;
+    ViewData["ProjectId"] = Model.Form.ProjectId;
+    var form = Model.Form;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/automation.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/automation-form.js" asp-append-version="true"></script>
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head align-items-center">
+    <div>
+        <div class="page-eyebrow">@Model.WorkspaceName / Automation / @Model.ProjectName</div>
+        <h1 class="page-title">@(Model.IsEdit ? "Edit rule" : "Create rule")</h1>
+    </div>
+</div>
+
+<form method="post" asp-action="@(Model.IsEdit ? "Edit" : "Create")" asp-route-id="@Model.RuleId" class="ws-form" id="ruleForm">
+    <input type="hidden" name="Form.ProjectId" value="@form.ProjectId" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <section class="panel settings-card builder">
+        <div class="card-intro">
+            <span class="tile-icon"><i class="bi bi-lightning"></i></span>
+            <div>
+                <h2 class="panel-title">Rule builder</h2>
+                <p class="panel-sub">Build the automation in three simple steps.</p>
+            </div>
+        </div>
+
+        <div class="build-step">
+            <span class="step">1</span>
+            <div class="build-body">
+                <label class="form-label" for="triggerType">When this happens</label>
+                <select id="triggerType" name="Form.TriggerType" class="form-select">
+                    @foreach (var t in AutomationTriggers.All)
+                    {
+                        <option value="@t" selected="@(form.TriggerType == t)">@DisplayNames.Trigger(t)</option>
+                    }
+                </select>
+                <div id="leadBox" class="mt-3" hidden>
+                    <label class="form-label" for="lead">Minutes before the due date</label>
+                    <input id="lead" name="Form.DueDateLeadMinutes" type="number" min="1" max="43200" class="form-control" value="@form.DueDateLeadMinutes" />
+                    <span asp-validation-for="Form.DueDateLeadMinutes" class="text-danger small"></span>
+                </div>
+                <span asp-validation-for="Form.TriggerType" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="build-step">
+            <span class="step">2</span>
+            <div class="build-body">
+                <div class="form-label">If these match <span class="text-muted fw-normal">(leave empty to apply to every task)</span></div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="small fw-semibold mb-2">Labels</div>
+                        @if (Model.Options.Labels.Count == 0)
+                        {
+                            <p class="panel-sub mb-0">This project has no labels yet.</p>
+                        }
+                        @foreach (var l in Model.Options.Labels)
+                        {
+                            <label class="check-line">
+                                <input type="checkbox" name="Form.LabelIds" value="@l.Id" checked="@(form.LabelIds.Contains(l.Id))" />
+                                <span class="label-dot" style="background:@l.Color"></span>@l.Name
+                            </label>
+                        }
+                        <span asp-validation-for="Form.LabelIds" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="small fw-semibold mb-2">Board columns</div>
+                        @if (Model.Options.Columns.Count == 0)
+                        {
+                            <p class="panel-sub mb-0">This project has no board columns yet.</p>
+                        }
+                        @foreach (var c in Model.Options.Columns)
+                        {
+                            <label class="check-line">
+                                <input type="checkbox" name="Form.ColumnIds" value="@c.Id" checked="@(form.ColumnIds.Contains(c.Id))" />
+                                @c.Name <small class="text-muted ms-1">@c.BoardName</small>
+                            </label>
+                        }
+                        <span asp-validation-for="Form.ColumnIds" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="build-step">
+            <span class="step">3</span>
+            <div class="build-body">
+                <label class="form-label" for="actionType">Do this</label>
+                <select id="actionType" name="Form.ActionType" class="form-select">
+                    @foreach (var a in AutomationActions.All)
+                    {
+                        <option value="@a" selected="@(form.ActionType == a)">@DisplayNames.Action(a)</option>
+                    }
+                </select>
+                <span asp-validation-for="Form.ActionType" class="text-danger small"></span>
+
+                <div id="userBox" class="mt-3" hidden>
+                    <label class="form-label" for="assignUser">Assign to</label>
+                    <select id="assignUser" name="Form.AutoAssignUserId" class="form-select">
+                        <option value="">Choose a person...</option>
+                        @foreach (var u in Model.Options.Users)
+                        {
+                            <option value="@u.Id" selected="@(form.AutoAssignUserId == u.Id)">@u.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Form.AutoAssignUserId" class="text-danger small"></span>
+                </div>
+
+                <div id="webhookBox" class="mt-3" hidden>
+                    <label class="form-label" for="webhookId">Webhook to call</label>
+                    <select id="webhookId" name="Form.WebhookId" class="form-select">
+                        <option value="">Choose a webhook...</option>
+                        @foreach (var w in Model.Options.Webhooks)
+                        {
+                            <option value="@w.Id" selected="@(form.WebhookId == w.Id)">@w.Name</option>
+                        }
+                    </select>
+                    @if (Model.Options.Webhooks.Count == 0)
+                    {
+                        <small class="text-muted d-block mt-1">This project has no webhooks. <a asp-controller="Webhook" asp-action="Create" asp-route-projectId="@form.ProjectId">Create one</a>.</small>
+                    }
+                    <span asp-validation-for="Form.WebhookId" class="text-danger small"></span>
+                </div>
+
+                <label class="form-label mt-4" for="ruleName">Rule name</label>
+                <input id="ruleName" name="Form.Name" class="form-control" maxlength="100" value="@form.Name" required />
+                <span asp-validation-for="Form.Name" class="text-danger small"></span>
+
+                <div class="form-check form-switch mt-4">
+                    <input type="hidden" name="Form.IsEnabled" value="false" />
+                    <input class="form-check-input" type="checkbox" id="isEnabled" name="Form.IsEnabled" value="true" checked="@form.IsEnabled" />
+                    <label class="form-check-label" for="isEnabled">Enabled</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3 mt-4">
+            <button type="submit" class="btn-tf">@(Model.IsEdit ? "Save changes" : "Save rule")</button>
+            <a asp-action="Index" asp-route-projectId="@form.ProjectId" class="btn-tf-light">Cancel</a>
+        </div>
+    </section>
+</form>

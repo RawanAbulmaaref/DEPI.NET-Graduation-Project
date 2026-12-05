@@ -1,0 +1,59 @@
+@model DashboardCustomizeViewModel
+@{
+    ViewData["Title"] = "Customize dashboard";
+    ViewData["Section"] = "Home";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/automation.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/dashboard-customize.js" asp-append-version="true"></script>
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head align-items-center">
+    <div>
+        <div class="page-eyebrow">Home / Dashboard</div>
+        <h1 class="page-title">Customize dashboard</h1>
+    </div>
+</div>
+
+<section class="panel settings-card">
+    <div class="card-intro">
+        <span class="tile-icon"><i class="bi bi-grid"></i></span>
+        <div>
+            <h2 class="panel-title">Widgets</h2>
+            <p class="panel-sub">Show or hide widgets and move them up or down. Only you see your layout.</p>
+        </div>
+    </div>
+
+    <form method="post" asp-action="Customize" id="layoutForm">
+        <ul class="widget-list" id="widgetList">
+            @foreach (var w in Model.Widgets)
+            {
+                <li class="widget-row">
+                    <input type="hidden" name="widgetTypes" value="@w.WidgetType" />
+                    <span class="rule-icon"><i class="bi @DisplayNames.WidgetIcon(w.WidgetType)"></i></span>
+                    <strong class="widget-name">@DisplayNames.Widget(w.WidgetType)</strong>
+                    <div class="form-check form-switch ms-auto mb-0">
+                        <input class="form-check-input" type="checkbox" name="visible" value="@w.WidgetType" id="w-@w.WidgetType" checked="@w.IsVisible" />
+                        <label class="form-check-label" for="w-@w.WidgetType">Show</label>
+                    </div>
+                    <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-outline-secondary move-up" aria-label="Move up"><i class="bi bi-arrow-up"></i></button>
+                        <button type="button" class="btn btn-outline-secondary move-down" aria-label="Move down"><i class="bi bi-arrow-down"></i></button>
+                    </div>
+                </li>
+            }
+        </ul>
+
+        <div class="d-flex flex-wrap gap-3 mt-4">
+            <button type="submit" class="btn-tf">Save layout</button>
+            <a asp-controller="Home" asp-action="Index" class="btn-tf-light">Cancel</a>
+            <button type="submit" class="btn-tf-light ms-auto" form="resetForm" onclick="return confirm('Go back to the default widgets?');">Reset to default</button>
+        </div>
+    </form>
+    <form id="resetForm" asp-action="Reset" method="post"></form>
+</section>

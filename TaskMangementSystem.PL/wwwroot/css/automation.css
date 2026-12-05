@@ -1,0 +1,32 @@
+/* Automation rules, webhooks, saved filters and dashboard customization */
+
+.project-picker { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; max-width: 420px; }
+.project-picker .form-label { color: var(--tf-muted); font-size: 14px; }
+
+.btn-sm-tf { height: 36px; padding: 0 14px; font-size: 13px; }
+
+/* list rows used by rules, webhooks and filters */
+.rule-list, .widget-list { list-style: none; margin: 0; padding: 0; }
+.rule-row, .widget-row { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--tf-border); }
+.rule-row:last-child, .widget-row:last-child { border-bottom: 0; }
+.rule-row.is-paused .rule-main strong { color: var(--tf-muted); }
+.rule-icon { flex: 0 0 auto; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--tf-primary-soft); color: var(--tf-primary); font-size: 18px; }
+.rule-main { flex: 1 1 auto; min-width: 0; }
+.rule-main strong { display: block; font-size: 14.5px; font-weight: 600; }
+.rule-main small { display: block; margin-top: 3px; font-size: 12px; color: var(--tf-muted); }
+.rule-actions { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+/* rule builder */
+.build-step { display: flex; gap: 18px; padding: 22px 0; border-bottom: 1px solid var(--tf-border); }
+.build-step:last-of-type { border-bottom: 0; }
+.build-body { flex: 1 1 auto; min-width: 0; max-width: 640px; }
+.check-line { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; cursor: pointer; }
+.label-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+/* dashboard customization */
+.widget-name { font-size: 14.5px; font-weight: 600; }
+
+@media (max-width: 640px) {
+    .rule-row { flex-wrap: wrap; }
+    .rule-actions { width: 100%; }
+}
