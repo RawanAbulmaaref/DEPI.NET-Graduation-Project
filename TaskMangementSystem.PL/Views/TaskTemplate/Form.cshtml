@@ -1,5 +1,4 @@
-﻿
-@model TaskManagementSystem.BLL.DTOs.TaskTemplateFormDto
+﻿@model TaskManagementSystem.BLL.DTOs.TaskTemplateFormDto
 
 @{
     var isEdit = ViewContext.RouteData.Values["action"]?.ToString() == "Edit";
@@ -11,16 +10,25 @@
     <link rel="stylesheet" href="~/css/task-templates.css" asp-append-version="true" />
 }
 
-<div class="template-page">
-    <div class="template-header">
+<div class="page task-templates-page">
+    <div class="page-head">
         <div>
-            <span class="template-eyebrow">PROJECT SETTINGS</span>
-            <h1>@ViewData["Title"]</h1>
-            <p>Project: <strong>@ViewBag.ProjectName</strong></p>
+            <div class="page-eyebrow">Project Settings / Task Templates</div>
+            <h1 class="page-title">@ViewData["Title"]</h1>
+            <p class="template-subtitle">
+                Project: <strong>@ViewBag.ProjectName</strong>
+            </p>
         </div>
+
+        <a asp-action="Index"
+           asp-route-projectId="@Model.ProjectId"
+           class="btn-tf-light">
+            <i class="bi bi-arrow-left"></i>
+            Back to Templates
+        </a>
     </div>
 
-    <div class="template-form-panel">
+    <div class="template-form-panel panel">
         <form asp-action="@(isEdit ? "Edit" : "Create")"
               asp-route-id="@ViewContext.RouteData.Values["id"]"
               method="post">

@@ -30,15 +30,19 @@
                 <h3>Matching Tasks</h3>
                 <p>Results are limited to the first 100 matching tasks.</p>
             </div>
-            <span class="saved-filter-count">@Model.Count</span>
+            <span class="saved-filter-count">@(Model?.Count ?? 0)</span>
         </div>
 
         @if (Model == null || Model.Count == 0)
         {
             <div class="empty-state">
-                <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                <div class="empty-icon">
+                    <i class="bi bi-inbox"></i>
+                </div>
                 <strong>No matching tasks</strong>
-                <p class="panel-sub">Try changing the conditions in your saved filter.</p>
+                <p class="panel-sub">
+                    Try changing the conditions in your saved filter.
+                </p>
             </div>
         }
         else
@@ -61,13 +65,14 @@
                             <tr>
                                 <td>
                                     <strong>
-    <a asp-controller="Tasks"
-       asp-action="Details"
-       asp-route-id="@task.TaskId"
-       class="global-search-task-link">
-        @task.Title
-    </a>
-</strong>
+                                        <a asp-controller="Tasks"
+                                           asp-action="Details"
+                                           asp-route-id="@task.TaskId"
+                                           class="global-search-task-link">
+                                            @task.Title
+                                        </a>
+                                    </strong>
+
                                     @if (!string.IsNullOrWhiteSpace(task.Description))
                                     {
                                         <small>@task.Description</small>
@@ -76,7 +81,9 @@
                                 <td>@task.ProjectName</td>
                                 <td>@task.BoardName</td>
                                 <td>@task.ColumnName</td>
-                                <td><span class="result-priority">@task.Priority</span></td>
+                                <td>
+                                    <span class="result-priority">@task.Priority</span>
+                                </td>
                                 <td>@(task.DueDate?.ToString("dd MMM yyyy") ?? "No date")</td>
                             </tr>
                         }
@@ -86,4 +93,3 @@
         }
     </section>
 </div>
-

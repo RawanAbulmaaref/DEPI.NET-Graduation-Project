@@ -11,8 +11,6 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/automation.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/saved-filters.css" asp-append-version="true" />
 }
 
@@ -46,6 +44,7 @@
             <span class="tile-icon">
                 <i class="bi bi-funnel"></i>
             </span>
+
             <div>
                 <h2 class="panel-title">Your filters</h2>
                 <p class="panel-sub">
@@ -54,6 +53,7 @@
                         : "Showing your private filters across projects.")
                 </p>
             </div>
+
             <span class="saved-filter-count">@Model.Filters.Count</span>
         </div>
 
@@ -63,10 +63,13 @@
                 <div class="empty-icon">
                     <i class="bi bi-funnel"></i>
                 </div>
+
                 <strong>No saved filters yet</strong>
+
                 <p class="panel-sub">
                     Create a filter to save a useful task view.
                 </p>
+
                 <a asp-action="Create"
                    asp-route-projectId="@Model.ProjectId"
                    class="btn-tf mt-3">
@@ -90,11 +93,17 @@
 
                         <div class="saved-filter-info">
                             <strong>@filter.Name</strong>
-                            <p>@FilterCriteria.Describe(filter.CriteriaJson)</p>
+
+                            <p>
+                                @FilterCriteria.Describe(filter.CriteriaJson)
+                            </p>
+
                             <small>
                                 <i class="bi bi-folder"></i>
                                 @(projectName ??
-                                    (filter.ProjectId.HasValue ? "Another project" : "All projects"))
+                                    (filter.ProjectId.HasValue
+                                        ? "Another project"
+                                        : "All projects"))
                             </small>
                         </div>
 
@@ -127,8 +136,14 @@
                                       method="post"
                                       onsubmit="return confirm('Remove this filter?');">
                                     @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@filter.Id" />
-                                    <input type="hidden" name="projectId" value="@Model.ProjectId" />
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@filter.Id" />
+
+                                    <input type="hidden"
+                                           name="projectId"
+                                           value="@Model.ProjectId" />
 
                                     <button type="submit"
                                             class="saved-filter-action delete"

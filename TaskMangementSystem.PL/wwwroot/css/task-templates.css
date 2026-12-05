@@ -378,3 +378,98 @@
             width: 100%;
         }
 }
+/* Task Templates - shared TaskFlow layout alignment */
+
+.task-templates-page .template-subtitle {
+    margin: 8px 0 0;
+    color: var(--tf-muted);
+    font-size: 14px;
+}
+
+.template-results-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 8px 0 18px;
+}
+
+    .template-results-heading h2 {
+        margin: 0 0 5px;
+        color: var(--tf-text);
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .template-results-heading p {
+        margin: 0;
+        color: var(--tf-muted);
+        font-size: 13px;
+    }
+
+.template-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--tf-border);
+    border-radius: 9px;
+    background: var(--tf-surface);
+    color: var(--tf-muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.template-card-actions {
+    align-items: stretch;
+}
+
+    .template-card-actions > a,
+    .template-card-actions > form {
+        min-width: 0;
+    }
+
+    .template-card-actions > a,
+    .template-card-actions form button {
+        width: 100%;
+        min-height: 42px;
+        font-size: 13px;
+    }
+
+.template-form-panel {
+    width: 100%;
+}
+
+.template-form-actions {
+    align-items: center;
+}
+
+.template-empty {
+    box-shadow: 0 2px 8px rgba(17, 24, 39, .05);
+}
+
+@media (max-width: 767px) {
+    .task-templates-page .page-head {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+        .task-templates-page .page-head > a {
+            width: 100%;
+        }
+
+    .template-results-heading {
+        align-items: flex-start;
+    }
+
+    .template-card-actions {
+        flex-direction: column;
+    }
+
+        .template-card-actions > a,
+        .template-card-actions > form {
+            width: 100%;
+        }
+}

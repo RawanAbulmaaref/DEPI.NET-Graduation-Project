@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using TaskManagementSystem.BLL.DTOs;
 using TaskManagementSystem.BLL.Interfaces;
@@ -40,52 +39,21 @@ public class BoardService : IBoardService
         {
             var boards = await _boards.GetByProjectAsync(project.Id);
 
-            if (boards.Count > 0)
-                return boards[0].Id;
+            var firstBoard = boards
+                .OrderBy(b => b.DisplayOrder)
+                .ThenBy(b => b.Id)
+                .FirstOrDefault();
+
+            if (firstBoard != null)
+                return firstBoard.Id;
         }
 
         return null;
     }
+
     public async Task<int?> GetFirstBoardIdForProjectAsync(
-    int projectId,
-    string userId)
-    {
-        var canAccess = await _projects.CanAccessAsync(userId, projectId);
-
-        if (!canAccess)
-            return null;
-
-        var boards = await _boards.GetByProjectAsync(projectId);
-
-        return boards.FirstOrDefault()?.Id;
-    }
-
-    public async Task<(Board Board, Project Project, IReadOnlyList<TaskItem> Tasks)?> GetBoardAsync(
-        int boardId,
+        int projectId,
         string userId)
-    {
-        // Load board with columns and swimlanes
-        var board = await _boards.GetWithColumnsAndSwimlanesAsync(boardId);
-
-        if (board == null)
-            return null;
-
-        // Access check + project
-        var accessible = await _projects.GetAccessibleByUserAsync(userId);
-
-        var project = accessible.FirstOrDefault(p => p.Id == board.ProjectId);
-
-        if (project == null)
-            return null;
-
-        // Load active tasks with their related data
-        var tasks = await _tasks.GetBoardTasksAsync(boardId);
-
-        return (board, project, tasks);
-    }
-    public async Task<int?> GetFirstBoardIdForProjectAsync(
-    int projectId,
-    string userId)
     {
         var canAccess = await _projects.CanAccessAsync(userId, projectId);
 
@@ -99,6 +67,29 @@ public class BoardService : IBoardService
             .ThenBy(b => b.Id)
             .Select(b => (int?)b.Id)
             .FirstOrDefault();
+    }
+
+    public async Task<(Board Board, Project Project, IReadOnlyList<TaskItem> Tasks)?> GetBoardAsync(
+        int boardId,
+        string userId)
+    {
+        var board = await _boards.GetWithColumnsAndSwimlanesAsync(boardId);
+
+        if (board == null)
+            return null;
+
+        var accessibleProjects =
+            await _projects.GetAccessibleByUserAsync(userId);
+
+        var project = accessibleProjects
+            .FirstOrDefault(p => p.Id == board.ProjectId);
+
+        if (project == null)
+            return null;
+
+        var tasks = await _tasks.GetBoardTasksAsync(boardId);
+
+        return (board, project, tasks);
     }
 
     public async Task<ServiceResult> MoveTaskAsync(
@@ -115,27 +106,36 @@ public class BoardService : IBoardService
         var source = await _columns.GetByIdAsync(task.ColumnId);
         var target = await _columns.GetByIdAsync(targetColumnId);
 
-        if (source == null || target == null || source.BoardId != target.BoardId)
+        if (source == null ||
+            target == null ||
+            source.BoardId != target.BoardId)
+        {
             return ServiceResult.Fail("Invalid column.");
+        }
 
         var board = await _boards.GetByIdAsync(source.BoardId);
 
-        if (board == null || !await _projects.CanAccessAsync(userId, board.ProjectId))
-            return ServiceResult.Fail("You do not have access to this board.");
+        if (board == null ||
+            !await _projects.CanAccessAsync(userId, board.ProjectId))
+        {
+            return ServiceResult.Fail(
+                "You do not have access to this board.");
+        }
 
         var changesColumn = source.Id != target.Id;
 
-        // WIP limit only matters when the task enters a different column
+        // Check WIP limit when moving into another column.
         if (changesColumn && target.WipLimit.HasValue)
         {
             var count = await _columns.GetActiveTaskCountAsync(target.Id);
 
             if (count >= target.WipLimit.Value)
+            {
                 return ServiceResult.Fail(
                     $"WIP limit reached for \"{target.Name}\" ({target.WipLimit}).");
+            }
         }
 
-        // Re-number the target column with the task inserted at the requested position
         var targetTasks = await _tasks.GetActiveByColumnForUpdateAsync(
             target.Id,
             excludeTaskId: task.Id);
@@ -143,10 +143,13 @@ public class BoardService : IBoardService
         var index = Math.Clamp(newPosition, 0, targetTasks.Count);
 
         targetTasks.Insert(index, task);
+
         task.ColumnId = target.Id;
 
         for (var i = 0; i < targetTasks.Count; i++)
+        {
             targetTasks[i].BoardPosition = i;
+        }
 
         if (changesColumn)
         {
@@ -155,17 +158,19 @@ public class BoardService : IBoardService
                 excludeTaskId: task.Id);
 
             for (var i = 0; i < sourceTasks.Count; i++)
+            {
                 sourceTasks[i].BoardPosition = i;
+            }
         }
 
-        // A task's status is its column: entering a completion column completes it
+        // Update task completion status.
         task.CompletedAt = target.IsCompletionColumn
             ? (task.CompletedAt ?? DateTime.UtcNow)
             : null;
 
         task.LastModifiedAt = DateTime.UtcNow;
 
-        // Move + activity log are saved in one unit of work
+        // Record activity when the task changes column.
         if (changesColumn)
         {
             await _log.AddAsync(
@@ -174,8 +179,16 @@ public class BoardService : IBoardService
                 task,
                 ActivityActions.TaskMoved,
                 $"Moved \"{task.Title}\" from \"{source.Name}\" to \"{target.Name}\"",
-                oldValues: new { ColumnId = source.Id, Column = source.Name },
-                newValues: new { ColumnId = target.Id, Column = target.Name });
+                oldValues: new
+                {
+                    ColumnId = source.Id,
+                    Column = source.Name
+                },
+                newValues: new
+                {
+                    ColumnId = target.Id,
+                    Column = target.Name
+                });
         }
 
         try
@@ -194,8 +207,9 @@ public class BoardService : IBoardService
     public async Task<int> CreateDemoBoardAsync(string userId)
     {
         var ownerRole = await _uow.Repository<TeamRole>()
-                            .FirstOrDefaultAsync(r => r.Name == "Owner")
-                        ?? throw new InvalidOperationException("Roles are not seeded yet.");
+            .FirstOrDefaultAsync(r => r.Name == "Owner")
+            ?? throw new InvalidOperationException(
+                "Roles are not seeded yet.");
 
         var workspace = new Workspace
         {
@@ -246,13 +260,15 @@ public class BoardService : IBoardService
             "Done"
         };
 
-        var columnList = columnNames.Select((name, i) => new BoardColumn
-        {
-            Board = board,
-            Name = name,
-            Position = i,
-            IsCompletionColumn = i == columnNames.Length - 1
-        }).ToList();
+        var columnList = columnNames
+            .Select((name, i) => new BoardColumn
+            {
+                Board = board,
+                Name = name,
+                Position = i,
+                IsCompletionColumn = i == columnNames.Length - 1
+            })
+            .ToList();
 
         var label = new Label
         {
@@ -268,23 +284,28 @@ public class BoardService : IBoardService
             ("Finalize onboarding flow", "High", 1),
             ("Update design tokens", "Low", 1),
             ("Authentication screens", "High", 2),
-            ("Navigation audit", "Medium", 3),
+            ("Navigation audit", "Medium", 3)
         };
 
         var positions = new int[columnNames.Length];
 
-        var demoTasks = titles.Select(t => new TaskItem
-        {
-            Column = columnList[t.Column],
-            CreatedById = userId,
-            Title = t.Title,
-            Priority = t.Priority,
-            DueDate = DateTime.Today.AddDays(2 + t.Column),
-            BoardPosition = positions[t.Column]++
-        }).ToList();
+        var demoTasks = titles
+            .Select(t => new TaskItem
+            {
+                Column = columnList[t.Column],
+                CreatedById = userId,
+                Title = t.Title,
+                Priority = t.Priority,
+                DueDate = DateTime.Today.AddDays(2 + t.Column),
+                BoardPosition = positions[t.Column]++
+            })
+            .ToList();
 
-        demoTasks[2].Labels.Add(new TaskLabel { Label = label });
-        demoTasks[2].Assignees.Add(new TaskAssignee { UserId = userId });
+        demoTasks[2].Labels.Add(
+            new TaskLabel { Label = label });
+
+        demoTasks[2].Assignees.Add(
+            new TaskAssignee { UserId = userId });
 
         await _uow.Repository<Workspace>().AddAsync(workspace);
         await _uow.Repository<Team>().AddAsync(team);
@@ -294,12 +315,16 @@ public class BoardService : IBoardService
         await _uow.Repository<Board>().AddAsync(board);
 
         foreach (var column in columnList)
+        {
             await _uow.Repository<BoardColumn>().AddAsync(column);
+        }
 
         await _uow.Repository<Label>().AddAsync(label);
 
         foreach (var task in demoTasks)
+        {
             await _uow.Repository<TaskItem>().AddAsync(task);
+        }
 
         await _uow.SaveChangesAsync();
 
