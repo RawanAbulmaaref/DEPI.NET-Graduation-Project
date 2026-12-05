@@ -6,6 +6,7 @@ namespace TaskMangementSystem.PL.ViewModels
         public string Name { get; set; } = string.Empty;
         public int ProjectId { get; set; }
         public string ProjectName { get; set; } = string.Empty;
+        public string? SwimlaneName { get; set; }
         public List<ColumnViewModel> Columns { get; set; } = new();
     }
 
@@ -30,5 +31,6 @@ namespace TaskMangementSystem.PL.ViewModels
         public List<string> AssigneeInitials { get; set; } = new();
         public int ChecklistTotal { get; set; }
         public int ChecklistDone { get; set; }
+        public string? SwimlaneName { get; set; }
     }
 }

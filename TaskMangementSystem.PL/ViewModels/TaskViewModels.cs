@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
@@ -11,6 +12,8 @@ namespace TaskMangementSystem.PL.ViewModels
 
         [Required]
         public int ColumnId { get; set; }
+
+        public int? SwimlaneId { get; set; }
 
         [Required, StringLength(200)]
         public string Title { get; set; } = string.Empty;
@@ -55,7 +58,9 @@ namespace TaskMangementSystem.PL.ViewModels
         public string BoardName { get; set; } = string.Empty;
         public int ProjectId { get; set; }
         public string ProjectName { get; set; } = string.Empty;
+
         public List<OptionItemViewModel> Columns { get; set; } = new();
+        public List<OptionItemViewModel> Swimlanes { get; set; } = new();
         public List<OptionItemViewModel> Labels { get; set; } = new();
         public List<OptionItemViewModel> Users { get; set; } = new();
         public List<OptionItemViewModel> Sprints { get; set; } = new();

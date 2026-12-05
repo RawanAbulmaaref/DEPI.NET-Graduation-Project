@@ -1158,8 +1158,8 @@ namespace TaskManagementSystem.DAL.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("CategorizationCriterion")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("Name")
                         .IsRequired()
