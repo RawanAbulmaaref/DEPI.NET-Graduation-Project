@@ -32,6 +32,7 @@ public static class DependencyInjection
         // Project picker, filters, automation and dashboard
         services.AddScoped<IProjectPickerService, ProjectPickerService>();
         services.AddScoped<ISavedFilterService, SavedFilterService>();
+        services.AddScoped<IGlobalSearchService, GlobalSearchService>();
         services.AddScoped<IWebhookService, WebhookService>();
         services.AddScoped<IAutomationRuleService, AutomationRuleService>();
         services.AddScoped<IDashboardWidgetService, DashboardWidgetService>();

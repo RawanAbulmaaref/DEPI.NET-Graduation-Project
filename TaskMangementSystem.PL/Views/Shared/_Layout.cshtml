@@ -98,11 +98,20 @@
                 <nav class="crumbs" aria-label="Breadcrumb">
                     <span>@sectionName</span><i class="bi bi-chevron-right"></i><strong>@ViewData["Title"]</strong>
                 </nav>
-                <label class="search-box d-none d-md-flex">
-                    <i class="bi bi-search"></i>
-                    <input type="search" id="globalSearch" placeholder="Search anything..." autocomplete="off" />
-                    <kbd>Ctrl K</kbd>
-                </label>
+             <form asp-controller="GlobalSearch"
+      asp-action="Index"
+      method="get"
+      class="search-box d-none d-md-flex">
+    <i class="bi bi-search"></i>
+
+    <input type="search"
+           id="globalSearch"
+           name="keyword"
+           placeholder="Search anything..."
+           autocomplete="off" />
+
+    <kbd>Ctrl K</kbd>
+</form>
                 @* TODO: link to Project/Create when the Projects feature is built *@
                 <a href="#" class="btn-tf d-none d-sm-inline-flex"><i class="bi bi-plus-lg"></i>Quick create</a>
                 @* TODO: link to the notification centre *@

@@ -1,3 +1,4 @@
+
 namespace TaskManagementSystem.BLL.DTOs;
 
 public class SavedFilterDto
@@ -8,7 +9,8 @@ public class SavedFilterDto
     public string CriteriaJson { get; set; } = string.Empty;
     public string SharingScope { get; set; } = string.Empty;
 
-    // true when the current user owns the filter (only the owner can edit or delete it)
+    // True when the current user owns the filter.
+    // Only the owner can edit or delete it.
     public bool IsMine { get; set; }
 }
 
