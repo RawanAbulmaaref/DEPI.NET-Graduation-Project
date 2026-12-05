@@ -29,4 +29,13 @@ public interface IProjectService
     Task<ServiceResult> RestoreAsync(
         string userId,
         int projectId);
+
+    Task<IReadOnlyList<ProjectTemplateDto>> GetTemplatesAsync(
+        string userId,
+        int workspaceId);
+
+    Task<ServiceResult<int>> CreateFromTemplateAsync(
+        string userId,
+        CreateProjectFromTemplateDto form);
+
 }

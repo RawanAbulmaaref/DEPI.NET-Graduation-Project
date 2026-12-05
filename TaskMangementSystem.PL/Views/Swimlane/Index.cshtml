@@ -1,0 +1,192 @@
+﻿
+@model IReadOnlyList<TaskManagementSystem.BLL.DTOs.SwimlaneDto>
+
+@{
+    ViewData["Title"] = "Manage Swimlanes";
+    var boardId = (int)ViewBag.BoardId;
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Manage Swimlanes</h2>
+            <p class="text-muted mb-0">
+                Organize your board into horizontal swimlanes.
+            </p>
+        </div>
+
+        <a asp-controller="Board"
+           asp-action="Index"
+           asp-route-id="@boardId"
+           class="btn btn-outline-secondary">
+            Back to Board
+        </a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <strong>Create Swimlane</strong>
+        </div>
+
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="BoardId"
+                       value="@boardId" />
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Swimlane Name</label>
+                        <input name="Name"
+                               class="form-control"
+                               maxlength="100"
+                               required
+                               placeholder="e.g. High Priority" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Position</label>
+                        <input name="Position"
+                               type="number"
+                               min="0"
+                               value="@Model.Count"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">
+                            Categorization Criterion
+                        </label>
+                        <input name="CategorizationCriterion"
+                               class="form-control"
+                               maxlength="200"
+                               placeholder="e.g. Priority" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            Add Swimlane
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <h5 class="mb-3">Existing Swimlanes</h5>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            No swimlanes have been created for this board yet.
+        </div>
+    }
+    else
+    {
+        @foreach (var swimlane in Model.OrderBy(s => s.Position))
+        {
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+
+                    <form asp-action="Update"
+                          asp-route-swimlaneId="@swimlane.Id"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="BoardId"
+                               value="@boardId" />
+
+                        <div class="row g-3 align-items-end">
+
+                            <div class="col-md-4">
+                                <label class="form-label">Name</label>
+                                <input name="Name"
+                                       value="@swimlane.Name"
+                                       class="form-control"
+                                       maxlength="100"
+                                       required />
+                            </div>
+
+                            <div class="col-md-2">
+                                <label class="form-label">Position</label>
+                                <input name="Position"
+                                       type="number"
+                                       min="0"
+                                       value="@swimlane.Position"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    Categorization Criterion
+                                </label>
+                                <input name="CategorizationCriterion"
+                                       value="@swimlane.CategorizationCriterion"
+                                       class="form-control"
+                                       maxlength="200"
+                                       placeholder="e.g. Priority" />
+                            </div>
+
+                            <div class="col-md-2">
+                                <button type="submit"
+                                        class="btn btn-success w-100">
+                                    Save
+                                </button>
+                            </div>
+
+                        </div>
+                    </form>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <small class="text-muted">
+                            Position: @swimlane.Position
+                        </small>
+
+                        <form asp-action="Delete"
+                              method="post"
+                              onsubmit="return confirm('Are you sure you want to delete this swimlane?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="swimlaneId"
+                                   value="@swimlane.Id" />
+
+                            <input type="hidden"
+                                   name="boardId"
+                                   value="@boardId" />
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger btn-sm">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        }
+    }
+</div>

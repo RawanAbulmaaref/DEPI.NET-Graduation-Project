@@ -5,11 +5,20 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Projects</h2>
 
-        <a asp-action="Create"
-           asp-route-workspaceId="@ViewBag.WorkspaceId"
-           class="btn btn-primary">
-            Create Project
-        </a>
+        <div class="d-flex gap-2">
+            <a asp-controller="ProjectTemplate"
+               asp-action="Index"
+               asp-route-workspaceId="@ViewBag.WorkspaceId"
+               class="btn btn-outline-primary">
+                Create from Template
+            </a>
+
+            <a asp-action="Create"
+               asp-route-workspaceId="@ViewBag.WorkspaceId"
+               class="btn btn-primary">
+                Create Project
+            </a>
+        </div>
     </div>
 
     @if (TempData["Success"] != null)
@@ -95,6 +104,18 @@
                                    asp-route-id="@project.Id"
                                    class="btn btn-sm btn-warning">
                                     Edit
+                                </a>
+                                <a asp-controller="CustomField"
+                                   asp-action="Index"
+                                   asp-route-projectId="@project.Id"
+                                   class="btn btn-sm btn-outline-info">
+                                    Custom Fields
+                                </a>
+                                <a asp-controller="TeamProject"
+                                     asp-action="Index"
+                                     asp-route-projectId="@project.Id"
+                                      class="btn btn-sm btn-outline-primary">
+                                    Manage Teams
                                 </a>
 
                                 <form asp-action="Archive"

@@ -1,0 +1,102 @@
+﻿
+@model IReadOnlyList<TaskManagementSystem.BLL.DTOs.CustomFieldDto>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Custom Fields</h2>
+            <p class="text-muted mb-0">
+                Project: @ViewBag.ProjectName
+            </p>
+        </div>
+
+        <a asp-action="Create"
+           asp-route-projectId="@ViewBag.ProjectId"
+           class="btn btn-primary">
+            Add Custom Field
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            No custom fields have been created for this project.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Allowed Values</th>
+                        <th style="width: 180px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var field in Model)
+                    {
+                        <tr>
+                            <td>@field.Name</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    @field.DataType
+                                </span>
+                            </td>
+                            <td>
+                                @if (field.AllowedValues.Any())
+                                {
+                                    @string.Join(", ", field.AllowedValues)
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Edit"
+                                   asp-route-id="@field.Id"
+                                   class="btn btn-sm btn-warning">
+                                    Edit
+                                </a>
+
+                                <form asp-action="Delete"
+                                      method="post"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Delete this custom field?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@field.Id" />
+                                    <input type="hidden" name="projectId" value="@field.ProjectId" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-danger">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <a asp-controller="Project"
+       asp-action="Index"
+       asp-route-workspaceId="@ViewBag.WorkspaceId"
+       class="btn btn-outline-secondary">
+        Back to Projects
+    </a>
+</div>

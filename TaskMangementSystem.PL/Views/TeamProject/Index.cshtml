@@ -1,0 +1,175 @@
+﻿
+@model TaskMangementSystem.PL.ViewModels.ProjectTeamViewModel
+
+@{
+    ViewData["Title"] = "Project Teams";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Project Teams</h2>
+            <p class="text-muted mb-0">
+                Manage teams assigned to: <strong>@Model.ProjectName</strong>
+            </p>
+        </div>
+
+        <a asp-controller="Project"
+           asp-action="Index"
+           asp-route-workspaceId="@Model.WorkspaceId"
+           class="btn btn-outline-secondary">
+            Back to Projects
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Assigned Teams</h5>
+        </div>
+
+        <div class="card-body">
+            @if (Model.AssignedTeams.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Team Name</th>
+                                <th>Description</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var team in Model.AssignedTeams)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@team.TeamName</strong>
+                                    </td>
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(team.TeamDescription)
+                                            ? "No description"
+                                            : team.TeamDescription)
+                                    </td>
+                                    <td class="text-end">
+                                        <form asp-action="Remove"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Remove this team from the project?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="projectId"
+                                                   value="@Model.ProjectId" />
+
+                                            <input type="hidden"
+                                                   name="teamId"
+                                                   value="@team.TeamId" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">
+                    No teams have been assigned to this project yet.
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Available Teams</h5>
+        </div>
+
+        <div class="card-body">
+            @if (Model.AvailableTeams.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Team Name</th>
+                                <th>Description</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var team in Model.AvailableTeams)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@team.Name</strong>
+                                    </td>
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(team.Description)
+                                            ? "No description"
+                                            : team.Description)
+                                    </td>
+                                    <td class="text-end">
+                                        <form asp-action="Add"
+                                              method="post"
+                                              class="d-inline">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="projectId"
+                                                   value="@Model.ProjectId" />
+
+                                            <input type="hidden"
+                                                   name="teamId"
+                                                   value="@team.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-primary">
+                                                Add to Project
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">
+                    There are no available teams in this workspace.
+                </div>
+            }
+        </div>
+    </div>
+
+</div>
