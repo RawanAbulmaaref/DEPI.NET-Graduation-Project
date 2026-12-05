@@ -1,7 +1,9 @@
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using TaskManagementSystem.Domain.Entities;
 using TaskMangementSystem.PL.ViewModels;
-using TaskMangementSystem.PL.ViewModels.TaskMangementSystem.PL.ViewModels;
 
 namespace TaskMangementSystem.PL.Mappers
 {
@@ -230,11 +232,13 @@ namespace TaskMangementSystem.PL.Mappers
         public static List<OptionItemViewModel> ToMoveTargets(
             IReadOnlyList<(Project Project, Board Board, BoardColumn Column)> targets)
         {
-            return targets.Select(t => new OptionItemViewModel
-            {
-                Value = t.Column.Id.ToString(),
-                Text = $"{t.Project.Name} / {t.Board.Name} / {t.Column.Name}"
-            }).ToList();
+            return targets
+                .Select(t => new OptionItemViewModel
+                {
+                    Value = t.Column.Id.ToString(),
+                    Text = $"{t.Project.Name} / {t.Board.Name} / {t.Column.Name}"
+                })
+                .ToList();
         }
 
         // ---------- Task details ----------

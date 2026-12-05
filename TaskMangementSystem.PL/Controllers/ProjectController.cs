@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using TaskManagementSystem.BLL.DTOs;
@@ -6,6 +7,7 @@ using TaskManagementSystem.BLL.Interfaces;
 
 namespace TaskMangementSystem.PL.Controllers;
 
+[Authorize]
 public class ProjectController : Controller
 {
     private readonly IProjectService _projectService;

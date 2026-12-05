@@ -14,6 +14,7 @@ public class ProjectService : IProjectService
     private readonly IProjectTemplateRepository _templates;
     private readonly IPermissionChecker _permissions;
     private readonly IUnitOfWork _uow;
+    private readonly IBoardRepository _boards;
 
     public ProjectService(
         IProjectRepository projects,
@@ -207,16 +208,24 @@ public class ProjectService : IProjectService
                     CreatedAt = now,
 
                     Columns = orderedColumns
-                        .Select(c => new BoardColumn
-                        {
-                            Name = c.Name,
-                            Position = c.Position,
-                            WipLimit = null,
+    .Select(c => new BoardColumn
+    {
+        Name = c.Name,
+        Position = c.Position,
+        WipLimit = null,
 
-                            // لا نفترض أن آخر عمود هو عمود الإكمال.
-                            IsCompletionColumn = false
-                        })
-                        .ToList()
+        IsCompletionColumn =
+            string.Equals(
+                c.Name?.Trim(),
+                "Done",
+                StringComparison.OrdinalIgnoreCase)
+            ||
+            string.Equals(
+                c.Name?.Trim(),
+                "Completed",
+                StringComparison.OrdinalIgnoreCase)
+    })
+    .ToList()
                 }
             }
         };
