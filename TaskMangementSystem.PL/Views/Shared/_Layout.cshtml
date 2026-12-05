@@ -16,9 +16,10 @@
         new { Label = "Planning",            Icon = "bi-calendar3",    Controller = "Planning",  Action = "Index", Built = false, Key = "g" },
         new { Label = "Time Tracking",       Icon = "bi-clock",        Controller = "TimeEntry", Action = "Index", Built = false, Key = "e" },
         new { Label = "Reports & Analytics", Icon = "bi-bar-chart",    Controller = "Report",    Action = "Index", Built = false, Key = "r" },
-        new { Label = "Notifications",       Icon = "bi-bell",         Controller = "Notification", Action = "Index", Built = false, Key = "n" },
+        new { Label = "Notifications", Icon = "bi-bell", Controller = "Notifications", Action = "Index", Built = true, Key = "n" },
+        new { Label = "Activity Log", Icon = "bi-clock-history", Controller = "ActivityLog", Action = "Index", Built = true, Key = "l" },
         new { Label = "Automation",          Icon = "bi-lightning",    Controller = "Automation", Action = "Index", Built = false, Key = "a" },
-        new { Label = "Administration",      Icon = "bi-shield-check", Controller = "Admin",     Action = "Index", Built = true, Key = "m" },
+        new { Label = "Administration", Icon = "bi-shield-check", Controller = "Admin", Action = "Index", Built = true, Key = "m" },
         new { Label = "Settings",            Icon = "bi-gear",         Controller = "Settings",  Action = "Index", Built = false, Key = "s" },
     };
 }

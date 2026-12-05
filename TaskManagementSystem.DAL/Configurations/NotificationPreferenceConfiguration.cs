@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TaskManagementSystem.Domain.Entities;
 
@@ -9,41 +10,44 @@ public class NotificationPreferenceConfiguration
 {
     public void Configure(EntityTypeBuilder<NotificationPreference> builder)
     {
-        // Table
-        builder.ToTable("NotificationPreferences");
+        builder.ToTable(
+            "NotificationPreferences",
+            table => table.HasCheckConstraint(
+                "CK_NotificationPreferences_ReminderLeadMinutes",
+                "[ReminderLeadMinutes] IS NULL OR [ReminderLeadMinutes] >= 0"));
 
-        // Primary Key
         builder.HasKey(np => np.Id);
 
-        // Properties
         builder.Property(np => np.UserId)
-               .IsRequired()
-               .HasMaxLength(450);
+            .IsRequired()
+            .HasMaxLength(450);
 
         builder.Property(np => np.NotificationType)
-               .IsRequired()
-               .HasMaxLength(50);
+            .IsRequired()
+            .HasMaxLength(50);
 
         builder.Property(np => np.InAppEnabled)
-               .IsRequired();
+            .IsRequired();
 
         builder.Property(np => np.EmailEnabled)
-               .IsRequired();
+            .IsRequired();
 
         builder.Property(np => np.DigestFrequency)
-               .IsRequired()
-               .HasMaxLength(20);
+            .IsRequired()
+            .HasMaxLength(20);
 
         builder.Property(np => np.ReminderLeadMinutes)
-               .IsRequired(false);
+            .IsRequired(false);
 
-        // Unique Index
-        builder.HasIndex(np => new { np.UserId, np.NotificationType })
-               .IsUnique();
+        builder.HasIndex(np => new
+        {
+            np.UserId,
+            np.NotificationType
+        })
+        .IsUnique();
 
-        // User Relationship
         builder.HasOne(np => np.User)
-               .WithMany()
-               .HasForeignKey(np => np.UserId);
+            .WithMany()
+            .HasForeignKey(np => np.UserId);
     }
 }
