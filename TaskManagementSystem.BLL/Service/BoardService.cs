@@ -46,6 +46,19 @@ public class BoardService : IBoardService
 
         return null;
     }
+    public async Task<int?> GetFirstBoardIdForProjectAsync(
+    int projectId,
+    string userId)
+    {
+        var canAccess = await _projects.CanAccessAsync(userId, projectId);
+
+        if (!canAccess)
+            return null;
+
+        var boards = await _boards.GetByProjectAsync(projectId);
+
+        return boards.FirstOrDefault()?.Id;
+    }
 
     public async Task<(Board Board, Project Project, IReadOnlyList<TaskItem> Tasks)?> GetBoardAsync(
         int boardId,
@@ -69,6 +82,23 @@ public class BoardService : IBoardService
         var tasks = await _tasks.GetBoardTasksAsync(boardId);
 
         return (board, project, tasks);
+    }
+    public async Task<int?> GetFirstBoardIdForProjectAsync(
+    int projectId,
+    string userId)
+    {
+        var canAccess = await _projects.CanAccessAsync(userId, projectId);
+
+        if (!canAccess)
+            return null;
+
+        var boards = await _boards.GetByProjectAsync(projectId);
+
+        return boards
+            .OrderBy(b => b.DisplayOrder)
+            .ThenBy(b => b.Id)
+            .Select(b => (int?)b.Id)
+            .FirstOrDefault();
     }
 
     public async Task<ServiceResult> MoveTaskAsync(

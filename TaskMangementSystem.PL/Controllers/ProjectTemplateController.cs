@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using TaskManagementSystem.BLL.DTOs;
 using TaskManagementSystem.BLL.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace TaskMangementSystem.PL.Controllers;
 
+[Authorize]
 public class ProjectTemplateController : Controller
 {
     private readonly IProjectService _projectService;

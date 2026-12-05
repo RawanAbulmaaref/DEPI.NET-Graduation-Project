@@ -25,43 +25,29 @@
 <div class="container py-4">
     <div class="project-details-page">
 
-        <!-- Breadcrumb -->
         <div class="details-breadcrumb">
             <a asp-controller="Project"
                asp-action="Index"
                asp-route-workspaceId="@Model.WorkspaceId"
-               class="text-decoration-none">
-                Projects
-            </a>
-
+               class="text-decoration-none">Projects</a>
             <i class="bi bi-chevron-right mx-2"></i>
-
             <span>Project Details</span>
         </div>
 
-        <!-- Project Header -->
         <div class="details-header">
-
             <div class="details-title-group">
-
-                <div class="details-avatar">
-                    @initials
-                </div>
-
+                <div class="details-avatar">@initials</div>
                 <div>
                     <h1>@Model.Name</h1>
-
                     <p>
                         Project #@Model.Id
                         <span class="mx-1">•</span>
                         Workspace #@Model.WorkspaceId
                     </p>
                 </div>
-
             </div>
 
             <div class="details-actions">
-
                 <a asp-controller="Project"
                    asp-action="Index"
                    asp-route-workspaceId="@Model.WorkspaceId"
@@ -80,16 +66,109 @@
                         Edit Project
                     </a>
                 }
+            </div>
+        </div>
 
+        <!-- Project Management -->
+        <section class="details-management">
+            <div class="management-heading">
+                <div>
+                    <h2>Project Management</h2>
+                    <p>Manage the teams and settings connected to this project.</p>
+                </div>
+                <span class="management-project-name">@Model.Name</span>
             </div>
 
-        </div>
+            <div class="row g-3">
+                <div class="col-sm-6 col-xl-3">
+                    <a asp-controller="TeamProject"
+                       asp-action="Index"
+                       asp-route-projectId="@Model.Id"
+                       class="management-card">
+                        <span class="management-icon teams">
+                            <i class="bi bi-people"></i>
+                        </span>
+                        <span class="management-card-content">
+                            <strong>Project Teams</strong>
+                            <small>Assign or remove teams</small>
+                        </span>
+                        <i class="bi bi-arrow-up-right management-arrow"></i>
+                    </a>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <a asp-controller="Label"
+                       asp-action="Index"
+                       asp-route-projectId="@Model.Id"
+                       class="management-card">
+                        <span class="management-icon labels">
+                            <i class="bi bi-tags"></i>
+                        </span>
+                        <span class="management-card-content">
+                            <strong>Labels</strong>
+                            <small>Organize tasks with labels</small>
+                        </span>
+                        <i class="bi bi-arrow-up-right management-arrow"></i>
+                    </a>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <a asp-controller="CustomField"
+                       asp-action="Index"
+                       asp-route-projectId="@Model.Id"
+                       class="management-card">
+                        <span class="management-icon fields">
+                            <i class="bi bi-ui-checks-grid"></i>
+                        </span>
+                        <span class="management-card-content">
+                            <strong>Custom Fields</strong>
+                            <small>Configure project task fields</small>
+                        </span>
+                        <i class="bi bi-arrow-up-right management-arrow"></i>
+                    </a>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <a asp-controller="TaskTemplate"
+                       asp-action="Index"
+                       asp-route-projectId="@Model.Id"
+                       class="management-card">
+                        <span class="management-icon templates">
+                            <i class="bi bi-copy"></i>
+                        </span>
+                        <span class="management-card-content">
+                            <strong>Task Templates</strong>
+                            <small>Create reusable task templates</small>
+                        </span>
+                        <i class="bi bi-arrow-up-right management-arrow"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Board Shortcut -->
+        <section class="details-board-shortcut">
+            <div class="board-shortcut-icon">
+                <i class="bi bi-kanban"></i>
+            </div>
+
+            <div class="board-shortcut-content">
+                <h3>Project Board</h3>
+                <p>Open the default board and continue working with project tasks.</p>
+            </div>
+
+            <a asp-controller="Board"
+               asp-action="Index"
+               asp-route-projectId="@Model.Id"
+               class="btn-tf-primary text-decoration-none">
+                <i class="bi bi-kanban me-1"></i>
+                Open Board
+            </a>
+        </section>
 
         <!-- Project Information -->
         <div class="details-panel">
-
             <div class="details-panel-header">
-
                 <h3>
                     <i class="bi bi-info-circle me-2"></i>
                     Project Information
@@ -98,107 +177,67 @@
                 @if (Model.IsArchived)
                 {
                     <span class="details-status archived">
-                        <span></span>
-                        Archived
+                        <span></span> Archived
                     </span>
                 }
                 else
                 {
                     <span class="details-status active">
-                        <span></span>
-                        Active
+                        <span></span> Active
                     </span>
                 }
-
             </div>
 
             <div class="row g-3">
-
-                <!-- Project Name -->
                 <div class="col-md-6">
                     <div class="details-info-item">
-                        <label>
-                            <i class="bi bi-folder me-1"></i>
-                            Project Name
-                        </label>
-
+                        <label><i class="bi bi-folder me-1"></i> Project Name</label>
                         <strong>@Model.Name</strong>
                     </div>
                 </div>
 
-                <!-- Project ID -->
                 <div class="col-md-6">
                     <div class="details-info-item">
-                        <label>
-                            <i class="bi bi-hash me-1"></i>
-                            Project ID
-                        </label>
-
+                        <label><i class="bi bi-hash me-1"></i> Project ID</label>
                         <strong>@Model.Id</strong>
                     </div>
                 </div>
 
-                <!-- Start Date -->
                 <div class="col-md-6">
                     <div class="details-info-item">
-                        <label>
-                            <i class="bi bi-calendar-event me-1"></i>
-                            Planned Start Date
-                        </label>
-
+                        <label><i class="bi bi-calendar-event me-1"></i> Planned Start Date</label>
                         <strong>@startDate</strong>
                     </div>
                 </div>
 
-                <!-- End Date -->
                 <div class="col-md-6">
                     <div class="details-info-item">
-                        <label>
-                            <i class="bi bi-calendar-check me-1"></i>
-                            Planned End Date
-                        </label>
-
+                        <label><i class="bi bi-calendar-check me-1"></i> Planned End Date</label>
                         <strong>@endDate</strong>
                     </div>
                 </div>
 
-                <!-- Created Date -->
                 <div class="col-md-6">
                     <div class="details-info-item">
-                        <label>
-                            <i class="bi bi-clock me-1"></i>
-                            Created At
-                        </label>
-
+                        <label><i class="bi bi-clock me-1"></i> Created At</label>
                         <strong>@createdDate</strong>
                     </div>
                 </div>
 
-                <!-- Workspace -->
                 <div class="col-md-6">
                     <div class="details-info-item">
-                        <label>
-                            <i class="bi bi-grid me-1"></i>
-                            Workspace ID
-                        </label>
-
+                        <label><i class="bi bi-grid me-1"></i> Workspace ID</label>
                         <strong>@Model.WorkspaceId</strong>
                     </div>
                 </div>
 
-                <!-- Description -->
                 <div class="col-12">
                     <div class="details-info-item">
-                        <label>
-                            <i class="bi bi-card-text me-1"></i>
-                            Description
-                        </label>
+                        <label><i class="bi bi-card-text me-1"></i> Description</label>
 
                         @if (!string.IsNullOrWhiteSpace(Model.Description))
                         {
-                            <p class="details-description">
-                                @Model.Description
-                            </p>
+                            <p class="details-description">@Model.Description</p>
                         }
                         else
                         {
@@ -208,12 +247,9 @@
                         }
                     </div>
                 </div>
-
             </div>
 
-            <!-- Footer Actions -->
             <div class="details-footer">
-
                 <a asp-controller="Project"
                    asp-action="Index"
                    asp-route-workspaceId="@Model.WorkspaceId"
@@ -231,10 +267,7 @@
                         Edit Project
                     </a>
                 }
-
             </div>
-
         </div>
-
     </div>
 </div>

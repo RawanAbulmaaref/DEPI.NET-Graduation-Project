@@ -8,6 +8,10 @@ public interface IBoardService
     // First board of a project the user can access (null if there is none)
     Task<int?> GetDefaultBoardIdAsync(string userId);
 
+    Task<int?> GetFirstBoardIdForProjectAsync(int projectId, string userId);
+
+    Task<int?> GetFirstBoardIdForProjectAsync(int projectId, string userId);
+
     // The board (with its columns), its project and its active tasks.
     // Null when the board does not exist or the user has no access to its project.
     Task<(Board Board, Project Project, IReadOnlyList<TaskItem> Tasks)?> GetBoardAsync(int boardId, string userId);

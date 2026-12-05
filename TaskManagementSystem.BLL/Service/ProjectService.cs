@@ -14,7 +14,6 @@ public class ProjectService : IProjectService
     private readonly IProjectTemplateRepository _templates;
     private readonly IPermissionChecker _permissions;
     private readonly IUnitOfWork _uow;
-    private readonly IBoardRepository _boards;
 
     public ProjectService(
         IProjectRepository projects,

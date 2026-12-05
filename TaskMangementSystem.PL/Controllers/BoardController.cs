@@ -1,3 +1,4 @@
+```csharp
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -14,7 +15,10 @@ namespace TaskMangementSystem.PL.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IWebHostEnvironment _env;
 
-        public BoardController(IBoardService boards, UserManager<ApplicationUser> userManager, IWebHostEnvironment env)
+        public BoardController(
+            IBoardService boards,
+            UserManager<ApplicationUser> userManager,
+            IWebHostEnvironment env)
         {
             _boards = boards;
             _userManager = userManager;
@@ -23,45 +27,77 @@ namespace TaskMangementSystem.PL.Controllers
 
         private string UserId => _userManager.GetUserId(User)!;
 
-        // /Board or /Board/Index/5  (the view is added when the frontend pages are converted)
-        public async Task<IActionResult> Index(int? id)
+        public async Task<IActionResult> Index(int? id, int? projectId)
         {
-            var boardId = id ?? await _boards.GetDefaultBoardIdAsync(UserId);
+            int? boardId;
+
+            if (projectId.HasValue)
+            {
+                boardId = await _boards.GetFirstBoardIdForProjectAsync(
+                    projectId.Value,
+                    UserId);
+
+                if (boardId == null)
+                    return NotFound();
+            }
+            else
+            {
+                boardId = id ?? await _boards.GetDefaultBoardIdAsync(UserId);
+            }
+
             if (boardId == null)
                 return View("Empty");
 
             var data = await _boards.GetBoardAsync(boardId.Value, UserId);
+
             if (data == null)
                 return NotFound();
 
             var (board, project, tasks) = data.Value;
-            return View(TaskViewModelMapper.ToBoardViewModel(board, project, tasks));
+
+            return View(
+                TaskViewModelMapper.ToBoardViewModel(board, project, tasks));
         }
 
-        // JSON version of the board: lets you test the backend before the view exists
         [HttpGet]
         public async Task<IActionResult> Data(int? id)
         {
             var boardId = id ?? await _boards.GetDefaultBoardIdAsync(UserId);
-            if (boardId == null) return NotFound();
+
+            if (boardId == null)
+                return NotFound();
 
             var data = await _boards.GetBoardAsync(boardId.Value, UserId);
-            if (data == null) return NotFound();
+
+            if (data == null)
+                return NotFound();
 
             var (board, project, tasks) = data.Value;
-            return Json(TaskViewModelMapper.ToBoardViewModel(board, project, tasks));
+
+            return Json(
+                TaskViewModelMapper.ToBoardViewModel(board, project, tasks));
         }
 
-        // Called by the drag and drop script (form-encoded POST with the anti-forgery token)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Move(int taskId, int columnId, int position)
+        public async Task<IActionResult> Move(
+            int taskId,
+            int columnId,
+            int position)
         {
-            var result = await _boards.MoveTaskAsync(taskId, columnId, position, UserId);
-            return Json(new { success = result.Succeeded, error = result.Error });
+            var result = await _boards.MoveTaskAsync(
+                taskId,
+                columnId,
+                position,
+                UserId);
+
+            return Json(new
+            {
+                success = result.Succeeded,
+                error = result.Error
+            });
         }
 
-        // Development helper so you can test the board before the project pages exist
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateDemo()
@@ -70,7 +106,9 @@ namespace TaskMangementSystem.PL.Controllers
                 return NotFound();
 
             var boardId = await _boards.CreateDemoBoardAsync(UserId);
+
             return RedirectToAction(nameof(Index), new { id = boardId });
         }
     }
 }
+```
