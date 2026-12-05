@@ -1,5 +1,4 @@
-﻿
-using TaskManagementSystem.Domain.Entities;
+﻿using TaskManagementSystem.Domain.Entities;
 
 namespace TaskManagementSystem.BLL.Interfaces;
 
@@ -13,5 +12,5 @@ public interface IAttachmentService
 
     Task<Attachment> UploadAsync(Attachment attachment);
 
-    Task<bool> DeleteAsync(int attachmentId);
+    Task<bool> DeleteAsync(int attachmentId, string deletedByUserId);
 }

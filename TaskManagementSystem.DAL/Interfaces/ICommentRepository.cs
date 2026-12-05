@@ -8,4 +8,6 @@ public interface ICommentRepository : IGenericRepository<Comment>
     Task<IReadOnlyList<Comment>> GetByTaskAsync(int taskId);
 
     Task<Comment?> GetWithRepliesAsync(int commentId);
+
+    Task<bool> BelongsToTaskAsync(int commentId, int taskId);
 }
