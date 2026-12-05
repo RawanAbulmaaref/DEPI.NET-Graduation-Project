@@ -52,6 +52,7 @@ public class CommentConfiguration : IEntityTypeConfiguration<Comment>
         builder.HasOne(c => c.ParentComment)
                .WithMany(c => c.Replies)
                .HasForeignKey(c => c.ParentCommentId)
-               .IsRequired(false);
+               .IsRequired(false)
+               .OnDelete(DeleteBehavior.Restrict);
     }
 }

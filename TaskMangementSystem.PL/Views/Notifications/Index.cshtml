@@ -1,0 +1,221 @@
+
+@model TaskMangementSystem.PL.ViewModels.NotificationsViewModel
+
+@{
+
+
+    ViewData["Title"] = "Notifications";
+    ViewData["Section"] = "Collaboration";
+
+    var latestNotification = Model.Notifications.FirstOrDefault();
+}
+
+@section Styles {
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="~/TaskFlow-Unified/Extras/css/style.css" rel="stylesheet">
+    <link href="~/TaskFlow-Unified/Extras/theme.css" rel="stylesheet">
+    <link href="~/TaskFlow-Unified/assets/unified.css" rel="stylesheet">
+}
+
+<main class="tf-content">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <div class="tf-eyebrow">Notification Center</div>
+            <h1 class="tf-title">Notifications</h1>
+        </div>
+
+        @if (Model.UnreadCount > 0)
+        {
+            <form asp-action="MarkAllAsRead" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-tf">
+                    <i class="bi bi-check2-all"></i>
+                    Mark all as read
+                </button>
+            </form>
+        }
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <section class="tf-card p-4">
+
+                <div class="card-head">
+                    <span class="ico">
+                        <i class="bi bi-bell"></i>
+                    </span>
+
+                    <div>
+                        <h2>Notifications</h2>
+                        <p>Stay current on mentions, assignments, and project changes.</p>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div class="d-flex gap-2 align-items-center">
+                        <span class="pill pill-primary">
+                            @Model.UnreadCount unread
+                        </span>
+
+                        <span class="text-muted-tf small">
+                            @Model.Notifications.Count notifications
+                        </span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a asp-action="Index"
+                           asp-route-unreadOnly="false"
+                           class="btn-soft btn-sm-tf">
+                            All
+                        </a>
+
+                        <a asp-action="Index"
+                           asp-route-unreadOnly="true"
+                           class="btn-soft btn-sm-tf">
+                            Unread
+                        </a>
+                    </div>
+                </div>
+
+                <div class="list-rows" id="listRows">
+
+                    @if (Model.Notifications.Count == 0)
+                    {
+                        <div class="empty">
+                            <i class="bi bi-bell-slash fs-2 d-block mb-2"></i>
+                            Nothing here yet.
+                        </div>
+                    }
+                    else
+                    {
+                        var index = 0;
+
+                        @foreach (var notification in Model.Notifications)
+                        {
+                            index++;
+
+                            var collapseId = $"notification-{notification.Id}";
+
+                            <div class="l-item @(notification.IsRead ? "read" : "")">
+
+                                <button class="l-row"
+                                        type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#@collapseId"
+                                        aria-expanded="false"
+                                        aria-controls="@collapseId">
+
+                                    <span class="l-num">
+                                        @index
+                                    </span>
+
+                                    <span class="l-body">
+                                        <span class="t">
+                                            @notification.Type
+
+                                            @if (!notification.IsRead)
+                                            {
+                                                <span class="pill pill-primary ms-2">
+                                                    New
+                                                </span>
+                                            }
+                                        </span>
+
+                                        <span class="s">
+                                            @notification.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy - hh:mm tt")
+                                        </span>
+                                    </span>
+
+                                    <i class="bi bi-chevron-right l-chev"></i>
+                                </button>
+
+                                <div class="collapse" id="@collapseId">
+                                    <div class="l-detail">
+
+                                        <p>@notification.MessageText</p>
+
+                                        <div class="d-flex gap-2 flex-wrap">
+
+                                            @if (!notification.IsRead)
+                                            {
+                                                <form asp-action="MarkAsRead" method="post">
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="@notification.Id" />
+
+                                                    <button type="submit"
+                                                            class="btn-soft btn-sm-tf">
+                                                        <i class="bi bi-check2 me-1"></i>
+                                                        Mark as read
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="pill pill-green">
+                                                    <i class="bi bi-check2 me-1"></i>
+                                                    Read
+                                                </span>
+                                            }
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        }
+                    }
+
+                </div>
+            </section>
+        </div>
+
+        <div class="col-xl-4">
+            <aside class="tf-card glance p-4">
+
+                <h2>At a glance</h2>
+
+                <div class="glance-row">
+                    <span>Status</span>
+                    <span class="pill pill-green">Active</span>
+                </div>
+
+                <div class="glance-row">
+                    <span>Unread</span>
+                    <b>@Model.UnreadCount</b>
+                </div>
+
+                <div class="glance-row">
+                    <span>Total notifications</span>
+                    <b>@Model.Notifications.Count</b>
+                </div>
+
+                <div class="glance-row" style="border-bottom:0">
+                    <span>Last updated</span>
+                    <b>
+                        @(latestNotification == null
+                            ? "No activity yet"
+                            : latestNotification.CreatedAt.ToLocalTime().ToString("MMM dd, hh:mm tt"))
+                    </b>
+                </div>
+
+                <div class="perm">
+                    <i class="bi bi-shield-check"></i>
+
+                    <div>
+                        <div class="t">Permission protected</div>
+                        <div class="s">
+                            Your notifications are private and belong to your account.
+                        </div>
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </div>
+</main>

@@ -10,13 +10,22 @@ public class AttachmentService : IAttachmentService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAttachmentRepository _attachmentRepository;
+    private readonly ITaskItemRepository _taskRepository;
+    private readonly ICommentRepository _commentRepository;
+    private readonly IActivityLogEntryService _activityLogService;
 
     public AttachmentService(
         IUnitOfWork unitOfWork,
-        IAttachmentRepository attachmentRepository)
+        IAttachmentRepository attachmentRepository,
+        ITaskItemRepository taskRepository,
+        ICommentRepository commentRepository,
+        IActivityLogEntryService activityLogService)
     {
         _unitOfWork = unitOfWork;
         _attachmentRepository = attachmentRepository;
+        _taskRepository = taskRepository;
+        _commentRepository = commentRepository;
+        _activityLogService = activityLogService;
     }
 
     public async Task<IReadOnlyList<Attachment>> GetByTaskAsync(int taskId)
@@ -40,13 +49,13 @@ public class AttachmentService : IAttachmentService
         if (attachmentId <= 0)
             throw new ArgumentException("Invalid attachment ID.", nameof(attachmentId));
 
-        return await _unitOfWork.Repository<Attachment>()
-            .GetByIdAsync(attachmentId);
+        return await _attachmentRepository.GetByIdAsync(attachmentId);
     }
 
     public async Task<Attachment> UploadAsync(Attachment attachment)
     {
-        ArgumentNullException.ThrowIfNull(attachment);
+        if (attachment is null)
+            throw new ArgumentNullException(nameof(attachment));
 
         if (string.IsNullOrWhiteSpace(attachment.UploadedById))
             throw new ArgumentException("Uploader ID is required.");
@@ -58,52 +67,103 @@ public class AttachmentService : IAttachmentService
             throw new ArgumentException("Content type is required.");
 
         if (attachment.FileContent is null || attachment.FileContent.Length == 0)
-            throw new ArgumentException("File content cannot be empty.");
+            throw new ArgumentException("File content is required.");
 
-        if (attachment.FileSizeBytes != attachment.FileContent.LongLength)
-            throw new ArgumentException("File size does not match the actual content size.");
+        if (attachment.FileSizeBytes <= 0 ||
+            attachment.FileSizeBytes != attachment.FileContent.Length)
+            throw new ArgumentException("Invalid file size.");
 
-        // An attachment must belong to either a task or a comment, not both.
-        if ((attachment.TaskId.HasValue && attachment.CommentId.HasValue) ||
-            (!attachment.TaskId.HasValue && !attachment.CommentId.HasValue))
-        {
+        if (attachment.TaskId.HasValue == attachment.CommentId.HasValue)
             throw new ArgumentException(
-                "An attachment must be linked to exactly one task or comment.");
+                "Attachment must belong to either a task or a comment.");
+
+        int taskId;
+
+        if (attachment.CommentId.HasValue)
+        {
+            var comment = await _commentRepository.GetWithRepliesAsync(
+                attachment.CommentId.Value);
+
+            if (comment is null)
+                throw new ArgumentException("Comment was not found.");
+
+            taskId = comment.TaskId;
+        }
+        else
+        {
+            taskId = attachment.TaskId!.Value;
         }
 
-        if (attachment.TaskId.HasValue && attachment.TaskId.Value <= 0)
-            throw new ArgumentException("Invalid task ID.");
+        var task = await _taskRepository.GetDetailsAsync(taskId);
 
-        if (attachment.CommentId.HasValue && attachment.CommentId.Value <= 0)
-            throw new ArgumentException("Invalid comment ID.");
+        if (task is null)
+            throw new ArgumentException("Task was not found.");
 
         attachment.FileName = attachment.FileName.Trim();
         attachment.ContentType = attachment.ContentType.Trim();
         attachment.UploadedAt = DateTime.UtcNow;
 
-        await _unitOfWork.Repository<Attachment>()
-            .AddAsync(attachment);
-
+        await _attachmentRepository.AddAsync(attachment);
         await _unitOfWork.SaveChangesAsync();
+
+        await _activityLogService.CreateAsync(new ActivityLogEntry
+        {
+            UserId = attachment.UploadedById,
+            TaskId = taskId,
+            ProjectId = task.Column?.Board?.ProjectId,
+            ActionType = "Attachment Uploaded",
+            Description = $"File '{attachment.FileName}' was uploaded.",
+            EntityName = "Attachment",
+            EntityId = attachment.Id
+        });
 
         return attachment;
     }
 
-    public async Task<bool> DeleteAsync(int attachmentId)
+    public async Task<bool> DeleteAsync(
+        int attachmentId,
+        string deletedByUserId)
     {
         if (attachmentId <= 0)
             throw new ArgumentException("Invalid attachment ID.", nameof(attachmentId));
 
-        var repository = _unitOfWork.Repository<Attachment>();
+        if (string.IsNullOrWhiteSpace(deletedByUserId))
+            throw new ArgumentException("Deleting user ID is required.");
 
-        var attachment = await repository.GetByIdAsync(attachmentId);
+        var attachment = await _attachmentRepository.GetByIdAsync(attachmentId);
 
         if (attachment is null)
             return false;
 
-        repository.Remove(attachment);
+        int? taskId = attachment.TaskId;
 
+        if (attachment.CommentId.HasValue)
+        {
+            var comment = await _commentRepository.GetWithRepliesAsync(
+                attachment.CommentId.Value);
+
+            taskId = comment?.TaskId;
+        }
+
+        var task = taskId.HasValue
+            ? await _taskRepository.GetDetailsAsync(taskId.Value)
+            : null;
+
+        var activity = new ActivityLogEntry
+        {
+            UserId = deletedByUserId.Trim(),
+            TaskId = taskId,
+            ProjectId = task?.Column?.Board?.ProjectId,
+            ActionType = "Attachment Deleted",
+            Description = $"File '{attachment.FileName}' was deleted.",
+            EntityName = "Attachment",
+            EntityId = attachment.Id
+        };
+
+        _attachmentRepository.Remove(attachment);
         await _unitOfWork.SaveChangesAsync();
+
+        await _activityLogService.CreateAsync(activity);
 
         return true;
     }
