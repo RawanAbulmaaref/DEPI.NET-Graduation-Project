@@ -1,9 +1,10 @@
 
-@model SavedFilterIndexViewModel
+@model TaskMangementSystem.PL.ViewModels.SavedFilterIndexViewModel
+@using TaskMangementSystem.PL.ViewModels
 @using TaskManagementSystem.BLL.DTOs
 
 @{
-    ViewData["Title"] = "Saved filters";
+    ViewData["Title"] = "Saved Filters";
     ViewData["Section"] = Model.WorkspaceName;
     ViewData["AllowNone"] = "All my filters";
 }
@@ -12,155 +13,135 @@
     <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/automation.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/saved-filters.css" asp-append-version="true" />
 }
 
 <partial name="_Alerts" />
 
-<div class="page-head align-items-center">
-    <div>
-        <div class="page-eyebrow">@Model.WorkspaceName / Saved filters</div>
-        <h1 class="page-title">Saved filters</h1>
-    </div>
-
-    <a asp-action="Create"
-       asp-route-projectId="@Model.ProjectId"
-       class="btn-tf">
-        <i class="bi bi-plus-lg"></i>
-        New filter
-    </a>
-</div>
-
-@if (Model.Projects.Count > 0)
-{
-    <partial name="_ProjectPicker" model="Model" />
-}
-
-<section class="panel settings-card">
-    <div class="card-intro">
-        <span class="tile-icon">
-            <i class="bi bi-funnel"></i>
-        </span>
-
+<div class="saved-filter-page">
+    <div class="page-head align-items-center">
         <div>
-            <h2 class="panel-title">Saved filters</h2>
-            <p class="panel-sub">
-                Return to the views that matter most.
-                @(Model.ProjectId.HasValue
-                    ? $" Showing yours and the ones shared with {Model.ProjectName}."
-                    : "")
+            <div class="page-eyebrow">@Model.WorkspaceName / Saved filters</div>
+            <h1 class="page-title">Saved Filters</h1>
+            <p class="saved-filter-subtitle">
+                Save task views and return to them whenever you need.
             </p>
         </div>
+
+        <a asp-action="Create"
+           asp-route-projectId="@Model.ProjectId"
+           class="btn-tf">
+            <i class="bi bi-plus-lg"></i>
+            New Filter
+        </a>
     </div>
 
-    @if (Model.Filters.Count == 0)
+    @if (Model.Projects.Count > 0)
     {
-        <div class="empty-state">
-            <div class="empty-icon">
-                <i class="bi bi-funnel"></i>
-            </div>
-
-            <strong>No saved filters</strong>
-
-            <p class="panel-sub">
-                Save a filter to come back to a view with one click.
-            </p>
-
-            <a asp-action="Create"
-               asp-route-projectId="@Model.ProjectId"
-               class="btn-tf mt-3">
-                <i class="bi bi-plus-lg"></i>
-                Create your first filter
-            </a>
-        </div>
+        <partial name="_ProjectPicker" model="Model" />
     }
-    else
-    {
-        <ul class="rule-list">
-            @foreach (var f in Model.Filters)
-            {
-                var projectName = Model.Projects
-                    .FirstOrDefault(p => p.Id == f.ProjectId)?.Name;
 
-                <li class="rule-row">
+    <section class="panel settings-card saved-filter-panel">
+        <div class="card-intro">
+            <span class="tile-icon">
+                <i class="bi bi-funnel"></i>
+            </span>
+            <div>
+                <h2 class="panel-title">Your filters</h2>
+                <p class="panel-sub">
+                    @(Model.ProjectId.HasValue
+                        ? $"Showing your filters and filters shared with {Model.ProjectName}."
+                        : "Showing your private filters across projects.")
+                </p>
+            </div>
+            <span class="saved-filter-count">@Model.Filters.Count</span>
+        </div>
 
-                    <span class="rule-icon">
-                        <i class="bi bi-funnel"></i>
-                    </span>
+        @if (Model.Filters.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="bi bi-funnel"></i>
+                </div>
+                <strong>No saved filters yet</strong>
+                <p class="panel-sub">
+                    Create a filter to save a useful task view.
+                </p>
+                <a asp-action="Create"
+                   asp-route-projectId="@Model.ProjectId"
+                   class="btn-tf mt-3">
+                    <i class="bi bi-plus-lg"></i>
+                    Create your first filter
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="saved-filter-list">
+                @foreach (var filter in Model.Filters)
+                {
+                    var projectName = Model.Projects
+                        .FirstOrDefault(p => p.Id == filter.ProjectId)?.Name;
 
-                    <div class="rule-main">
-                        <strong>@f.Name</strong>
+                    <article class="saved-filter-item">
+                        <div class="saved-filter-icon">
+                            <i class="bi bi-funnel"></i>
+                        </div>
 
-                        <small>
-                            @FilterCriteria.Describe(f.CriteriaJson)
-                        </small>
+                        <div class="saved-filter-info">
+                            <strong>@filter.Name</strong>
+                            <p>@FilterCriteria.Describe(filter.CriteriaJson)</p>
+                            <small>
+                                <i class="bi bi-folder"></i>
+                                @(projectName ??
+                                    (filter.ProjectId.HasValue ? "Another project" : "All projects"))
+                            </small>
+                        </div>
 
-                        <small>
-                            @(projectName ??
-                                (f.ProjectId.HasValue
-                                    ? "Another project"
-                                    : "All projects"))
-                        </small>
-                    </div>
+                        <span class="saved-filter-scope @(filter.SharingScope == FilterSharingScopes.Project ? "shared" : "private")">
+                            @(filter.SharingScope == FilterSharingScopes.Project
+                                ? "Shared with project"
+                                : "Private")
+                        </span>
 
-                    <span class="pill @(f.SharingScope == FilterSharingScopes.Project
-                        ? "pill-green"
-                        : "pill-role")">
-                        @(f.SharingScope == FilterSharingScopes.Project
-                            ? "Shared with project"
-                            : "Private")
-                    </span>
-
-                    <div class="rule-actions">
-
-                        @* Apply is available for both owned and shared filters *@
-                        <a asp-action="Apply"
-                           asp-route-id="@f.Id"
-                           class="row-action"
-                           title="Apply filter">
-                            <i class="bi bi-play-circle"></i>
-                        </a>
-
-                        @if (f.IsMine)
-                        {
-                            <a asp-action="Edit"
-                               asp-route-id="@f.Id"
-                               class="row-action"
-                               title="Edit filter">
-                                <i class="bi bi-pencil"></i>
+                        <div class="saved-filter-actions">
+                            <a asp-action="Apply"
+                               asp-route-id="@filter.Id"
+                               class="saved-filter-action"
+                               title="Apply filter">
+                                <i class="bi bi-play-circle"></i>
+                                <span>Apply</span>
                             </a>
 
-                            <form asp-action="Delete"
-                                  method="post"
-                                  class="d-inline"
-                                  onsubmit="return confirm('Remove this filter?');">
+                            @if (filter.IsMine)
+                            {
+                                <a asp-action="Edit"
+                                   asp-route-id="@filter.Id"
+                                   class="saved-filter-action"
+                                   title="Edit filter">
+                                    <i class="bi bi-pencil"></i>
+                                    <span>Edit</span>
+                                </a>
 
-                                @Html.AntiForgeryToken()
+                                <form asp-action="Delete"
+                                      method="post"
+                                      onsubmit="return confirm('Remove this filter?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@filter.Id" />
+                                    <input type="hidden" name="projectId" value="@Model.ProjectId" />
 
-                                <input type="hidden"
-                                       name="id"
-                                       value="@f.Id" />
-
-                                <input type="hidden"
-                                       name="projectId"
-                                       value="@Model.ProjectId" />
-
-                                <button type="submit"
-                                        class="row-action"
-                                        title="Remove filter">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
-                        }
-                        else
-                        {
-                            <span class="text-muted small">
-                                Shared by a teammate
-                            </span>
-                        }
-
-                    </div>
-                </li>
-            }
-        </ul>
-    }
-</section>
+                                    <button type="submit"
+                                            class="saved-filter-action delete"
+                                            title="Delete filter">
+                                        <i class="bi bi-trash"></i>
+                                        <span>Delete</span>
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>

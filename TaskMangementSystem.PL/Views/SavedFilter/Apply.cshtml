@@ -3,78 +3,80 @@
 
 @{
     ViewData["Title"] = "Filter Results";
+    ViewData["Section"] = "Projects";
 }
 
-<div class="container-fluid py-4">
+@section Styles {
+    <link rel="stylesheet" href="~/css/saved-filters.css" asp-append-version="true" />
+}
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="saved-filter-page">
+    <div class="page-head align-items-center">
         <div>
-            <h2>Filter Results</h2>
-            <p class="text-muted mb-0">
-                Tasks matching your saved filter.
-            </p>
+            <div class="page-eyebrow">SAVED FILTERS / RESULTS</div>
+            <h1 class="page-title">Filter Results</h1>
+            <p class="saved-filter-subtitle">Tasks matching your saved filter.</p>
         </div>
 
-        <a asp-action="Index" class="btn btn-outline-secondary">
+        <a asp-action="Index" class="btn-tf-light">
+            <i class="bi bi-arrow-left"></i>
             Back to Saved Filters
         </a>
     </div>
 
-    @if (Model == null || Model.Count == 0)
-    {
-        <div class="alert alert-info">
-            No tasks match this filter.
+    <section class="panel saved-filter-results">
+        <div class="saved-results-heading">
+            <div>
+                <h3>Matching Tasks</h3>
+                <p>Results are limited to the first 100 matching tasks.</p>
+            </div>
+            <span class="saved-filter-count">@Model.Count</span>
         </div>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th>Task</th>
-                        <th>Project</th>
-                        <th>Board</th>
-                        <th>Status</th>
-                        <th>Priority</th>
-                        <th>Due Date</th>
-                    </tr>
-                </thead>
 
-                <tbody>
-                    @foreach (var task in Model)
-                    {
+        @if (Model == null || Model.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                <strong>No matching tasks</strong>
+                <p class="panel-sub">Try changing the conditions in your saved filter.</p>
+            </div>
+        }
+        else
+        {
+            <div class="saved-results-table-wrap">
+                <table class="saved-results-table">
+                    <thead>
                         <tr>
-                            <td>
-                                <strong>@task.Title</strong>
-
-                                @if (!string.IsNullOrWhiteSpace(task.Description))
-                                {
-                                    <div class="text-muted small">
-                                        @task.Description
-                                    </div>
-                                }
-                            </td>
-
-                            <td>@task.ProjectName</td>
-                            <td>@task.BoardName</td>
-                            <td>@task.ColumnName</td>
-                            <td>
-                                <span class="badge bg-secondary">
-                                    @task.Priority
-                                </span>
-                            </td>
-                            <td>
-                                @(task.DueDate?.ToString("dd MMM yyyy") ?? "No date")
-                            </td>
+                            <th>Task</th>
+                            <th>Project</th>
+                            <th>Board</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Due Date</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-
-        <p class="text-muted">
-            Showing @Model.Count matching tasks.
-        </p>
-    }
+                    </thead>
+                    <tbody>
+                        @foreach (var task in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@task.Title</strong>
+                                    @if (!string.IsNullOrWhiteSpace(task.Description))
+                                    {
+                                        <small>@task.Description</small>
+                                    }
+                                </td>
+                                <td>@task.ProjectName</td>
+                                <td>@task.BoardName</td>
+                                <td>@task.ColumnName</td>
+                                <td><span class="result-priority">@task.Priority</span></td>
+                                <td>@(task.DueDate?.ToString("dd MMM yyyy") ?? "No date")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
 </div>
+

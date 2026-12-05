@@ -4,177 +4,175 @@
 @{
     var isEdit = ViewContext.RouteData.Values["action"]?.ToString() == "Edit";
     ViewData["Title"] = isEdit ? "Edit Task Template" : "Create Task Template";
+    ViewData["Section"] = "Projects";
 }
 
-<div class="container py-4">
+@section Styles {
+    <link rel="stylesheet" href="~/css/task-templates.css" asp-append-version="true" />
+}
 
-    <div class="mb-4">
-        <h2>@ViewData["Title"]</h2>
-        <p class="text-muted">
-            Project: @ViewBag.ProjectName
-        </p>
+<div class="template-page">
+    <div class="template-header">
+        <div>
+            <span class="template-eyebrow">PROJECT SETTINGS</span>
+            <h1>@ViewData["Title"]</h1>
+            <p>Project: <strong>@ViewBag.ProjectName</strong></p>
+        </div>
     </div>
 
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
+    <div class="template-form-panel">
+        <form asp-action="@(isEdit ? "Edit" : "Create")"
+              asp-route-id="@ViewContext.RouteData.Values["id"]"
+              method="post">
 
-            <form asp-action="@(isEdit ? "Edit" : "Create")"
-                  asp-route-id="@ViewContext.RouteData.Values["id"]"
-                  method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ProjectId" />
 
-                @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
 
-                <input type="hidden" asp-for="ProjectId" />
+            <div class="template-form-section">
+                <div class="template-section-heading">
+                    <span><i class="bi bi-card-text"></i></span>
+                    <div>
+                        <h3>Basic Information</h3>
+                        <p>Name your template and define its default task details.</p>
+                    </div>
+                </div>
 
-                <div asp-validation-summary="ModelOnly"
-                     class="text-danger mb-3"></div>
-
-                <div class="mb-3">
-                    <label asp-for="Name" class="form-label">
-                        Template Name *
-                    </label>
-                    <input asp-for="Name" class="form-control"
+                <div class="template-form-group">
+                    <label asp-for="Name">Template Name *</label>
+                    <input asp-for="Name"
+                           class="form-control"
+                           maxlength="100"
                            placeholder="e.g. Bug Fix Template" />
-                    <span asp-validation-for="Name"
-                          class="text-danger"></span>
+                    <span asp-validation-for="Name" class="text-danger"></span>
                 </div>
 
-                <div class="mb-3">
-                    <label asp-for="DefaultTitle" class="form-label">
-                        Default Task Title
-                    </label>
-                    <input asp-for="DefaultTitle" class="form-control"
-                           placeholder="Default task title" />
-                    <span asp-validation-for="DefaultTitle"
-                          class="text-danger"></span>
+                <div class="template-form-group">
+                    <label asp-for="DefaultTitle">Default Task Title</label>
+                    <input asp-for="DefaultTitle"
+                           class="form-control"
+                           maxlength="200"
+                           placeholder="Default task title (optional)" />
+                    <span asp-validation-for="DefaultTitle" class="text-danger"></span>
                 </div>
 
-                <div class="mb-3">
-                    <label asp-for="DefaultDescription" class="form-label">
-                        Default Description
-                    </label>
+                <div class="template-form-group">
+                    <label asp-for="DefaultDescription">Default Description</label>
                     <textarea asp-for="DefaultDescription"
                               class="form-control"
-                              rows="3"></textarea>
-                    <span asp-validation-for="DefaultDescription"
-                          class="text-danger"></span>
+                              rows="4"
+                              placeholder="Describe the task..."></textarea>
+                    <span asp-validation-for="DefaultDescription" class="text-danger"></span>
                 </div>
 
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="DefaultPriority"
-                               class="form-label">
-                            Default Priority
-                        </label>
-
-                        <select asp-for="DefaultPriority"
-                                class="form-select">
-                            <option value="Low">Low</option>
-                            <option value="Medium">Medium</option>
-                            <option value="High">High</option>
-                            <option value="Urgent">Urgent</option>
-                        </select>
-
-                        <span asp-validation-for="DefaultPriority"
-                              class="text-danger"></span>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="template-form-group">
+                            <label asp-for="DefaultPriority">Default Priority</label>
+                            <select asp-for="DefaultPriority" class="form-select">
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                                <option value="Urgent">Urgent</option>
+                            </select>
+                            <span asp-validation-for="DefaultPriority" class="text-danger"></span>
+                        </div>
                     </div>
 
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="DefaultEstimatedHours"
-                               class="form-label">
-                            Estimated Hours
-                        </label>
-
-                        <input asp-for="DefaultEstimatedHours"
-                               type="number"
-                               min="0"
-                               step="0.5"
-                               class="form-control" />
-
-                        <span asp-validation-for="DefaultEstimatedHours"
-                              class="text-danger"></span>
+                    <div class="col-md-6">
+                        <div class="template-form-group">
+                            <label asp-for="DefaultEstimatedHours">Estimated Hours</label>
+                            <input asp-for="DefaultEstimatedHours"
+                                   type="number"
+                                   min="0"
+                                   step="0.5"
+                                   class="form-control"
+                                   placeholder="e.g. 4" />
+                            <span asp-validation-for="DefaultEstimatedHours" class="text-danger"></span>
+                        </div>
                     </div>
                 </div>
+            </div>
 
-                <hr />
-
-                <h5 class="mb-3">Recurrence Settings</h5>
-
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="RecurrenceType"
-                               class="form-label">
-                            Recurrence Type
-                        </label>
-
-                        <select asp-for="RecurrenceType"
-                                class="form-select"
-                                id="recurrenceType">
-                            <option value="None">None</option>
-                            <option value="Daily">Daily</option>
-                            <option value="Weekly">Weekly</option>
-                            <option value="Monthly">Monthly</option>
-                            <option value="Yearly">Yearly</option>
-                        </select>
-
-                        <span asp-validation-for="RecurrenceType"
-                              class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="RecurrenceInterval"
-                               class="form-label">
-                            Repeat Every
-                        </label>
-
-                        <input asp-for="RecurrenceInterval"
-                               type="number"
-                               min="1"
-                               class="form-control"
-                               id="recurrenceInterval"
-                               placeholder="e.g. 1" />
-
-                        <span asp-validation-for="RecurrenceInterval"
-                              class="text-danger"></span>
-
-                        <small class="text-muted">
-                            Example: Every 2 weeks.
-                        </small>
+            <div class="template-form-section">
+                <div class="template-section-heading">
+                    <span><i class="bi bi-arrow-repeat"></i></span>
+                    <div>
+                        <h3>Recurrence Settings</h3>
+                        <p>Set whether tasks created from this template repeat.</p>
                     </div>
                 </div>
 
-                <hr />
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="template-form-group">
+                            <label asp-for="RecurrenceType">Recurrence Type</label>
+                            <select asp-for="RecurrenceType"
+                                    class="form-select"
+                                    id="recurrenceType">
+                                <option value="None">None</option>
+                                <option value="Daily">Daily</option>
+                                <option value="Weekly">Weekly</option>
+                                <option value="Monthly">Monthly</option>
+                                <option value="Yearly">Yearly</option>
+                            </select>
+                            <span asp-validation-for="RecurrenceType" class="text-danger"></span>
+                        </div>
+                    </div>
 
-                <h5 class="mb-2">Checklist Items</h5>
+                    <div class="col-md-6">
+                        <div class="template-form-group">
+                            <label asp-for="RecurrenceInterval">Repeat Every</label>
+                            <input asp-for="RecurrenceInterval"
+                                   type="number"
+                                   min="1"
+                                   class="form-control"
+                                   id="recurrenceInterval"
+                                   placeholder="e.g. 2" />
+                            <span asp-validation-for="RecurrenceInterval" class="text-danger"></span>
+                            <small class="template-help">Example: Every 2 weeks.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-                <p class="text-muted small">
-                    Add one checklist item per line.
-                </p>
+            <div class="template-form-section">
+                <div class="template-section-heading">
+                    <span><i class="bi bi-list-check"></i></span>
+                    <div>
+                        <h3>Checklist Items</h3>
+                        <p>Add one checklist item per line. Maximum 50 items.</p>
+                    </div>
+                </div>
 
-                <div class="mb-3">
+                <div class="template-form-group">
+                    <label asp-for="ChecklistItemsText">Checklist</label>
                     <textarea asp-for="ChecklistItemsText"
                               class="form-control"
-                              rows="6"
+                              rows="7"
                               placeholder="Review requirements&#10;Implement solution&#10;Test the task"></textarea>
-
-                    <span asp-validation-for="ChecklistItemsText"
-                          class="text-danger"></span>
+                    <span asp-validation-for="ChecklistItemsText" class="text-danger"></span>
+                    <small class="template-help">
+                        Each line will become a separate checklist item.
+                    </small>
                 </div>
+            </div>
 
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">
-                        @(isEdit ? "Save Changes" : "Create Template")
-                    </button>
+            <div class="template-form-actions">
+                <button type="submit" class="btn-tf">
+                    <i class="bi bi-check-lg"></i>
+                    @(isEdit ? "Save Changes" : "Create Template")
+                </button>
 
-                    <a asp-action="Index"
-                       asp-route-projectId="@Model.ProjectId"
-                       class="btn btn-outline-secondary">
-                        Cancel
-                    </a>
-                </div>
-
-            </form>
-        </div>
+                <a asp-action="Index"
+                   asp-route-projectId="@Model.ProjectId"
+                   class="btn-tf-light">
+                    Cancel
+                </a>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -182,20 +180,25 @@
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        const recurrenceType = document.getElementById("recurrenceType");
-        const recurrenceInterval = document.getElementById("recurrenceInterval");
+        (() => {
+            const recurrenceType = document.getElementById("recurrenceType");
+            const recurrenceInterval = document.getElementById("recurrenceInterval");
 
-        function updateRecurrenceInterval() {
-            const isRecurring = recurrenceType.value !== "None";
+            if (!recurrenceType || !recurrenceInterval) return;
 
-            recurrenceInterval.disabled = !isRecurring;
+            function updateRecurrenceInterval() {
+                const isRecurring = recurrenceType.value !== "None";
 
-            if (!isRecurring) {
-                recurrenceInterval.value = "";
+                recurrenceInterval.disabled = !isRecurring;
+
+                if (!isRecurring) {
+                    recurrenceInterval.value = "";
+                }
             }
-        }
 
-        recurrenceType.addEventListener("change", updateRecurrenceInterval);
-        updateRecurrenceInterval();
+            recurrenceType.addEventListener("change", updateRecurrenceInterval);
+            updateRecurrenceInterval();
+        })();
     </script>
 }
+

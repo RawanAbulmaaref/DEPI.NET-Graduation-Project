@@ -1,102 +1,149 @@
 ﻿
 @model IReadOnlyList<TaskManagementSystem.BLL.DTOs.CustomFieldDto>
 
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+@{
+    ViewData["Title"] = "Custom Fields";
+    ViewData["Section"] = "Projects";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/project-management.css" asp-append-version="true" />
+}
+
+<div class="management-page">
+    <div class="management-header">
         <div>
-            <h2>Custom Fields</h2>
-            <p class="text-muted mb-0">
-                Project: @ViewBag.ProjectName
-            </p>
+            <span class="management-eyebrow">PROJECT SETTINGS</span>
+            <h1>Custom Fields</h1>
+            <p>Define additional task information for <strong>@ViewBag.ProjectName</strong>.</p>
         </div>
 
         <a asp-action="Create"
            asp-route-projectId="@ViewBag.ProjectId"
-           class="btn btn-primary">
-            Add Custom Field
+           class="btn-tf">
+            <i class="bi bi-plus-lg"></i>
+            Create Custom Field
         </a>
     </div>
 
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success">@TempData["Success"]</div>
+        <div class="management-alert success">
+            <i class="bi bi-check-circle"></i>
+            @TempData["Success"]
+        </div>
     }
 
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger">@TempData["Error"]</div>
-    }
-
-    @if (Model.Count == 0)
-    {
-        <div class="alert alert-info">
-            No custom fields have been created for this project.
+        <div class="management-alert danger">
+            <i class="bi bi-exclamation-circle"></i>
+            @TempData["Error"]
         </div>
     }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-bordered table-hover align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>Name</th>
-                        <th>Type</th>
-                        <th>Allowed Values</th>
-                        <th style="width: 180px;">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var field in Model)
-                    {
+
+    <div class="management-panel">
+        <div class="management-panel-header">
+            <div>
+                <h3>Custom Fields</h3>
+                <p>Additional fields that can be used to describe project tasks.</p>
+            </div>
+            <span class="management-count">@Model.Count</span>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="management-empty">
+                <i class="bi bi-ui-checks-grid"></i>
+                <h4>No custom fields yet</h4>
+                <p>Create fields such as Department, Priority Level, or Status.</p>
+
+                <a asp-action="Create"
+                   asp-route-projectId="@ViewBag.ProjectId"
+                   class="btn-tf">
+                    <i class="bi bi-plus-lg"></i>
+                    Create First Field
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="management-table-wrapper">
+                <table class="management-table">
+                    <thead>
                         <tr>
-                            <td>@field.Name</td>
-                            <td>
-                                <span class="badge bg-secondary">
-                                    @field.DataType
-                                </span>
-                            </td>
-                            <td>
-                                @if (field.AllowedValues.Any())
-                                {
-                                    @string.Join(", ", field.AllowedValues)
-                                }
-                                else
-                                {
-                                    <span class="text-muted">—</span>
-                                }
-                            </td>
-                            <td>
-                                <a asp-action="Edit"
-                                   asp-route-id="@field.Id"
-                                   class="btn btn-sm btn-warning">
-                                    Edit
-                                </a>
-
-                                <form asp-action="Delete"
-                                      method="post"
-                                      class="d-inline"
-                                      onsubmit="return confirm('Delete this custom field?');">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@field.Id" />
-                                    <input type="hidden" name="projectId" value="@field.ProjectId" />
-
-                                    <button type="submit"
-                                            class="btn btn-sm btn-danger">
-                                        Delete
-                                    </button>
-                                </form>
-                            </td>
+                            <th>Field Name</th>
+                            <th>Data Type</th>
+                            <th>Allowed Values</th>
+                            <th class="text-end">Actions</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
+                    </thead>
+                    <tbody>
+                        @foreach (var field in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="management-name">
+                                        <span class="management-icon">
+                                            <i class="bi bi-input-cursor-text"></i>
+                                        </span>
+                                        <strong>@field.Name</strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="type-badge">@field.DataType</span>
+                                </td>
+                                <td>
+                                    @if (field.AllowedValues.Any())
+                                    {
+                                        <div class="allowed-values-list">
+                                            @foreach (var value in field.AllowedValues)
+                                            {
+                                                <span class="allowed-value-chip">@value</span>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No allowed values</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="management-actions">
+                                        <a asp-action="Edit"
+                                           asp-route-id="@field.Id"
+                                           class="btn-tf-light btn-tf-small">
+                                            <i class="bi bi-pencil"></i>
+                                            Edit
+                                        </a>
+
+                                        <form asp-action="Delete"
+                                              method="post"
+                                              onsubmit="return confirm('Delete this custom field?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@field.Id" />
+                                            <input type="hidden" name="projectId" value="@field.ProjectId" />
+
+                                            <button type="submit" class="btn-tf-danger btn-tf-small">
+                                                <i class="bi bi-trash"></i>
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
 
     <a asp-controller="Project"
        asp-action="Index"
        asp-route-workspaceId="@ViewBag.WorkspaceId"
-       class="btn btn-outline-secondary">
+       class="management-back-link">
+        <i class="bi bi-arrow-left"></i>
         Back to Projects
     </a>
 </div>

@@ -6,109 +6,159 @@
     var boardId = (int)ViewBag.BoardId;
 }
 
-<div class="container py-4">
+@section Styles {
+    <link rel="stylesheet" href="~/css/board-management.css" asp-append-version="true" />
+}
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="container-fluid py-4 board-management-page">
+
+    <div class="management-header">
         <div>
-            <h2>Manage Swimlanes</h2>
-            <p class="text-muted mb-0">
-                Organize your board into horizontal swimlanes.
+            <span class="page-eyebrow">BOARD SETTINGS</span>
+            <h1 class="page-title">Manage Swimlanes</h1>
+            <p class="management-subtitle">
+                Organize your board into horizontal lanes
+                to group and manage related tasks.
             </p>
         </div>
 
         <a asp-controller="Board"
            asp-action="Index"
            asp-route-id="@boardId"
-           class="btn btn-outline-secondary">
+           class="btn-tf btn-tf-light">
+            <i class="bi bi-arrow-left"></i>
             Back to Board
         </a>
     </div>
 
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger">
+        <div class="management-alert management-alert-error">
+            <i class="bi bi-exclamation-circle"></i>
             @TempData["Error"]
         </div>
     }
 
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success">
+        <div class="management-alert management-alert-success">
+            <i class="bi bi-check-circle"></i>
             @TempData["Success"]
         </div>
     }
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header">
-            <strong>Create Swimlane</strong>
+    <section class="management-panel">
+        <div class="management-panel-header">
+            <div class="management-panel-icon">
+                <i class="bi bi-layers"></i>
+            </div>
+            <div>
+                <h2>Create Swimlane</h2>
+                <p>Add a new horizontal section to your board.</p>
+            </div>
         </div>
 
-        <div class="card-body">
-            <form asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
+        <form asp-controller="Swimlane"
+              asp-action="Create"
+              method="post">
 
-                <input type="hidden"
-                       name="BoardId"
-                       value="@boardId" />
+            @Html.AntiForgeryToken()
 
-                <div class="row g-3 align-items-end">
+            <input type="hidden"
+                   name="BoardId"
+                   value="@boardId" />
 
-                    <div class="col-md-4">
-                        <label class="form-label">Swimlane Name</label>
-                        <input name="Name"
-                               class="form-control"
-                               maxlength="100"
-                               required
-                               placeholder="e.g. High Priority" />
-                    </div>
+            <div class="management-form-grid swimlane-create-grid">
 
-                    <div class="col-md-3">
-                        <label class="form-label">Position</label>
-                        <input name="Position"
-                               type="number"
-                               min="0"
-                               value="@Model.Count"
-                               class="form-control" />
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label">
-                            Categorization Criterion
-                        </label>
-                        <input name="CategorizationCriterion"
-                               class="form-control"
-                               maxlength="200"
-                               placeholder="e.g. Priority" />
-                    </div>
-
-                    <div class="col-md-2">
-                        <button type="submit"
-                                class="btn btn-primary w-100">
-                            Add Swimlane
-                        </button>
-                    </div>
-
+                <div class="management-field field-name">
+                    <label for="newSwimlaneName">Swimlane Name</label>
+                    <input id="newSwimlaneName"
+                           name="Name"
+                           class="form-control"
+                           maxlength="100"
+                           required
+                           placeholder="e.g. High Priority" />
                 </div>
-            </form>
-        </div>
-    </div>
 
-    <h5 class="mb-3">Existing Swimlanes</h5>
+                <div class="management-field">
+                    <label for="newSwimlanePosition">Position</label>
+                    <input id="newSwimlanePosition"
+                           name="Position"
+                           type="number"
+                           min="0"
+                           value="@(Model?.Count ?? 0)"
+                           class="form-control" />
+                </div>
+
+                <div class="management-field field-name">
+                    <label for="newCriterion">Categorization Criterion</label>
+                    <input id="newCriterion"
+                           name="CategorizationCriterion"
+                           class="form-control"
+                           maxlength="200"
+                           placeholder="e.g. Priority, Department" />
+                    <small>Optional description of how this lane is categorized.</small>
+                </div>
+
+                <div class="management-submit">
+                    <button type="submit" class="btn-tf">
+                        <i class="bi bi-plus-lg"></i>
+                        Add Swimlane
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <div class="management-section-heading">
+        <div>
+            <h2>Existing Swimlanes</h2>
+            <p>Edit lane names, order and categorization criteria.</p>
+        </div>
+
+        <span class="management-count">
+            @(Model?.Count ?? 0) swimlanes
+        </span>
+    </div>
 
     @if (Model == null || !Model.Any())
     {
-        <div class="alert alert-info">
-            No swimlanes have been created for this board yet.
+        <div class="management-empty-state">
+            <i class="bi bi-layers"></i>
+            <h3>No swimlanes yet</h3>
+            <p>
+                Your board currently uses one general task area.
+                Add swimlanes when you need to group tasks.
+            </p>
         </div>
     }
     else
     {
-        @foreach (var swimlane in Model.OrderBy(s => s.Position))
-        {
-            <div class="card shadow-sm mb-3">
-                <div class="card-body">
+        <div class="management-items">
 
-                    <form asp-action="Update"
+            @foreach (var swimlane in Model.OrderBy(s => s.Position))
+            {
+                <section class="management-item">
+
+                    <div class="management-item-top">
+                        <div class="management-item-title">
+                            <span class="management-item-number">
+                                @(swimlane.Position + 1)
+                            </span>
+
+                            <div>
+                                <h3>@swimlane.Name</h3>
+                                <span class="management-status">
+                                    Swimlane
+                                </span>
+                            </div>
+                        </div>
+
+                        <span class="management-id">ID: @swimlane.Id</span>
+                    </div>
+
+                    <form asp-controller="Swimlane"
+                          asp-action="Update"
                           asp-route-swimlaneId="@swimlane.Id"
                           method="post">
 
@@ -118,10 +168,10 @@
                                name="BoardId"
                                value="@boardId" />
 
-                        <div class="row g-3 align-items-end">
+                        <div class="management-form-grid swimlane-edit-grid">
 
-                            <div class="col-md-4">
-                                <label class="form-label">Name</label>
+                            <div class="management-field field-name">
+                                <label>Swimlane Name</label>
                                 <input name="Name"
                                        value="@swimlane.Name"
                                        class="form-control"
@@ -129,8 +179,8 @@
                                        required />
                             </div>
 
-                            <div class="col-md-2">
-                                <label class="form-label">Position</label>
+                            <div class="management-field">
+                                <label>Position</label>
                                 <input name="Position"
                                        type="number"
                                        min="0"
@@ -138,33 +188,40 @@
                                        class="form-control" />
                             </div>
 
-                            <div class="col-md-4">
-                                <label class="form-label">
-                                    Categorization Criterion
-                                </label>
+                            <div class="management-field field-name">
+                                <label>Categorization Criterion</label>
                                 <input name="CategorizationCriterion"
                                        value="@swimlane.CategorizationCriterion"
                                        class="form-control"
                                        maxlength="200"
-                                       placeholder="e.g. Priority" />
+                                       placeholder="Optional" />
                             </div>
 
-                            <div class="col-md-2">
-                                <button type="submit"
-                                        class="btn btn-success w-100">
-                                    Save
+                            <div class="management-submit">
+                                <button type="submit" class="btn-tf">
+                                    <i class="bi bi-check-lg"></i>
+                                    Save Changes
                                 </button>
                             </div>
-
                         </div>
                     </form>
 
-                    <div class="d-flex justify-content-between align-items-center mt-3">
-                        <small class="text-muted">
+                    <div class="management-item-footer">
+                        <span class="management-info">
+                            <i class="bi bi-sort-numeric-down"></i>
                             Position: @swimlane.Position
-                        </small>
 
-                        <form asp-action="Delete"
+                            @if (!string.IsNullOrWhiteSpace(swimlane.CategorizationCriterion))
+                            {
+                                <span class="management-criterion">
+                                    <i class="bi bi-tag"></i>
+                                    @swimlane.CategorizationCriterion
+                                </span>
+                            }
+                        </span>
+
+                        <form asp-controller="Swimlane"
+                              asp-action="Delete"
                               method="post"
                               onsubmit="return confirm('Are you sure you want to delete this swimlane?');">
 
@@ -179,14 +236,14 @@
                                    value="@boardId" />
 
                             <button type="submit"
-                                    class="btn btn-outline-danger btn-sm">
+                                    class="management-delete-button">
+                                <i class="bi bi-trash"></i>
                                 Delete
                             </button>
                         </form>
                     </div>
-
-                </div>
-            </div>
-        }
+                </section>
+            }
+        </div>
     }
 </div>

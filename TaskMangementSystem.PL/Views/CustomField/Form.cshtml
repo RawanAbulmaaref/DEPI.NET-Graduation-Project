@@ -4,95 +4,124 @@
 @{
     var isEdit = Model.Id > 0;
     ViewData["Title"] = isEdit ? "Edit Custom Field" : "Create Custom Field";
+    ViewData["Section"] = "Projects";
 }
 
-<div class="container py-4">
-    <div class="mb-4">
-        <h2>@ViewData["Title"]</h2>
-        <p class="text-muted">Project: @ViewBag.ProjectName</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/project-management.css" asp-append-version="true" />
+}
+
+<div class="management-page">
+    <div class="management-header">
+        <div>
+            <span class="management-eyebrow">PROJECT SETTINGS</span>
+            <h1>@ViewData["Title"]</h1>
+            <p>Project: <strong>@ViewBag.ProjectName</strong></p>
+        </div>
     </div>
 
-    <form asp-action="@(isEdit ? "Edit" : "Create")"
-          asp-route-id="@Model.Id"
-          method="post">
+    <div class="management-form-panel">
+        <form asp-action="@(isEdit ? "Edit" : "Create")"
+              asp-route-id="@Model.Id"
+              method="post">
 
-        @Html.AntiForgeryToken()
+            @Html.AntiForgeryToken()
 
-        <input asp-for="ProjectId" type="hidden" />
-        <input asp-for="Id" type="hidden" />
+            <input asp-for="ProjectId" type="hidden" />
+            <input asp-for="Id" type="hidden" />
 
-        <div asp-validation-summary="ModelOnly"
-             class="text-danger mb-3"></div>
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
 
-        <div class="mb-3">
-            <label asp-for="Name" class="form-label">Field Name</label>
-            <input asp-for="Name" class="form-control"
-                   placeholder="Example: Department" />
-            <span asp-validation-for="Name" class="text-danger"></span>
-        </div>
+            <div class="management-form-group">
+                <label asp-for="Name">Field Name</label>
+                <input asp-for="Name"
+                       class="form-control"
+                       placeholder="Example: Department" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
 
-        <div class="mb-3">
-            <label asp-for="DataType" class="form-label">Field Type</label>
-            <select asp-for="DataType"
-                    id="dataType"
-                    class="form-select">
-                <option value="Text">Text</option>
-                <option value="Number">Number</option>
-                <option value="Date">Date</option>
-                <option value="Checkbox">Checkbox</option>
-                <option value="Dropdown">Dropdown</option>
-            </select>
-            <span asp-validation-for="DataType" class="text-danger"></span>
-        </div>
+            <div class="management-form-group">
+                <label asp-for="DataType">Field Type</label>
+                <select asp-for="DataType"
+                        id="dataType"
+                        class="form-select">
+                    <option value="Text">Text</option>
+                    <option value="Number">Number</option>
+                    <option value="Date">Date</option>
+                    <option value="Checkbox">Checkbox</option>
+                    <option value="Dropdown">Dropdown</option>
+                </select>
+                <span asp-validation-for="DataType" class="text-danger"></span>
+                <small class="management-help">
+                    Choose how users will enter information for this field.
+                </small>
+            </div>
 
-        <div class="mb-3" id="allowedValuesSection">
-            <label asp-for="AllowedValuesText" class="form-label">
-                Allowed Values
-            </label>
+            <div class="allowed-values-section" id="allowedValuesSection">
+                <div class="management-form-group">
+                    <label asp-for="AllowedValuesText">Allowed Values</label>
 
-            <textarea asp-for="AllowedValuesText"
-                      id="allowedValues"
-                      class="form-control"
-                      rows="5"
-                      placeholder="One value per line&#10;Example:&#10;Low&#10;Medium&#10;High"></textarea>
+                    <textarea asp-for="AllowedValuesText"
+                              id="allowedValues"
+                              class="form-control"
+                              rows="6"
+                              placeholder="Low&#10;Medium&#10;High"></textarea>
 
-            <small class="text-muted">
-                Enter one option per line. This is only required for Dropdown fields.
-            </small>
+                    <small class="management-help">
+                        Enter one value per line. These options will be available
+                        when a task uses this Dropdown field.
+                    </small>
 
-            <span asp-validation-for="AllowedValuesText"
-                  class="text-danger"></span>
-        </div>
+                    <span asp-validation-for="AllowedValuesText"
+                          class="text-danger"></span>
+                </div>
 
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary">
-                @(isEdit ? "Save Changes" : "Create Field")
-            </button>
+                <div class="allowed-values-hint">
+                    <i class="bi bi-info-circle"></i>
+                    Dropdown fields require at least one allowed value.
+                    Each value must be unique.
+                </div>
+            </div>
 
-            <a asp-action="Index"
-               asp-route-projectId="@Model.ProjectId"
-               class="btn btn-outline-secondary">
-                Cancel
-            </a>
-        </div>
-    </form>
+            <div class="management-form-actions">
+                <button type="submit" class="btn-tf">
+                    <i class="bi bi-check-lg"></i>
+                    @(isEdit ? "Save Changes" : "Create Field")
+                </button>
+
+                <a asp-action="Index"
+                   asp-route-projectId="@Model.ProjectId"
+                   class="btn-tf-light">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        const dataType = document.getElementById("dataType");
-        const allowedValuesSection =
-            document.getElementById("allowedValuesSection");
+        (() => {
+            const dataType = document.getElementById("dataType");
+            const section = document.getElementById("allowedValuesSection");
+            const textarea = document.getElementById("allowedValues");
 
-        function toggleAllowedValues() {
-            allowedValuesSection.style.display =
-                dataType.value === "Dropdown" ? "block" : "none";
-        }
+            if (!dataType || !section || !textarea) return;
 
-        dataType.addEventListener("change", toggleAllowedValues);
-        toggleAllowedValues();
+            function toggleAllowedValues() {
+                const isDropdown = dataType.value === "Dropdown";
+
+                section.hidden = !isDropdown;
+                textarea.disabled = !isDropdown;
+            }
+
+            dataType.addEventListener("change", toggleAllowedValues);
+            toggleAllowedValues();
+        })();
     </script>
 }
+
 

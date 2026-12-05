@@ -1,101 +1,179 @@
-@model SavedFilterFormViewModel
+
+@model TaskMangementSystem.PL.ViewModels.SavedFilterFormViewModel
 @using TaskManagementSystem.BLL.DTOs
+
 @{
-    ViewData["Title"] = Model.IsEdit ? "Edit filter" : "New filter";
+    ViewData["Title"] = Model.IsEdit ? "Edit Filter" : "New Filter";
     ViewData["Section"] = Model.WorkspaceName;
     var input = Model.Input;
 }
+
 @section Styles {
     <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/automation.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/saved-filters.css" asp-append-version="true" />
 }
 
 <partial name="_Alerts" />
 
-<div class="page-head align-items-center">
-    <div>
-        <div class="page-eyebrow">@Model.WorkspaceName / Saved filters</div>
-        <h1 class="page-title">@(Model.IsEdit ? "Edit filter" : "New filter")</h1>
+<div class="saved-filter-page">
+    <div class="page-head">
+        <div>
+            <div class="page-eyebrow">@Model.WorkspaceName / Saved filters</div>
+            <h1 class="page-title">@(Model.IsEdit ? "Edit Filter" : "Create Filter")</h1>
+            <p class="saved-filter-subtitle">
+                Define conditions to find the tasks you need.
+            </p>
+        </div>
     </div>
+
+    <section class="panel saved-filter-form-panel">
+        <div class="card-intro">
+            <span class="tile-icon"><i class="bi bi-funnel"></i></span>
+            <div>
+                <h2 class="panel-title">Filter details</h2>
+                <p class="panel-sub">Tasks matching all selected conditions will be displayed.</p>
+            </div>
+        </div>
+
+        <form method="post"
+              asp-action="@(Model.IsEdit ? "Edit" : "Create")"
+              asp-route-id="@Model.FilterId"
+              class="saved-filter-form">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="saved-filter-form-section">
+                <h3><i class="bi bi-card-text"></i> General</h3>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="name" class="form-label">Filter Name</label>
+                        <input id="name"
+                               name="Input.Name"
+                               class="form-control"
+                               maxlength="100"
+                               value="@input.Name"
+                               required />
+                        <span asp-validation-for="Input.Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="projectId" class="form-label">Project</label>
+                        <select id="projectId" name="Input.ProjectId" class="form-select">
+                            <option value="">All projects</option>
+                            @foreach (var project in Model.Projects)
+                            {
+                                <option value="@project.Id"
+                                        selected="@(input.ProjectId == project.Id)">
+                                    @project.Name
+                                </option>
+                            }
+                        </select>
+                        <span asp-validation-for="Input.ProjectId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="scope" class="form-label">Visibility</label>
+                        <select id="scope" name="Input.SharingScope" class="form-select">
+                            <option value="@FilterSharingScopes.Private"
+                                    selected="@(input.SharingScope == FilterSharingScopes.Private)">
+                                Only me
+                            </option>
+                            <option value="@FilterSharingScopes.Project"
+                                    selected="@(input.SharingScope == FilterSharingScopes.Project)">
+                                Everyone in project
+                            </option>
+                        </select>
+                        <span asp-validation-for="Input.SharingScope" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="saved-filter-form-section">
+                <h3><i class="bi bi-sliders"></i> Conditions</h3>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="keyword" class="form-label">Contains Text</label>
+                        <input id="keyword"
+                               name="Input.Keyword"
+                               class="form-control"
+                               maxlength="100"
+                               value="@input.Keyword"
+                               placeholder="Search task title or description" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="priority" class="form-label">Priority</label>
+                        <select id="priority" name="Input.Priority" class="form-select">
+                            <option value="">Any priority</option>
+                            @foreach (var priority in FilterCriteria.Priorities)
+                            {
+                                <option value="@priority"
+                                        selected="@(input.Priority == priority)">
+                                    @priority
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="status" class="form-label">Status / Column</label>
+                        <input id="status"
+                               name="Input.Status"
+                               class="form-control"
+                               maxlength="60"
+                               value="@input.Status"
+                               placeholder="e.g. In progress" />
+                    </div>
+                </div>
+
+                <div class="saved-filter-switches">
+                    <label class="saved-filter-switch" for="mine">
+                        <span>
+                            <strong>Assigned to me</strong>
+                            <small>Only show tasks assigned to your account.</small>
+                        </span>
+                        <input type="hidden" name="Input.AssignedToMe" value="false" />
+                        <input type="checkbox"
+                               id="mine"
+                               name="Input.AssignedToMe"
+                               value="true"
+                               checked="@input.AssignedToMe" />
+                    </label>
+
+                    <label class="saved-filter-switch" for="overdue">
+                        <span>
+                            <strong>Overdue only</strong>
+                            <small>Only show tasks past their due date and not completed.</small>
+                        </span>
+                        <input type="hidden" name="Input.OverdueOnly" value="false" />
+                        <input type="checkbox"
+                               id="overdue"
+                               name="Input.OverdueOnly"
+                               value="true"
+                               checked="@input.OverdueOnly" />
+                    </label>
+                </div>
+            </div>
+
+            <div class="saved-filter-form-actions">
+                <button type="submit" class="btn-tf">
+                    <i class="bi bi-check-lg"></i>
+                    @(Model.IsEdit ? "Save Changes" : "Save Filter")
+                </button>
+
+                <a asp-action="Index"
+                   asp-route-projectId="@input.ProjectId"
+                   class="btn-tf-light">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </section>
 </div>
 
-<section class="panel settings-card">
-    <div class="card-intro">
-        <span class="tile-icon"><i class="bi bi-funnel"></i></span>
-        <div>
-            <h2 class="panel-title">Filter details</h2>
-            <p class="panel-sub">Tasks that match all of the conditions below are shown.</p>
-        </div>
-    </div>
-
-    <form method="post" asp-action="@(Model.IsEdit ? "Edit" : "Create")" asp-route-id="@Model.FilterId" class="ws-form">
-        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
-
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label class="form-label" for="name">Name</label>
-                <input id="name" name="Input.Name" class="form-control" maxlength="100" value="@input.Name" required />
-                <span asp-validation-for="Input.Name" class="text-danger small"></span>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label" for="projectId">Project</label>
-                <select id="projectId" name="Input.ProjectId" class="form-select">
-                    <option value="">All projects</option>
-                    @foreach (var p in Model.Projects)
-                    {
-                        <option value="@p.Id" selected="@(input.ProjectId == p.Id)">@p.Name</option>
-                    }
-                </select>
-                <span asp-validation-for="Input.ProjectId" class="text-danger small"></span>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label" for="scope">Who can see it</label>
-                <select id="scope" name="Input.SharingScope" class="form-select">
-                    <option value="@FilterSharingScopes.Private" selected="@(input.SharingScope == FilterSharingScopes.Private)">Only me</option>
-                    <option value="@FilterSharingScopes.Project" selected="@(input.SharingScope == FilterSharingScopes.Project)">Everyone in the project</option>
-                </select>
-                <span asp-validation-for="Input.SharingScope" class="text-danger small"></span>
-            </div>
-        </div>
-
-        <h3 class="section-title mt-4">Conditions</h3>
-        <div class="row g-3">
-            <div class="col-md-4">
-                <label class="form-label" for="keyword">Contains text</label>
-                <input id="keyword" name="Input.Keyword" class="form-control" maxlength="100" value="@input.Keyword" />
-            </div>
-            <div class="col-md-4">
-                <label class="form-label" for="priority">Priority</label>
-                <select id="priority" name="Input.Priority" class="form-select">
-                    <option value="">Any</option>
-                    @foreach (var p in FilterCriteria.Priorities)
-                    {
-                        <option value="@p" selected="@(input.Priority == p)">@p</option>
-                    }
-                </select>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label" for="status">Status / column</label>
-                <input id="status" name="Input.Status" class="form-control" maxlength="60" placeholder="e.g. In progress" value="@input.Status" />
-            </div>
-        </div>
-        <div class="mt-3 d-flex flex-wrap gap-4">
-            <div class="form-check form-switch">
-                <input type="hidden" name="Input.AssignedToMe" value="false" />
-                <input class="form-check-input" type="checkbox" id="mine" name="Input.AssignedToMe" value="true" checked="@input.AssignedToMe" />
-                <label class="form-check-label" for="mine">Assigned to me</label>
-            </div>
-            <div class="form-check form-switch">
-                <input type="hidden" name="Input.OverdueOnly" value="false" />
-                <input class="form-check-input" type="checkbox" id="overdue" name="Input.OverdueOnly" value="true" checked="@input.OverdueOnly" />
-                <label class="form-check-label" for="overdue">Overdue only</label>
-            </div>
-        </div>
-
-        <div class="d-flex gap-3 mt-4">
-            <button type="submit" class="btn-tf">@(Model.IsEdit ? "Save changes" : "Save filter")</button>
-            <a asp-action="Index" asp-route-projectId="@input.ProjectId" class="btn-tf-light">Cancel</a>
-        </div>
-    </form>
-</section>

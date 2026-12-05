@@ -1,121 +1,137 @@
 ﻿
 @model IReadOnlyList<TaskManagementSystem.BLL.DTOs.LabelDto>
 
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+@{
+    ViewData["Title"] = "Project Labels";
+    ViewData["Section"] = "Projects";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/project-management.css" asp-append-version="true" />
+}
+
+<div class="management-page">
+    <div class="management-header">
         <div>
-            <h2>Project Labels</h2>
-            <p class="text-muted mb-0">
-                Project: @ViewBag.ProjectName
-            </p>
+            <span class="management-eyebrow">PROJECT SETTINGS</span>
+            <h1>Labels</h1>
+            <p>Organize tasks in <strong>@ViewBag.ProjectName</strong> using colored labels.</p>
         </div>
 
         <a asp-action="Create"
            asp-route-projectId="@ViewBag.ProjectId"
-           class="btn btn-primary">
-            <i class="bi bi-plus-lg"></i> Add Label
+           class="btn-tf">
+            <i class="bi bi-plus-lg"></i>
+            Create Label
         </a>
     </div>
 
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success">
+        <div class="management-alert success">
+            <i class="bi bi-check-circle"></i>
             @TempData["Success"]
         </div>
     }
 
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger">
+        <div class="management-alert danger">
+            <i class="bi bi-exclamation-circle"></i>
             @TempData["Error"]
         </div>
     }
 
-    @if (Model.Count == 0)
-    {
-        <div class="alert alert-info">
-            No labels have been created for this project yet.
+    <div class="management-panel">
+        <div class="management-panel-header">
+            <div>
+                <h3>Project Labels</h3>
+                <p>Create and manage labels used to categorize tasks.</p>
+            </div>
+            <span class="management-count">@Model.Count</span>
         </div>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-bordered table-hover align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>Color</th>
-                        <th>Name</th>
-                        <th>Description</th>
-                        <th style="width: 180px;">Actions</th>
-                    </tr>
-                </thead>
 
-                <tbody>
-                    @foreach (var label in Model)
-                    {
+        @if (Model.Count == 0)
+        {
+            <div class="management-empty">
+                <i class="bi bi-tags"></i>
+                <h4>No labels yet</h4>
+                <p>Create your first label to start organizing project tasks.</p>
+                <a asp-action="Create"
+                   asp-route-projectId="@ViewBag.ProjectId"
+                   class="btn-tf">
+                    <i class="bi bi-plus-lg"></i>
+                    Create First Label
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="management-table-wrapper">
+                <table class="management-table">
+                    <thead>
                         <tr>
-                            <td>
-                                <span style="
-                                    display:inline-block;
-                                    width:22px;
-                                    height:22px;
-                                    border-radius:50%;
-                                    background-color:@label.Color;
-                                    border:1px solid #ccc;">
-                                </span>
-                                <small class="text-muted ms-1">
-                                    @label.Color
-                                </small>
-                            </td>
-
-                            <td>
-                                <strong>@label.Name</strong>
-                            </td>
-
-                            <td>
-                                @(string.IsNullOrWhiteSpace(label.Description)
-                                    ? "—"
-                                    : label.Description)
-                            </td>
-
-                            <td>
-                                <a asp-action="Edit"
-                                   asp-route-id="@label.Id"
-                                   class="btn btn-sm btn-warning">
-                                    Edit
-                                </a>
-
-                                <form asp-action="Delete"
-                                      method="post"
-                                      class="d-inline"
-                                      onsubmit="return confirm('Delete this label?');">
-                                    @Html.AntiForgeryToken()
-
-                                    <input type="hidden"
-                                           name="id"
-                                           value="@label.Id" />
-
-                                    <input type="hidden"
-                                           name="projectId"
-                                           value="@label.ProjectId" />
-
-                                    <button type="submit"
-                                            class="btn btn-sm btn-danger">
-                                        Delete
-                                    </button>
-                                </form>
-                            </td>
+                            <th>Label</th>
+                            <th>Color</th>
+                            <th>Description</th>
+                            <th class="text-end">Actions</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
+                    </thead>
+                    <tbody>
+                        @foreach (var label in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="label-preview">
+                                        <span class="label-dot"
+                                              style="background-color:@label.Color"></span>
+                                        <strong>@label.Name</strong>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="label-color-value">@label.Color</span>
+                                </td>
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(label.Description)
+                                        ? "No description"
+                                        : label.Description)
+                                </td>
+                                <td class="text-end">
+                                    <div class="management-actions">
+                                        <a asp-action="Edit"
+                                           asp-route-id="@label.Id"
+                                           class="btn-tf-light btn-tf-small">
+                                            <i class="bi bi-pencil"></i>
+                                            Edit
+                                        </a>
+
+                                        <form asp-action="Delete"
+                                              method="post"
+                                              onsubmit="return confirm('Delete this label?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@label.Id" />
+                                            <input type="hidden" name="projectId" value="@label.ProjectId" />
+
+                                            <button type="submit" class="btn-tf-danger btn-tf-small">
+                                                <i class="bi bi-trash"></i>
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
 
     <a asp-controller="Project"
        asp-action="Index"
        asp-route-workspaceId="@ViewBag.WorkspaceId"
-       class="btn btn-outline-secondary">
+       class="management-back-link">
+        <i class="bi bi-arrow-left"></i>
         Back to Projects
     </a>
 </div>
