@@ -1,0 +1,87 @@
+@model BurndownDto?
+@{
+    Layout = "_TaskFlowLayout";
+    var sprints = ViewData["Sprints"] as IReadOnlyList<SprintDto> ?? Array.Empty<SprintDto>();
+    var sprintId = ViewData["SprintId"] as int?;
+    var projectId = ViewData["ProjectId"] as int?;
+    var chartUrl = Url.Action("BurndownChart", "Sprints", new { sprintId = sprintId ?? 0 });
+}
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Northstar / Sprint management</div>
+        <h1 class="page-title">Burndown</h1>
+    </div>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+        <form method="get" class="d-flex gap-2">
+            <input type="hidden" name="projectId" value="@projectId" />
+            <select name="sprintId" class="form-select" style="min-width:220px" onchange="this.form.submit()" aria-label="Sprint">
+                @foreach (var sprint in sprints)
+                {
+                    <option value="@sprint.Id" selected="@(sprintId == sprint.Id)">@sprint.Name (@sprint.State)</option>
+                }
+            </select>
+        </form>
+        <a class="btn-ghost" asp-action="Velocity" asp-route-projectId="@projectId"><i class="bi bi-bar-chart-line"></i>Velocity</a>
+        <a class="btn-ghost" asp-action="Index" asp-route-projectId="@projectId"><i class="bi bi-arrow-left"></i>Sprints</a>
+    </div>
+</div>
+
+@if (Model == null)
+{
+    <div class="panel card-pad">
+        <div class="tf-empty">
+            <i class="bi bi-graph-down"></i>
+            <strong>No sprint selected</strong>
+            <p>Create a sprint first, then come back to watch the remaining work burn down.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="tf-stat-strip">
+        <div class="panel stat">
+            <small>Sprint</small>
+            <b>@Model.SprintName</b>
+            <span class="pill @(Model.State == "Active" ? "pill-green" : Model.State == "Completed" ? "pill-brand" : "pill-amber")">@Model.State</span>
+        </div>
+        <div class="panel stat">
+            <small>Total effort</small>
+            <b>@Model.TotalHours h</b>
+            <span class="text-muted-tf">@Model.StartDate.ToString("dd MMM") - @Model.EndDate.ToString("dd MMM")</span>
+        </div>
+        <div class="panel stat">
+            <small>Completed</small>
+            <b>@Model.CompletedHours h</b>
+            <span class="text-muted-tf">logged on the sprint tasks</span>
+        </div>
+        <div class="panel stat">
+            <small>Remaining</small>
+            <b>@Model.RemainingHours h</b>
+            <span class="text-muted-tf">of the estimate</span>
+        </div>
+    </div>
+
+    <section class="panel card-pad">
+        <div class="card-intro">
+            <span class="tile-icon"><i class="bi bi-graph-down"></i></span>
+            <div>
+                <h2 class="panel-title">Ideal vs actual remaining</h2>
+                <p class="panel-sub">The dashed line is the ideal burn; the solid line is what is actually left each day.</p>
+            </div>
+        </div>
+        <div class="tf-chart-box">
+            <canvas id="burndownChart" data-chart="burndown" data-endpoint="@chartUrl" aria-label="Burndown chart" role="img"></canvas>
+        </div>
+        <div class="tf-empty" id="burndownEmpty" data-chart-empty="burndownChart" hidden>
+            <i class="bi bi-graph-down"></i>
+            <strong>Nothing to burn yet</strong>
+            <p>Give the sprint tasks estimates and log time, and the burndown line will appear here.</p>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="~/taskflow/charts.js"></script>
+}

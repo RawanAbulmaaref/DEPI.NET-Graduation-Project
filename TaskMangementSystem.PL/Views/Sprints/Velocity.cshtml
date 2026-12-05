@@ -1,0 +1,88 @@
+@model VelocityDto
+@{
+    Layout = "_TaskFlowLayout";
+    var projectId = ViewData["ProjectId"] as int?;
+    var chartUrl = Url.Action("VelocityChart", "Sprints", new { projectId = projectId });
+}
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Northstar / Sprint management</div>
+        <h1 class="page-title">Velocity</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn-ghost" asp-action="Burndown" asp-route-projectId="@projectId"><i class="bi bi-graph-down"></i>Burndown</a>
+        <a class="btn-ghost" asp-action="Index" asp-route-projectId="@projectId"><i class="bi bi-arrow-left"></i>Sprints</a>
+    </div>
+</div>
+
+<div class="tf-stat-strip">
+    <div class="panel stat">
+        <small>Average completed</small>
+        <b>@Model.AverageCompletedHours h</b>
+        <span class="text-muted-tf">per sprint, last 6 sprints</span>
+    </div>
+    <div class="panel stat">
+        <small>Average tasks</small>
+        <b>@Model.AverageCompletedTasks</b>
+        <span class="text-muted-tf">finished per sprint</span>
+    </div>
+    <div class="panel stat">
+        <small>Sprints measured</small>
+        <b>@Model.Sprints.Count</b>
+        <span class="text-muted-tf">with a closed or running window</span>
+    </div>
+</div>
+
+<section class="panel card-pad">
+    <div class="card-intro">
+        <span class="tile-icon"><i class="bi bi-bar-chart-line"></i></span>
+        <div>
+            <h2 class="panel-title">Completed vs planned hours</h2>
+            <p class="panel-sub">Compare what the team planned with what it actually finished.</p>
+        </div>
+    </div>
+    <div class="tf-chart-box">
+        <canvas id="velocityChart" data-chart="velocity" data-endpoint="@chartUrl" aria-label="Velocity chart" role="img"></canvas>
+    </div>
+    <div class="tf-empty" id="velocityEmpty" data-chart-empty="velocityChart" hidden>
+        <i class="bi bi-bar-chart-line"></i>
+        <strong>Not enough sprints yet</strong>
+        <p>Close a sprint with tasks and estimates, and velocity will show up here.</p>
+    </div>
+</section>
+
+@if (Model.Sprints.Count > 0)
+{
+    <section class="panel card-pad mt-3">
+        <h2 class="panel-title mb-3">Sprint by sprint</h2>
+        <table class="tf-table">
+            <thead>
+                <tr>
+                    <th>Sprint</th>
+                    <th>Closed</th>
+                    <th class="num">Tasks</th>
+                    <th class="num">Completed h</th>
+                    <th class="num">Planned h</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var point in Model.Sprints)
+                {
+                    <tr>
+                        <td><strong>@point.SprintName</strong></td>
+                        <td>@point.EndDate.ToString("dd MMM yyyy")</td>
+                        <td class="num">@point.CompletedTasks</td>
+                        <td class="num">@point.CompletedHours</td>
+                        <td class="num">@point.PlannedHours</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="~/taskflow/charts.js"></script>
+}
