@@ -360,7 +360,8 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("ActionType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("AutoAssignUserId")
                         .HasColumnType("nvarchar(450)");
@@ -376,14 +377,16 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("ProjectId")
                         .HasColumnType("int");
 
                     b.Property<string>("TriggerType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int?>("WebhookId")
                         .HasColumnType("int");
@@ -392,11 +395,11 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.HasIndex("AutoAssignUserId");
 
-                    b.HasIndex("ProjectId");
-
                     b.HasIndex("WebhookId");
 
-                    b.ToTable("AutomationRules");
+                    b.HasIndex("ProjectId", "TriggerType");
+
+                    b.ToTable("AutomationRules", (string)null);
                 });
 
             modelBuilder.Entity("TaskManagementSystem.Domain.Entities.AutomationRuleColumn", b =>
@@ -653,13 +656,15 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("WidgetType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "WidgetType")
+                        .IsUnique();
 
-                    b.ToTable("DashboardWidgets");
+                    b.ToTable("DashboardWidgets", (string)null);
                 });
 
             modelBuilder.Entity("TaskManagementSystem.Domain.Entities.Invitation", b =>
@@ -1084,14 +1089,16 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int?>("ProjectId")
                         .HasColumnType("int");
 
                     b.Property<string>("SharingScope")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -1101,9 +1108,9 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.HasIndex("ProjectId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "ProjectId");
 
-                    b.ToTable("SavedFilters");
+                    b.ToTable("SavedFilters", (string)null);
                 });
 
             modelBuilder.Entity("TaskManagementSystem.Domain.Entities.Sprint", b =>
@@ -1599,20 +1606,22 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("ProjectId")
                         .HasColumnType("int");
 
                     b.Property<string>("TargetUrl")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ProjectId");
 
-                    b.ToTable("Webhooks");
+                    b.ToTable("Webhooks", (string)null);
                 });
 
             modelBuilder.Entity("TaskManagementSystem.Domain.Entities.WebhookEvent", b =>
@@ -1625,16 +1634,18 @@ namespace TaskManagementSystem.DAL.Migrations
 
                     b.Property<string>("EventName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.Property<int>("WebhookId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("WebhookId");
+                    b.HasIndex("WebhookId", "EventName")
+                        .IsUnique();
 
-                    b.ToTable("WebhookEvents");
+                    b.ToTable("WebhookEvents", (string)null);
                 });
 
             modelBuilder.Entity("TaskManagementSystem.Domain.Entities.Workspace", b =>
