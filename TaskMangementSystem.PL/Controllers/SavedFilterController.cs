@@ -34,6 +34,15 @@ namespace TaskMangementSystem.PL.Controllers
             vm.Filters = await _filters.GetVisibleAsync(UserId, vm.ProjectId);
             return View(vm);
         }
+        [HttpGet]
+        public async Task<IActionResult> Apply(int id)
+        {
+            var results = await _filters.ApplyAsync(UserId, id);
+
+            ViewBag.FilterId = id;
+
+            return View(results);
+        }
 
         [HttpGet]
         public async Task<IActionResult> Create(int? projectId)

@@ -21,3 +21,11 @@ public class SavedFilterFormDto
     public string CriteriaJson { get; set; } = "{}";
     public string SharingScope { get; set; } = FilterSharingScopes.Private;
 }
+public class SavedFilterCriteriaDto
+{
+    public string? Keyword { get; set; }
+    public string? Priority { get; set; }
+    public string? Status { get; set; }
+    public bool AssignedToMe { get; set; }
+    public bool OverdueOnly { get; set; }
+}

@@ -1,0 +1,80 @@
+﻿
+@model IReadOnlyList<TaskManagementSystem.BLL.DTOs.GlobalSearchDto>
+
+@{
+    ViewData["Title"] = "Filter Results";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Filter Results</h2>
+            <p class="text-muted mb-0">
+                Tasks matching your saved filter.
+            </p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Back to Saved Filters
+        </a>
+    </div>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            No tasks match this filter.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Project</th>
+                        <th>Board</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Due Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var task in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@task.Title</strong>
+
+                                @if (!string.IsNullOrWhiteSpace(task.Description))
+                                {
+                                    <div class="text-muted small">
+                                        @task.Description
+                                    </div>
+                                }
+                            </td>
+
+                            <td>@task.ProjectName</td>
+                            <td>@task.BoardName</td>
+                            <td>@task.ColumnName</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    @task.Priority
+                                </span>
+                            </td>
+                            <td>
+                                @(task.DueDate?.ToString("dd MMM yyyy") ?? "No date")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <p class="text-muted">
+            Showing @Model.Count matching tasks.
+        </p>
+    }
+</div>
