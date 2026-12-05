@@ -28,6 +28,8 @@ public static class DependencyInjection
         services.AddScoped<IBoardColumnService, BoardColumnService>();
         services.AddScoped<ISwimlaneService, SwimlaneService>();
         services.AddScoped<ICustomFieldService, CustomFieldService>();
+        services.AddScoped<ILabelService, LabelService>();
+        services.AddScoped<ITaskTemplateService, TaskTemplateService>();
 
         // Project picker, filters, automation and dashboard
         services.AddScoped<IProjectPickerService, ProjectPickerService>();

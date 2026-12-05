@@ -1,4 +1,5 @@
-﻿@model IEnumerable<TaskManagementSystem.BLL.DTOs.ProjectDto>
+﻿
+@model IEnumerable<TaskManagementSystem.BLL.DTOs.ProjectDto>
 
 <div class="container py-4">
 
@@ -100,30 +101,56 @@
 
                             @if (!project.IsArchived)
                             {
-                                <a asp-action="Edit"
-                                   asp-route-id="@project.Id"
-                                   class="btn btn-sm btn-warning">
-                                    Edit
-                                </a>
-                                <a asp-controller="CustomField"
-                                   asp-action="Index"
-                                   asp-route-projectId="@project.Id"
-                                   class="btn btn-sm btn-outline-info">
-                                    Custom Fields
-                                </a>
-                                <a asp-controller="TeamProject"
-                                     asp-action="Index"
-                                     asp-route-projectId="@project.Id"
-                                      class="btn btn-sm btn-outline-primary">
-                                    Manage Teams
-                                </a>
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@project.Id"
+                                       class="btn btn-sm btn-warning">
+                                        Edit
+                                    </a>
+
+                                    <a asp-controller="CustomField"
+                                       asp-action="Index"
+                                       asp-route-projectId="@project.Id"
+                                       class="btn btn-sm btn-outline-info">
+                                        Custom Fields
+                                    </a>
+
+                                    <a asp-controller="Label"
+                                       asp-action="Index"
+                                       asp-route-projectId="@project.Id"
+                                       class="btn btn-sm btn-outline-success">
+                                        Labels
+                                    </a>
+
+                                    <a asp-controller="TaskTemplate"
+                                       asp-action="Index"
+                                       asp-route-projectId="@project.Id"
+                                       class="btn btn-sm btn-outline-dark">
+                                        Task Templates
+                                    </a>
+
+                                    <a asp-controller="TeamProject"
+                                       asp-action="Index"
+                                       asp-route-projectId="@project.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Manage Teams
+                                    </a>
+
+                                </div>
 
                                 <form asp-action="Archive"
                                       method="post"
                                       class="d-inline">
+
                                     @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@project.Id" />
-                                    <input type="hidden" name="workspaceId"
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@project.Id" />
+
+                                    <input type="hidden"
+                                           name="workspaceId"
                                            value="@ViewBag.WorkspaceId" />
 
                                     <button type="submit"
@@ -138,9 +165,15 @@
                                 <form asp-action="Restore"
                                       method="post"
                                       class="d-inline">
+
                                     @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@project.Id" />
-                                    <input type="hidden" name="workspaceId"
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@project.Id" />
+
+                                    <input type="hidden"
+                                           name="workspaceId"
                                            value="@ViewBag.WorkspaceId" />
 
                                     <button type="submit"

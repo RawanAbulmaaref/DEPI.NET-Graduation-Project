@@ -1,0 +1,122 @@
+﻿
+@model IReadOnlyList<TaskManagementSystem.BLL.DTOs.LabelDto>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Project Labels</h2>
+            <p class="text-muted mb-0">
+                Project: @ViewBag.ProjectName
+            </p>
+        </div>
+
+        <a asp-action="Create"
+           asp-route-projectId="@ViewBag.ProjectId"
+           class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Add Label
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            No labels have been created for this project yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Color</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th style="width: 180px;">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var label in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span style="
+                                    display:inline-block;
+                                    width:22px;
+                                    height:22px;
+                                    border-radius:50%;
+                                    background-color:@label.Color;
+                                    border:1px solid #ccc;">
+                                </span>
+                                <small class="text-muted ms-1">
+                                    @label.Color
+                                </small>
+                            </td>
+
+                            <td>
+                                <strong>@label.Name</strong>
+                            </td>
+
+                            <td>
+                                @(string.IsNullOrWhiteSpace(label.Description)
+                                    ? "—"
+                                    : label.Description)
+                            </td>
+
+                            <td>
+                                <a asp-action="Edit"
+                                   asp-route-id="@label.Id"
+                                   class="btn btn-sm btn-warning">
+                                    Edit
+                                </a>
+
+                                <form asp-action="Delete"
+                                      method="post"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Delete this label?');">
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@label.Id" />
+
+                                    <input type="hidden"
+                                           name="projectId"
+                                           value="@label.ProjectId" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-danger">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <a asp-controller="Project"
+       asp-action="Index"
+       asp-route-workspaceId="@ViewBag.WorkspaceId"
+       class="btn btn-outline-secondary">
+        Back to Projects
+    </a>
+</div>
+

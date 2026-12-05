@@ -1,0 +1,102 @@
+﻿
+@model TaskManagementSystem.BLL.DTOs.LabelFormDto
+
+@{
+    bool isEdit = ViewContext.RouteData.Values["action"]?.ToString() == "Edit";
+    ViewData["Title"] = isEdit ? "Edit Label" : "Create Label";
+}
+
+<div class="container py-4">
+    <div class="card shadow-sm mx-auto" style="max-width: 650px;">
+        <div class="card-header bg-light">
+            <h4 class="mb-0">
+                @(isEdit ? "Edit Label" : "Create New Label")
+            </h4>
+            <small class="text-muted">
+                Project: @ViewBag.ProjectName
+            </small>
+        </div>
+
+        <div class="card-body">
+            <form asp-action="@(isEdit ? "Edit" : "Create")"
+                  asp-route-id="@ViewContext.RouteData.Values["id"]"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input asp-for="ProjectId" type="hidden" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">
+                        Label Name
+                    </label>
+
+                    <input asp-for="Name"
+                           class="form-control"
+                           placeholder="e.g. Bug, Important, Feature" />
+
+                    <span asp-validation-for="Name"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Color" class="form-label">
+                        Label Color
+                    </label>
+
+                    <div class="d-flex align-items-center gap-3">
+                        <input asp-for="Color"
+                               type="color"
+                               class="form-control form-control-color"
+                               title="Choose label color" />
+
+                        <span class="text-muted">
+                            Choose a color for this label.
+                        </span>
+                    </div>
+
+                    <span asp-validation-for="Color"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">
+                        Description
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Optional description">
+                    </textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        @(isEdit ? "Save Changes" : "Create Label")
+                    </button>
+
+                    <a asp-action="Index"
+                       asp-route-projectId="@Model.ProjectId"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
