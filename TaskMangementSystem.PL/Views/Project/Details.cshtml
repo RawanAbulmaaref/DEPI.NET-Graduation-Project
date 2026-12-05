@@ -1,0 +1,240 @@
+﻿
+@model TaskManagementSystem.BLL.DTOs.ProjectDto
+
+@{
+    ViewData["Title"] = "Project Details";
+
+    var initials = string.IsNullOrWhiteSpace(Model.Name)
+        ? "P"
+        : string.Join("", Model.Name
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(word => char.ToUpper(word[0])));
+
+    var startDate = Model.PlannedStartDate?.ToString("dd MMM yyyy") ?? "Not set";
+    var endDate = Model.PlannedEndDate?.ToString("dd MMM yyyy") ?? "Not set";
+    var createdDate = Model.CreatedAt.ToString("dd MMM yyyy");
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/project-details.css"
+          asp-append-version="true" />
+}
+
+<div class="container py-4">
+    <div class="project-details-page">
+
+        <!-- Breadcrumb -->
+        <div class="details-breadcrumb">
+            <a asp-controller="Project"
+               asp-action="Index"
+               asp-route-workspaceId="@Model.WorkspaceId"
+               class="text-decoration-none">
+                Projects
+            </a>
+
+            <i class="bi bi-chevron-right mx-2"></i>
+
+            <span>Project Details</span>
+        </div>
+
+        <!-- Project Header -->
+        <div class="details-header">
+
+            <div class="details-title-group">
+
+                <div class="details-avatar">
+                    @initials
+                </div>
+
+                <div>
+                    <h1>@Model.Name</h1>
+
+                    <p>
+                        Project #@Model.Id
+                        <span class="mx-1">•</span>
+                        Workspace #@Model.WorkspaceId
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="details-actions">
+
+                <a asp-controller="Project"
+                   asp-action="Index"
+                   asp-route-workspaceId="@Model.WorkspaceId"
+                   class="btn-tf-light text-decoration-none">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to Projects
+                </a>
+
+                @if (!Model.IsArchived)
+                {
+                    <a asp-controller="Project"
+                       asp-action="Edit"
+                       asp-route-id="@Model.Id"
+                       class="btn-tf-primary text-decoration-none">
+                        <i class="bi bi-pencil me-1"></i>
+                        Edit Project
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
+        <!-- Project Information -->
+        <div class="details-panel">
+
+            <div class="details-panel-header">
+
+                <h3>
+                    <i class="bi bi-info-circle me-2"></i>
+                    Project Information
+                </h3>
+
+                @if (Model.IsArchived)
+                {
+                    <span class="details-status archived">
+                        <span></span>
+                        Archived
+                    </span>
+                }
+                else
+                {
+                    <span class="details-status active">
+                        <span></span>
+                        Active
+                    </span>
+                }
+
+            </div>
+
+            <div class="row g-3">
+
+                <!-- Project Name -->
+                <div class="col-md-6">
+                    <div class="details-info-item">
+                        <label>
+                            <i class="bi bi-folder me-1"></i>
+                            Project Name
+                        </label>
+
+                        <strong>@Model.Name</strong>
+                    </div>
+                </div>
+
+                <!-- Project ID -->
+                <div class="col-md-6">
+                    <div class="details-info-item">
+                        <label>
+                            <i class="bi bi-hash me-1"></i>
+                            Project ID
+                        </label>
+
+                        <strong>@Model.Id</strong>
+                    </div>
+                </div>
+
+                <!-- Start Date -->
+                <div class="col-md-6">
+                    <div class="details-info-item">
+                        <label>
+                            <i class="bi bi-calendar-event me-1"></i>
+                            Planned Start Date
+                        </label>
+
+                        <strong>@startDate</strong>
+                    </div>
+                </div>
+
+                <!-- End Date -->
+                <div class="col-md-6">
+                    <div class="details-info-item">
+                        <label>
+                            <i class="bi bi-calendar-check me-1"></i>
+                            Planned End Date
+                        </label>
+
+                        <strong>@endDate</strong>
+                    </div>
+                </div>
+
+                <!-- Created Date -->
+                <div class="col-md-6">
+                    <div class="details-info-item">
+                        <label>
+                            <i class="bi bi-clock me-1"></i>
+                            Created At
+                        </label>
+
+                        <strong>@createdDate</strong>
+                    </div>
+                </div>
+
+                <!-- Workspace -->
+                <div class="col-md-6">
+                    <div class="details-info-item">
+                        <label>
+                            <i class="bi bi-grid me-1"></i>
+                            Workspace ID
+                        </label>
+
+                        <strong>@Model.WorkspaceId</strong>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="col-12">
+                    <div class="details-info-item">
+                        <label>
+                            <i class="bi bi-card-text me-1"></i>
+                            Description
+                        </label>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Description))
+                        {
+                            <p class="details-description">
+                                @Model.Description
+                            </p>
+                        }
+                        else
+                        {
+                            <p class="details-description empty">
+                                No description provided for this project.
+                            </p>
+                        }
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="details-footer">
+
+                <a asp-controller="Project"
+                   asp-action="Index"
+                   asp-route-workspaceId="@Model.WorkspaceId"
+                   class="btn-tf-light text-decoration-none">
+                    Back to Projects
+                </a>
+
+                @if (!Model.IsArchived)
+                {
+                    <a asp-controller="Project"
+                       asp-action="Edit"
+                       asp-route-id="@Model.Id"
+                       class="btn-tf-primary text-decoration-none">
+                        <i class="bi bi-pencil me-1"></i>
+                        Edit Project
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+</div>

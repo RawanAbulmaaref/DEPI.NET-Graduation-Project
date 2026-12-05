@@ -493,3 +493,12 @@
         gap: 2px;
     }
 }
+.global-search-task-link {
+    color: var(--tf-text, #20283a);
+    text-decoration: none;
+    transition: color .18s ease;
+}
+
+    .global-search-task-link:hover {
+        color: var(--tf-primary, #5965dc);
+    }

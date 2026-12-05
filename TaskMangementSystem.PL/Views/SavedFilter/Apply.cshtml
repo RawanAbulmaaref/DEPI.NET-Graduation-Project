@@ -60,7 +60,14 @@
                         {
                             <tr>
                                 <td>
-                                    <strong>@task.Title</strong>
+                                    <strong>
+    <a asp-controller="Tasks"
+       asp-action="Details"
+       asp-route-id="@task.TaskId"
+       class="global-search-task-link">
+        @task.Title
+    </a>
+</strong>
                                     @if (!string.IsNullOrWhiteSpace(task.Description))
                                     {
                                         <small>@task.Description</small>

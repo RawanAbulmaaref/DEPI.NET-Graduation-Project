@@ -82,7 +82,14 @@
                             </div>
 
                             <div class="global-search-task-info">
-                                <h3>@task.Title</h3>
+                                <h3>
+    <a asp-controller="Tasks"
+       asp-action="Details"
+       asp-route-id="@task.TaskId"
+       class="global-search-task-link">
+        @task.Title
+    </a>
+</h3>
 
                                 @if (!string.IsNullOrWhiteSpace(task.Description))
                                 {

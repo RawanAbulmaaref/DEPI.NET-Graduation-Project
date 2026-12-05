@@ -36,6 +36,23 @@ public class ProjectController : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> Details(int projectId)
+    {
+        if (projectId <= 0)
+            return BadRequest();
+
+        var project = await _projectService.GetAsync(
+            CurrentUserId,
+            projectId);
+
+        if (project == null)
+            return NotFound();
+
+        return View(project);
+    }
+
+
+    [HttpGet]
     public IActionResult Create(int workspaceId)
     {
         ViewBag.WorkspaceId = workspaceId;
