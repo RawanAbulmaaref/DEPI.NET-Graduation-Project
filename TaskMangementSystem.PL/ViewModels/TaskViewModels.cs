@@ -71,6 +71,9 @@ namespace TaskMangementSystem.PL.ViewModels
         public TaskFormOptionsViewModel Options { get; set; } = new();
 
         public bool IsEdit { get; set; }
+
+        // Task.Assign: without it the assignee picker is hidden and the current assignees are kept
+        public bool CanAssign { get; set; }
     }
 
     public class MoveTaskViewModel
@@ -138,5 +141,11 @@ namespace TaskMangementSystem.PL.ViewModels
         public List<DependencyViewModel> Predecessors { get; set; } = new();
         public List<DependencyViewModel> Successors { get; set; } = new();
         public List<CustomFieldValueViewModel> CustomFields { get; set; } = new();
+
+        // Permission flags: the view hides what the user is not allowed to do
+        public bool CanEdit { get; set; }
+        public bool CanCreate { get; set; }
+        public bool CanMove { get; set; }
+        public bool CanArchive { get; set; }
     }
 }

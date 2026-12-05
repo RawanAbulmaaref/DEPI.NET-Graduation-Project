@@ -1,0 +1,31 @@
+@inject IWebHostEnvironment Env
+@{
+    ViewData["Title"] = "Tasks & Boards";
+    ViewData["Section"] = "Tasks & Boards";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Tasks &amp; Boards</div>
+        <h1 class="page-title">Boards</h1>
+    </div>
+</div>
+
+<section class="panel settings-card">
+    <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-kanban"></i></div>
+        <strong>No board to show yet</strong>
+        <p class="panel-sub">Boards come from projects. Once you belong to a team that works on a project, its board appears here.</p>
+        @if (Env.IsDevelopment())
+        {
+            <form asp-controller="Board" asp-action="CreateDemo" method="post" class="mt-3">
+                <button type="submit" class="btn-tf-light">Create a demo board (development only)</button>
+            </form>
+        }
+    </div>
+</section>
