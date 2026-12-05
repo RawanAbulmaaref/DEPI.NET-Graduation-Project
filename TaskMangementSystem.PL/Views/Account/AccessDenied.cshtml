@@ -1,0 +1,17 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Access denied";
+    ViewData["Section"] = "TaskFlow";
+}
+
+<div class="page-head align-items-center">
+    <div>
+        <div class="page-eyebrow">Security</div>
+        <h1 class="page-title">Access denied</h1>
+    </div>
+</div>
+
+<section class="panel p-4">
+    <p class="mb-3">You don't have permission to open this page. Ask a workspace owner or admin to update your role.</p>
+    <a asp-controller="Home" asp-action="Index" class="btn-tf"><i class="bi bi-arrow-left"></i>Back to dashboard</a>
+</section>

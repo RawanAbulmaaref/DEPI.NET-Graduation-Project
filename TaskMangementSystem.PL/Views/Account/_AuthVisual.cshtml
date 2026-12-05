@@ -1,0 +1,11 @@
+@* Left (purple) side of the auth screens. Title and text come from ViewData["HeroTitle"] / ViewData["HeroText"]. *@
+<section class="auth-visual">
+    <a asp-controller="Home" asp-action="Index" class="brand"><span class="brand-mark"><i class="bi bi-check2-square"></i></span>TaskFlow</a>
+    <div class="hero"><h1>@ViewData["HeroTitle"]</h1><p>@ViewData["HeroText"]</p></div>
+    <div class="stage" aria-hidden="true">
+        <div class="glass g1"><div class="row2"><div class="ring"><span>72%</span></div><div><b>Sprint 14</b><small>18 of 25 tasks done</small></div></div><div class="faces"><i style="--c:#ff8fab"></i><i style="--c:#ffd166"></i><i style="--c:#6df2c4"></i><i style="--c:#7cc7ff"></i></div></div>
+        <div class="glass g2"><small>Website redesign</small><div class="bars"><i style="--l:0%;--w:38%;--c:#6df2c4"></i><i style="--l:22%;--w:50%;--c:#ffd166"></i><i style="--l:48%;--w:44%;--c:#ff8fab"></i></div></div>
+        <div class="glass g3"><span class="chk"><i class="bi bi-check-lg"></i></span>Design approved</div>
+    </div>
+    <figure class="quote"><p>&ldquo;TaskFlow gives our teams the clarity to do their best work, every day.&rdquo;</p><figcaption><span class="avatar">OR</span><span><b>Olivia Rhye</b><small>VP of Product, Northstar</small></span></figcaption></figure>
+</section>

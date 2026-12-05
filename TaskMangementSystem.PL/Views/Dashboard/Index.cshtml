@@ -1,0 +1,174 @@
+@model DashboardSummaryDto
+@{
+    Layout = "_TaskFlowLayout";
+    var projects = ViewData["Projects"] as IReadOnlyList<ProjectOptionDto> ?? Array.Empty<ProjectOptionDto>();
+    var projectId = ViewData["ProjectId"] as int?;
+    var showStatus = Model.IsWidgetVisible("TasksByStatus");
+    var showWorkload = Model.IsWidgetVisible("TeamWorkload");
+    var showProgress = Model.IsWidgetVisible("ProjectProgress");
+    var showOverdue = Model.IsWidgetVisible("OverdueTasks");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <div class="tf-eyebrow">@DateTime.UtcNow.ToString("dddd, MMMM d")</div>
+        <h1 class="tf-title">Dashboard</h1>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        <form method="get" class="d-flex gap-2">
+            <select name="projectId" class="form-select" style="min-width:220px" onchange="this.form.submit()" aria-label="Project">
+                <option value="">All projects</option>
+                @foreach (var project in projects)
+                {
+                    <option value="@project.Id" selected="@(projectId == project.Id)">@project.Name</option>
+                }
+            </select>
+        </form>
+        <a class="btn-soft" asp-controller="Dashboard" asp-action="Customize" asp-route-projectId="@projectId">
+            <i class="bi bi-sliders"></i> Customize
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    @foreach (var stat in Model.Stats)
+    {
+        <div class="col-sm-6 col-xl-3">
+            <div class="tf-card stat">
+                <div class="ico ico-@stat.Tone"><i class="bi bi-@stat.Icon"></i></div>
+                <div>
+                    <div class="lbl">@stat.Label</div>
+                    <div class="val">@stat.Value</div>
+                    <div class="meta">@stat.Meta</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row g-4 mb-4">
+    @if (showProgress)
+    {
+        <div class="col-xl-8">
+            <section class="tf-card h-100">
+                <div class="tf-card-head">
+                    <div><h2>Project progress</h2><p>Completed tasks across the projects in scope</p></div>
+                    <span class="pill pill-brand">@Model.ScopeName</span>
+                </div>
+                @if (Model.ProjectProgress.Count == 0)
+                {
+                    <div class="tf-empty m-3">
+                        <i class="bi bi-folder"></i>
+                        <strong>No tasks yet</strong>
+                        <p>Create a project with a board and tasks to see the progress here.</p>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var project in Model.ProjectProgress)
+                    {
+                        <div class="row-item">
+                            <div class="proj-badge ico-primary">@project.Initials</div>
+                            <div class="proj-info">
+                                <div class="fw-semibold">@project.Name</div>
+                                <div class="small-xs text-muted-tf">@project.TotalTasks task(s) · @project.OverdueTasks overdue</div>
+                            </div>
+                            <div class="proj-prog">
+                                <div class="d-flex justify-content-between small-xs text-muted-tf mb-1">
+                                    <span>@project.CompletedTasks / @project.TotalTasks tasks</span><b class="text-body">@project.Percent%</b>
+                                </div>
+                                <div class="progress"><div class="progress-bar bar-primary" style="width:@(project.Percent)%"></div></div>
+                            </div>
+                            <div class="proj-due">Due date<b>@project.DueText</b></div>
+                            <div class="proj-status"><span class="pill @project.StatusPillClass">@project.StatusLabel</span></div>
+                        </div>
+                    }
+                }
+            </section>
+        </div>
+    }
+    @if (showWorkload)
+    {
+        <div class="col-xl-4">
+            <section class="tf-card h-100 d-flex flex-column">
+                <div class="tf-card-head"><div><h2>Team workload</h2><p>Open tasks per member</p></div></div>
+                @if (Model.Workload.Count == 0)
+                {
+                    <div class="tf-empty m-3">
+                        <i class="bi bi-people"></i>
+                        <strong>Nobody is assigned yet</strong>
+                        <p>Assign tasks to see the workload of each member.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="tf-chart-box short">
+                        <canvas id="workloadChart" data-chart="workloadBar"
+                                data-endpoint="@Url.Action("WorkloadChart", "Dashboard", new { projectId })"></canvas>
+                    </div>
+                    <div class="mt-auto">
+                        <div class="wl-note">@Model.Workload.Count member(s) with open work</div>
+                    </div>
+                }
+            </section>
+        </div>
+    }
+</div>
+
+<div class="row g-4">
+    @if (showStatus)
+    {
+        <div class="col-xl-8">
+            <section class="tf-card h-100">
+                <div class="tf-card-head">
+                    <div><h2>Tasks by status</h2><p>Where the work sits right now</p></div>
+                    <a class="tf-link" asp-controller="Dashboard" asp-action="Reports" asp-route-projectId="@projectId">Reports <i class="bi bi-chevron-right small"></i></a>
+                </div>
+                <div class="tf-chart-box">
+                    <canvas id="statusChart" data-chart="statusPie"
+                            data-endpoint="@Url.Action("StatusChart", "Dashboard", new { projectId })"></canvas>
+                </div>
+                <div class="tf-empty m-3" data-chart-empty="statusChart" hidden>
+                    <i class="bi bi-pie-chart"></i>
+                    <strong>No tasks to chart</strong>
+                    <p>Once the board has tasks, the status breakdown shows up here.</p>
+                </div>
+            </section>
+        </div>
+    }
+    @if (showOverdue)
+    {
+        <div class="col-xl-4">
+            <section class="tf-card h-100">
+                <div class="tf-card-head"><div><h2>Overdue tasks</h2><p>Past the due date and not completed</p></div></div>
+                @if (Model.OverdueTasks.Count == 0)
+                {
+                    <div class="tf-empty m-3">
+                        <i class="bi bi-check2-circle"></i>
+                        <strong>Nothing is overdue</strong>
+                        <p>Every task in scope is on time.</p>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var task in Model.OverdueTasks)
+                    {
+                        <div class="row-item">
+                            <div class="proj-info">
+                                <div class="fw-semibold">@task.Title</div>
+                                <div class="small-xs text-muted-tf">@task.ProjectName · due @task.DueDate.ToString("dd MMM")</div>
+                            </div>
+                            <div class="proj-due">Late by<b>@task.DaysOverdue d</b></div>
+                            <div class="proj-status"><span class="pill @task.PriorityPillClass">@task.Priority</span></div>
+                        </div>
+                    }
+                }
+            </section>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="~/taskflow/charts.js"></script>
+}

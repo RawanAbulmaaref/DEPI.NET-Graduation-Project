@@ -1,0 +1,132 @@
+@model TaskManagementSystem.BLL.DTOs.WorkspaceOverviewDto
+@{
+    ViewData["Title"] = "Overview";
+    ViewData["Section"] = "Workspace";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+}
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success" role="status">@ok</div>
+}
+
+<div class="page-head align-items-center">
+    <div>
+        <div class="page-eyebrow">Workspace / Overview</div>
+        <h1 class="page-title">@Model.Name</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <div class="panel-sub">@Model.Description</div>
+        }
+    </div>
+    <div class="d-flex gap-3">
+        <a asp-action="Switch" class="btn-tf-light">Switch workspace</a>
+        @* TODO: link to Project/Create when the Projects feature is built *@
+        <a asp-controller="Workspace" asp-action="Members" class="btn-tf-light">Members</a>
+        <a href="#" class="btn-tf"><i class="bi bi-plus-lg"></i>Create project</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card panel">
+            <div class="stat-icon"><i class="bi bi-folder"></i></div>
+            <div>
+                <div class="stat-label">Projects</div>
+                <div class="stat-value">@Model.ProjectCount</div>
+                <div class="stat-note">@Model.ArchivedProjectCount archived</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card panel">
+            <div class="stat-icon"><i class="bi bi-people"></i></div>
+            <div>
+                <div class="stat-label">Workspace members</div>
+                <div class="stat-value">@Model.MemberCount</div>
+                <div class="stat-note">Across all teams</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card panel">
+            <div class="stat-icon"><i class="bi bi-layers"></i></div>
+            <div>
+                <div class="stat-label">Teams</div>
+                <div class="stat-value">@Model.TeamCount</div>
+                <div class="stat-note">Independent memberships</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card panel">
+            <div class="stat-icon"><i class="bi bi-check-square"></i></div>
+            <div>
+                <div class="stat-label">Tasks completed</div>
+                <div class="stat-value">@Model.TasksCompletedThisMonth</div>
+                <div class="stat-note">This month</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title">Active projects</h2>
+                    <div class="panel-sub">Projects may be shared with multiple teams</div>
+                </div>
+                @* TODO: link to Project/Index *@
+                <a href="#" class="view-all">View all<i class="bi bi-chevron-right"></i></a>
+            </div>
+
+            @if (Model.ActiveProjects.Count == 0)
+            {
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="bi bi-folder"></i></div>
+                    <strong>No projects yet</strong>
+                    <p class="panel-sub">Projects you create in this workspace will show up here.</p>
+                </div>
+            }
+            else
+            {
+                <ul class="project-list">
+                    @foreach (var p in Model.ActiveProjects)
+                    {
+                        var initials = p.Name.Length >= 2 ? p.Name.Substring(0, 2).ToUpperInvariant() : p.Name.ToUpperInvariant();
+                        <li>
+                            <a href="#" class="project-row">
+                                <span class="project-tile">@initials</span>
+                                <span>
+                                    <strong>@p.Name</strong>
+                                    <small>@p.TeamCount @(p.TeamCount == 1 ? "team" : "teams") &middot; created @p.CreatedAt.ToString("MMM d, yyyy")</small>
+                                </span>
+                                <i class="bi bi-chevron-right ms-auto"></i>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+
+    <div class="col-xl-4">
+        <section class="panel">
+            <div class="panel-head border-0 pb-2"><h2 class="panel-title">Quick actions</h2></div>
+            <ul class="quick-list">
+                @* TODO: point "Create a project" at Project/Create when Projects is built *@
+                <li><a asp-controller="Team" asp-action="Index"><i class="bi bi-person"></i>Invite a member (from a team)</a></li>
+                <li><a asp-controller="Workspace" asp-action="Members"><i class="bi bi-people"></i>View workspace members</a></li>
+                <li><a href="#"><i class="bi bi-folder"></i>Create a project</a></li>
+                @if (Model.IsOwner)
+                {
+                    <li><a asp-action="Settings" asp-route-workspaceId="@Model.Id"><i class="bi bi-gear"></i>Workspace settings</a></li>
+                }
+            </ul>
+        </section>
+    </div>
+</div>

@@ -1,0 +1,13 @@
+/* Admin panel: the shared look comes from tf-shell.css / workspace.css / members.css; these are the extras */
+.role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px; align-items: start; }
+.role-card { padding: 24px; }
+.role-card .panel-sub { margin-top: 4px; }
+.perm-group { margin-top: 18px; }
+.perm-group h3 { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--tf-muted); }
+.perm-check { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: 13.5px; cursor: pointer; }
+.perm-check input { margin-top: 3px; }
+.perm-check small { display: block; color: var(--tf-muted); font-size: 11.5px; }
+.role-locked { opacity: .75; }
+.setting-table td { height: auto; padding: 14px 20px; }
+.setting-table .form-control { height: 40px; font-size: 13.5px; }
+.pager { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-top: 1px solid var(--tf-border); font-size: 13px; color: var(--tf-muted); }

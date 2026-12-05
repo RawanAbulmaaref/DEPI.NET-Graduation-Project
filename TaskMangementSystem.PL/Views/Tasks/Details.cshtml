@@ -1,0 +1,238 @@
+@model TaskMangementSystem.PL.ViewModels.TaskDetailsViewModel
+@{
+    ViewData["Title"] = Model.Key;
+    ViewData["Section"] = Model.ProjectName;
+
+    var depTypes = new[] { "FinishToStart", "StartToStart", "FinishToFinish", "StartToFinish" };
+    var overdue = Model.DueDate.HasValue && Model.DueDate.Value.Date < DateTime.UtcNow.Date && Model.CompletedAt == null;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/kanban.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head align-items-center">
+    <div>
+        <div class="page-eyebrow">@Model.ProjectName / @Model.Key</div>
+        <h1 class="page-title">@Model.Title</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-3">
+        <a asp-controller="Board" asp-action="Index" asp-route-id="@Model.BoardId" class="btn-tf-light"><i class="bi bi-kanban"></i>Board</a>
+        @if (Model.CanEdit)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-tf"><i class="bi bi-pencil"></i>Edit</a>
+        }
+        @if (Model.CanCreate)
+        {
+            <form asp-action="Copy" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn-tf-light"><i class="bi bi-files"></i>Copy</button>
+            </form>
+        }
+        @if (Model.CanMove)
+        {
+            <a asp-action="MoveToProject" asp-route-id="@Model.Id" class="btn-tf-light"><i class="bi bi-arrow-left-right"></i>Move</a>
+        }
+        @if (Model.CanArchive)
+        {
+            <form asp-action="Archive" asp-route-id="@Model.Id" asp-route-boardId="@Model.BoardId" method="post"
+                  onsubmit="return confirm('Archive this task? It will disappear from the board.');">
+                <button type="submit" class="btn-tf-danger"><i class="bi bi-archive"></i>Archive</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="split-layout settings-layout">
+    <section class="panel settings-card">
+        <div class="detail-section">
+            <h3>Description</h3>
+            @if (string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <div class="panel-sub mt-0">No description.</div>
+            }
+            else
+            {
+                <div class="detail-desc">@Model.Description</div>
+            }
+        </div>
+
+        @* ---------- Checklist ---------- *@
+        <div class="detail-section">
+            <h3>Checklist <span class="panel-sub">@(Model.Checklist.Count(i => i.IsCompleted)) of @(Model.Checklist.Count) done</span></h3>
+            @if (Model.Checklist.Count > 0)
+            {
+                <ul class="check-list">
+                    @foreach (var item in Model.Checklist)
+                    {
+                        <li>
+                            <form asp-action="ToggleChecklistItem" method="post">
+                                <input type="hidden" name="itemId" value="@item.Id" />
+                                <input type="hidden" name="taskId" value="@Model.Id" />
+                                <button type="submit" class="check-toggle @(item.IsCompleted ? "on" : null)" disabled="@(!Model.CanEdit)"
+                                        aria-label="@(item.IsCompleted ? "Mark as not done" : "Mark as done")">
+                                    @if (item.IsCompleted) { <i class="bi bi-check-lg"></i> }
+                                </button>
+                            </form>
+                            <span class="@(item.IsCompleted ? "done" : null)">@item.Title</span>
+                        </li>
+                    }
+                </ul>
+            }
+            @if (Model.CanEdit)
+            {
+                <form asp-action="AddChecklistItem" method="post" class="inline-form">
+                    <input type="hidden" name="taskId" value="@Model.Id" />
+                    <input type="text" name="title" class="form-control" maxlength="200" placeholder="Add a checklist item" required />
+                    <button type="submit" class="btn-tf-light">Add</button>
+                </form>
+            }
+        </div>
+
+        @* ---------- Dependencies ---------- *@
+        <div class="detail-section">
+            <h3>Dependencies</h3>
+            <div class="panel-sub mt-0 mb-2">Blocked by</div>
+            @if (Model.Predecessors.Count == 0)
+            {
+                <div class="panel-sub mt-0 mb-3">Nothing blocks this task.</div>
+            }
+            @foreach (var d in Model.Predecessors)
+            {
+                <div class="dep-row">
+                    <a asp-action="Details" asp-route-id="@d.TaskId"><strong>@d.Key</strong></a>
+                    <span>@d.Title</span>
+                    <small>@d.DependencyType@(d.LagMinutes > 0 ? $" · +{d.LagMinutes} min" : "")</small>
+                    @if (Model.CanEdit)
+                    {
+                        <form asp-action="RemoveDependency" method="post">
+                            <input type="hidden" name="taskId" value="@Model.Id" />
+                            <input type="hidden" name="predecessorTaskId" value="@d.TaskId" />
+                            <button type="submit" class="link-danger-quiet">Remove</button>
+                        </form>
+                    }
+                </div>
+            }
+
+            <div class="panel-sub mt-3 mb-2">Blocks</div>
+            @if (Model.Successors.Count == 0)
+            {
+                <div class="panel-sub mt-0 mb-3">This task does not block anything.</div>
+            }
+            @foreach (var d in Model.Successors)
+            {
+                <div class="dep-row">
+                    <a asp-action="Details" asp-route-id="@d.TaskId"><strong>@d.Key</strong></a>
+                    <span>@d.Title</span>
+                    <small>@d.DependencyType@(d.LagMinutes > 0 ? $" · +{d.LagMinutes} min" : "")</small>
+                    @if (Model.CanEdit)
+                    {
+                        <form asp-action="RemoveDependency" method="post">
+                            <input type="hidden" name="taskId" value="@d.TaskId" />
+                            <input type="hidden" name="predecessorTaskId" value="@Model.Id" />
+                            <button type="submit" class="link-danger-quiet">Remove</button>
+                        </form>
+                    }
+                </div>
+            }
+
+            @if (Model.CanEdit)
+            {
+                <form asp-action="AddDependency" method="post" class="inline-form mt-3">
+                    <input type="hidden" name="taskId" value="@Model.Id" />
+                    <input type="number" name="predecessorTaskId" class="form-control" min="1" placeholder="Blocking task number (e.g. 12 for @(Model.Key.Split('-')[0])-12)" required />
+                    <select name="dependencyType" class="form-select">
+                        @foreach (var t in depTypes)
+                        {
+                            <option value="@t">@t</option>
+                        }
+                    </select>
+                    <input type="number" name="lagMinutes" class="form-control" min="0" value="0" title="Lag in minutes" style="max-width: 120px;" />
+                    <button type="submit" class="btn-tf-light">Add</button>
+                </form>
+            }
+        </div>
+
+        @* ---------- Custom fields ---------- *@
+        @if (Model.CustomFields.Count > 0)
+        {
+            <div class="detail-section">
+                <h3>Custom fields</h3>
+                @foreach (var f in Model.CustomFields)
+                {
+                    <div class="field-row">
+                        <label>@f.Name</label>
+                        @if (Model.CanEdit)
+                        {
+                            <form asp-action="SetCustomFieldValue" method="post" class="inline-form">
+                                <input type="hidden" name="taskId" value="@Model.Id" />
+                                <input type="hidden" name="customFieldId" value="@f.CustomFieldId" />
+                                @if (f.AllowedValues.Count > 0)
+                                {
+                                    <select name="value" class="form-select">
+                                        <option value="">Not set</option>
+                                        @foreach (var v in f.AllowedValues)
+                                        {
+                                            <option value="@v" selected="@(v == f.Value)">@v</option>
+                                        }
+                                    </select>
+                                }
+                                else
+                                {
+                                    var type = f.DataType.Equals("date", StringComparison.OrdinalIgnoreCase) ? "date"
+                                             : f.DataType.Equals("number", StringComparison.OrdinalIgnoreCase) ? "number" : "text";
+                                    <input type="@type" name="value" value="@f.Value" class="form-control" @(type == "number" ? "step=any" : null) maxlength="500" />
+                                }
+                                <button type="submit" class="btn-tf-light">Save</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span>@(string.IsNullOrEmpty(f.Value) ? "Not set" : f.Value)</span>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <aside class="panel glance-card">
+        <h2 class="panel-title">At a glance</h2>
+        <dl class="glance-list">
+            <div><dt>Status</dt><dd><span class="pill @(Model.CompletedAt != null ? "pill-green" : "pill-role")">@Model.ColumnName</span></dd></div>
+            <div><dt>Priority</dt><dd><span class="tag tag-@Model.Priority.ToLowerInvariant()">@Model.Priority</span></dd></div>
+            <div><dt>Due date</dt><dd class="@(overdue ? "text-danger" : null)">@(Model.DueDate?.ToString("MMM d, yyyy") ?? "Not set")</dd></div>
+            <div><dt>Start date</dt><dd>@(Model.StartDate?.ToString("MMM d, yyyy") ?? "Not set")</dd></div>
+            <div><dt>Estimate</dt><dd>@(Model.EstimatedHours.HasValue ? $"{Model.EstimatedHours:0.##} h" : "Not set")</dd></div>
+            <div><dt>Sprint</dt><dd>@(Model.SprintName ?? "None")</dd></div>
+            <div><dt>Milestone</dt><dd>@(Model.MilestoneName ?? "None")</dd></div>
+            <div><dt>Created by</dt><dd>@Model.CreatedBy</dd></div>
+            <div><dt>Updated</dt><dd>@Model.LastModifiedAt.ToString("MMM d, HH:mm")</dd></div>
+        </dl>
+
+        <h3 class="section-title mt-4">Assignees</h3>
+        @if (Model.Assignees.Count == 0)
+        {
+            <div class="panel-sub mt-0">Nobody is assigned.</div>
+        }
+        else
+        {
+            <div class="check-grid">
+                @foreach (var a in Model.Assignees) { <span class="check-chip">@a</span> }
+            </div>
+        }
+
+        <h3 class="section-title mt-4">Labels</h3>
+        @if (Model.Labels.Count == 0)
+        {
+            <div class="panel-sub mt-0">No labels.</div>
+        }
+        else
+        {
+            <div class="tags mt-0">
+                @foreach (var l in Model.Labels) { <span class="tag tag-label">@l</span> }
+            </div>
+        }
+    </aside>
+</div>
