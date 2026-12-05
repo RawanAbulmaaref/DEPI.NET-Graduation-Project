@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TaskManagementSystem.BLL.Interfaces;
+using TaskManagementSystem.DAL.Seed;
 using TaskManagementSystem.Domain.Entities;
 using TaskMangementSystem.PL.Mappers;
 
@@ -13,17 +14,22 @@ namespace TaskMangementSystem.PL.Controllers
         private readonly IBoardService _boards;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IWebHostEnvironment _env;
+        private readonly IPermissionChecker _permissions;
 
-        public BoardController(IBoardService boards, UserManager<ApplicationUser> userManager, IWebHostEnvironment env)
+        public BoardController(IBoardService boards, UserManager<ApplicationUser> userManager,
+            IWebHostEnvironment env, IPermissionChecker permissions)
         {
             _boards = boards;
             _userManager = userManager;
             _env = env;
+            _permissions = permissions;
         }
 
         private string UserId => _userManager.GetUserId(User)!;
 
-        // /Board or /Board/Index/5  (the view is added when the frontend pages are converted)
+        // /Board or /Board/Index/5
+        [HttpGet]
+        [Authorize(Policy = PermissionNames.TaskView)]
         public async Task<IActionResult> Index(int? id)
         {
             var boardId = id ?? await _boards.GetDefaultBoardIdAsync(UserId);
@@ -35,11 +41,15 @@ namespace TaskMangementSystem.PL.Controllers
                 return NotFound();
 
             var (board, project, tasks) = data.Value;
-            return View(TaskViewModelMapper.ToBoardViewModel(board, project, tasks));
+            var model = TaskViewModelMapper.ToBoardViewModel(board, project, tasks);
+            model.CanCreate = await _permissions.HasPermissionAsync(UserId, PermissionNames.TaskCreate);
+            model.CanMove = await _permissions.HasPermissionAsync(UserId, PermissionNames.TaskMove);
+            return View(model);
         }
 
         // JSON version of the board: lets you test the backend before the view exists
         [HttpGet]
+        [Authorize(Policy = PermissionNames.TaskView)]
         public async Task<IActionResult> Data(int? id)
         {
             var boardId = id ?? await _boards.GetDefaultBoardIdAsync(UserId);
@@ -55,6 +65,7 @@ namespace TaskMangementSystem.PL.Controllers
         // Called by the drag and drop script (form-encoded POST with the anti-forgery token)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PermissionNames.TaskMove)]
         public async Task<IActionResult> Move(int taskId, int columnId, int position)
         {
             var result = await _boards.MoveTaskAsync(taskId, columnId, position, UserId);

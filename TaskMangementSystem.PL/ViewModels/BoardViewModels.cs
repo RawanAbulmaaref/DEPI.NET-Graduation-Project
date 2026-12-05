@@ -7,6 +7,10 @@ namespace TaskMangementSystem.PL.ViewModels
         public int ProjectId { get; set; }
         public string ProjectName { get; set; } = string.Empty;
         public List<ColumnViewModel> Columns { get; set; } = new();
+
+        // Permission flags: the view hides what the user is not allowed to do
+        public bool CanCreate { get; set; }
+        public bool CanMove { get; set; }
     }
 
     public class ColumnViewModel

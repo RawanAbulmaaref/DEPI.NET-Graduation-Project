@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TaskManagementSystem.BLL.Interfaces;
+using TaskManagementSystem.DAL.Seed;
 using TaskManagementSystem.Domain.Entities;
 using TaskMangementSystem.PL.Mappers;
 using TaskMangementSystem.PL.ViewModels;
@@ -14,15 +15,18 @@ namespace TaskMangementSystem.PL.Controllers
         private readonly ITaskService _tasks;
         private readonly ITaskDependencyService _dependencies;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IPermissionChecker _permissions;
 
         public TasksController(
             ITaskService tasks,
             ITaskDependencyService dependencies,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            IPermissionChecker permissions)
         {
             _tasks = tasks;
             _dependencies = dependencies;
             _userManager = userManager;
+            _permissions = permissions;
         }
 
         private string UserId => _userManager.GetUserId(User)!;
@@ -31,6 +35,7 @@ namespace TaskMangementSystem.PL.Controllers
 
         // /Tasks/Create?columnId=3
         [HttpGet]
+        [Authorize(Policy = PermissionNames.TaskCreate)]
         public async Task<IActionResult> Create(int columnId)
         {
             var boardId = await _tasks.GetBoardIdByColumnAsync(columnId);
@@ -42,12 +47,14 @@ namespace TaskMangementSystem.PL.Controllers
             return View("Form", new TaskFormViewModel
             {
                 Input = new TaskInputViewModel { ColumnId = columnId },
-                Options = options
+                Options = options,
+                CanAssign = await CanAssignAsync()
             });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PermissionNames.TaskCreate)]
         public async Task<IActionResult> Create(TaskFormViewModel model)
         {
             var boardId = await _tasks.GetBoardIdByColumnAsync(model.Input.ColumnId);
@@ -55,8 +62,10 @@ namespace TaskMangementSystem.PL.Controllers
 
             if (ModelState.IsValid)
             {
+                // Without Task.Assign the new task starts with no assignees
+                var assignees = await CanAssignAsync() ? model.Input.AssigneeIds : new List<string>();
                 var result = await _tasks.CreateAsync(
-                    TaskViewModelMapper.ToDraft(model.Input), model.Input.LabelIds, model.Input.AssigneeIds, UserId);
+                    TaskViewModelMapper.ToDraft(model.Input), model.Input.LabelIds, assignees, UserId);
 
                 if (result.Succeeded)
                     return RedirectToAction(nameof(Details), new { id = result.Value });
@@ -68,12 +77,14 @@ namespace TaskMangementSystem.PL.Controllers
             if (options == null) return Forbid();
 
             model.Options = options;
+            model.CanAssign = await CanAssignAsync();
             return View("Form", model);
         }
 
         // ---------- Edit ----------
 
         [HttpGet]
+        [Authorize(Policy = PermissionNames.TaskEdit)]
         public async Task<IActionResult> Edit(int id)
         {
             var task = await _tasks.GetForEditAsync(id, UserId);
@@ -87,12 +98,14 @@ namespace TaskMangementSystem.PL.Controllers
             {
                 Input = TaskViewModelMapper.ToInput(task),
                 Options = options,
-                IsEdit = true
+                IsEdit = true,
+                CanAssign = await CanAssignAsync()
             });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PermissionNames.TaskEdit)]
         public async Task<IActionResult> Edit(TaskFormViewModel model)
         {
             var boardId = await _tasks.GetBoardIdByColumnAsync(model.Input.ColumnId);
@@ -100,8 +113,16 @@ namespace TaskMangementSystem.PL.Controllers
 
             if (ModelState.IsValid)
             {
+                // Without Task.Assign the current assignees are kept as they are
+                var assignees = model.Input.AssigneeIds;
+                if (!await CanAssignAsync())
+                {
+                    var current = await _tasks.GetForEditAsync(model.Input.Id ?? 0, UserId);
+                    assignees = current?.Assignees.Select(a => a.UserId).ToList() ?? new List<string>();
+                }
+
                 var result = await _tasks.UpdateAsync(
-                    TaskViewModelMapper.ToDraft(model.Input), model.Input.LabelIds, model.Input.AssigneeIds,
+                    TaskViewModelMapper.ToDraft(model.Input), model.Input.LabelIds, assignees,
                     model.Input.RowVersion, UserId);
 
                 if (result.Succeeded)
@@ -115,12 +136,14 @@ namespace TaskMangementSystem.PL.Controllers
 
             model.IsEdit = true;
             model.Options = options;
+            model.CanAssign = await CanAssignAsync();
             return View("Form", model);
         }
 
         // ---------- Details ----------
 
         [HttpGet]
+        [Authorize(Policy = PermissionNames.TaskView)]
         public async Task<IActionResult> Details(int id)
         {
             var model = await BuildDetailsAsync(id);
@@ -131,6 +154,7 @@ namespace TaskMangementSystem.PL.Controllers
 
         // JSON version of the details: lets you test the backend before the view exists
         [HttpGet]
+        [Authorize(Policy = PermissionNames.TaskView)]
         public async Task<IActionResult> DetailsData(int id)
         {
             var model = await BuildDetailsAsync(id);
@@ -141,6 +165,7 @@ namespace TaskMangementSystem.PL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PermissionNames.TaskDelete)]
         public async Task<IActionResult> Archive(int id, int boardId)
         {
             var result = await _tasks.ArchiveAsync(id, UserId);
@@ -155,6 +180,7 @@ namespace TaskMangementSystem.PL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PermissionNames.TaskCreate)]
         public async Task<IActionResult> Copy(int id)
         {
             var result = await _tasks.CopyAsync(id, UserId);
@@ -168,6 +194,7 @@ namespace TaskMangementSystem.PL.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = PermissionNames.TaskMove)]
         public async Task<IActionResult> MoveToProject(int id)
         {
             var task = await _tasks.GetForEditAsync(id, UserId);
@@ -183,6 +210,7 @@ namespace TaskMangementSystem.PL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PermissionNames.TaskMove)]
         public async Task<IActionResult> MoveToProject(MoveTaskViewModel model)
         {
             var result = await _tasks.MoveToProjectAsync(model.TaskId, model.TargetColumnId, UserId);
@@ -199,6 +227,7 @@ namespace TaskMangementSystem.PL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PermissionNames.TaskEdit)]
         public async Task<IActionResult> AddChecklistItem(int taskId, string title)
         {
             var result = await _tasks.AddChecklistItemAsync(taskId, title, UserId);
@@ -209,6 +238,7 @@ namespace TaskMangementSystem.PL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PermissionNames.TaskEdit)]
         public async Task<IActionResult> ToggleChecklistItem(int itemId, int taskId)
         {
             var result = await _tasks.ToggleChecklistItemAsync(itemId, UserId);
@@ -221,6 +251,7 @@ namespace TaskMangementSystem.PL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PermissionNames.TaskEdit)]
         public async Task<IActionResult> SetCustomFieldValue(int taskId, int customFieldId, string? value)
         {
             var result = await _tasks.SetCustomFieldValueAsync(taskId, customFieldId, value, UserId);
@@ -233,6 +264,7 @@ namespace TaskMangementSystem.PL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PermissionNames.TaskEdit)]
         public async Task<IActionResult> AddDependency(
             int taskId, int predecessorTaskId, string dependencyType = "FinishToStart", int lagMinutes = 0)
         {
@@ -244,6 +276,7 @@ namespace TaskMangementSystem.PL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = PermissionNames.TaskEdit)]
         public async Task<IActionResult> RemoveDependency(int taskId, int predecessorTaskId)
         {
             var result = await _dependencies.RemoveAsync(taskId, predecessorTaskId, UserId);
@@ -269,7 +302,15 @@ namespace TaskMangementSystem.PL.Controllers
             if (data == null) return null;
 
             var (task, predecessors, successors, fields, allowedValues) = data.Value;
-            return TaskViewModelMapper.ToDetailsViewModel(task, predecessors, successors, fields, allowedValues);
+            var model = TaskViewModelMapper.ToDetailsViewModel(task, predecessors, successors, fields, allowedValues);
+            model.CanEdit = await _permissions.HasPermissionAsync(UserId, PermissionNames.TaskEdit);
+            model.CanCreate = await _permissions.HasPermissionAsync(UserId, PermissionNames.TaskCreate);
+            model.CanMove = await _permissions.HasPermissionAsync(UserId, PermissionNames.TaskMove);
+            model.CanArchive = await _permissions.HasPermissionAsync(UserId, PermissionNames.TaskDelete);
+            return model;
         }
+
+        private Task<bool> CanAssignAsync() =>
+            _permissions.HasPermissionAsync(UserId, PermissionNames.TaskAssign);
     }
 }

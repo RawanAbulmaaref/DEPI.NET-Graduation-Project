@@ -12,7 +12,7 @@
         new { Label = "Workspaces",          Icon = "bi-building",     Controller = "Workspace", Action = "Index", Built = true, Key = "w" },
         new { Label = "Teams",               Icon = "bi-people",       Controller = "Team",      Action = "Index", Built = true, Key = "t" },
         new { Label = "Projects",            Icon = "bi-folder",       Controller = "Project",   Action = "Index", Built = false, Key = "p" },
-        new { Label = "Tasks & Boards",      Icon = "bi-check-square", Controller = "Board",     Action = "Index", Built = false, Key = "b" },
+        new { Label = "Tasks & Boards",      Icon = "bi-check-square", Controller = "Board",     Action = "Index", Built = true, Key = "b" },
         new { Label = "Planning",            Icon = "bi-calendar3",    Controller = "Planning",  Action = "Index", Built = false, Key = "g" },
         new { Label = "Time Tracking",       Icon = "bi-clock",        Controller = "TimeEntry", Action = "Index", Built = false, Key = "e" },
         new { Label = "Reports & Analytics", Icon = "bi-bar-chart",    Controller = "Report",    Action = "Index", Built = false, Key = "r" },
@@ -61,7 +61,7 @@
                         controller,
                         item.Controller,
                         StringComparison.OrdinalIgnoreCase
-                    );
+                    ) || (item.Controller == "Board" && string.Equals(controller, "Tasks", StringComparison.OrdinalIgnoreCase));
 
                     <li>
                         @if (item.Built)
@@ -129,6 +129,7 @@
                         <li><span>Search</span><span><kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>/</kbd></span></li>
                         <li><span>Toggle dark mode</span><kbd>T</kbd></li>
                         <li><span>Go to Dashboard</span><span><kbd>G</kbd> then <kbd>H</kbd></span></li>
+                        <li><span>Go to Tasks &amp; Boards</span><span><kbd>G</kbd> then <kbd>B</kbd></span></li>
                         <li><span>Show this help</span><kbd>?</kbd></li>
                     </ul>
                 </div>

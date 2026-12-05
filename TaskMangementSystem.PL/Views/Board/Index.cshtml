@@ -1,0 +1,100 @@
+@model TaskMangementSystem.PL.ViewModels.BoardViewModel
+@{
+    ViewData["Title"] = Model.Name;
+    ViewData["Section"] = Model.ProjectName;
+
+    var dots = new[] { "dot-gray", "dot-primary", "dot-amber", "dot-green" };
+    var n = 0;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dragula@3.7.3/dist/dragula.min.css" />
+    <link rel="stylesheet" href="~/css/kanban.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head align-items-center">
+    <div>
+        <div class="page-eyebrow">@Model.ProjectName / Board</div>
+        <h1 class="page-title">@Model.Name</h1>
+    </div>
+    @if (Model.CanCreate && Model.Columns.Count > 0)
+    {
+        <div class="d-flex gap-3">
+            <a asp-controller="Tasks" asp-action="Create" asp-route-columnId="@Model.Columns[0].Id" class="btn-tf"><i class="bi bi-plus-lg"></i>Add task</a>
+        </div>
+    }
+</div>
+
+@* The drag and drop script reads the anti-forgery token from here *@
+<form id="board-token" method="post">@Html.AntiForgeryToken()</form>
+
+<div class="row g-3 board" id="board"
+     data-can-move="@(Model.CanMove ? "true" : "false")"
+     data-move-url="@Url.Action("Move", "Board")">
+    @foreach (var col in Model.Columns)
+    {
+        var atLimit = col.WipLimit.HasValue && col.Tasks.Count >= col.WipLimit.Value;
+        <div class="col-md-6 col-xl-3">
+            <section class="panel board-col">
+                <header class="board-col-head">
+                    <span class="dot @(dots[n++ % dots.Length])"></span>
+                    <h2>@col.Name</h2>
+                    <span class="count @(atLimit ? "at-limit" : null)" data-count-for="@col.Id"
+                          title="@(col.WipLimit.HasValue ? "WIP limit " + col.WipLimit : "No WIP limit")">@(col.WipLimit.HasValue ? $"{col.Tasks.Count}/{col.WipLimit}" : col.Tasks.Count.ToString())</span>
+                </header>
+
+                <div class="board-col-body" data-column-id="@col.Id" data-wip-limit="@(col.WipLimit ?? 0)">
+                    @foreach (var t in col.Tasks)
+                    {
+                        var overdue = t.DueDate.HasValue && t.DueDate.Value.Date < DateTime.UtcNow.Date && !col.IsCompletionColumn;
+                        <article class="task-card" data-task-id="@t.Id">
+                            <div class="task-top"><span>@t.Key</span></div>
+                            <h3 class="task-name"><a asp-controller="Tasks" asp-action="Details" asp-route-id="@t.Id">@t.Title</a></h3>
+                            <div class="tags">
+                                <span class="tag tag-@t.Priority.ToLowerInvariant()">@t.Priority</span>
+                                @foreach (var l in t.Labels.Take(2))
+                                {
+                                    <span class="tag tag-label">@l</span>
+                                }
+                            </div>
+                            <div class="task-foot">
+                                <span class="due @(overdue ? "due-overdue" : null)">
+                                    @if (t.DueDate.HasValue)
+                                    {
+                                        <i class="bi bi-calendar3"></i>@t.DueDate.Value.ToString("MMM d")
+                                    }
+                                    @if (t.ChecklistTotal > 0)
+                                    {
+                                        <span class="task-check ms-2"><i class="bi bi-check2-square"></i>@t.ChecklistDone/@t.ChecklistTotal</span>
+                                    }
+                                </span>
+                                <span class="task-people">
+                                    @foreach (var a in t.AssigneeInitials.Take(3))
+                                    {
+                                        <span class="avatar">@a</span>
+                                    }
+                                    @if (t.AssigneeInitials.Count > 3)
+                                    {
+                                        <small>+@(t.AssigneeInitials.Count - 3)</small>
+                                    }
+                                </span>
+                            </div>
+                        </article>
+                    }
+                </div>
+
+                @if (Model.CanCreate)
+                {
+                    <a asp-controller="Tasks" asp-action="Create" asp-route-columnId="@col.Id" class="add-task"><i class="bi bi-plus-lg"></i>Add task</a>
+                }
+            </section>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/dragula@3.7.3/dist/dragula.min.js"></script>
+    <script src="~/js/kanban.js" asp-append-version="true"></script>
+}
