@@ -1,0 +1,76 @@
+@model WebhookFormViewModel
+@using TaskManagementSystem.BLL.DTOs
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit webhook" : "Add webhook";
+    ViewData["Section"] = Model.WorkspaceName;
+    var form = Model.Form;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/automation.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head align-items-center">
+    <div>
+        <div class="page-eyebrow">@Model.WorkspaceName / Webhooks / @Model.ProjectName</div>
+        <h1 class="page-title">@(Model.IsEdit ? "Edit webhook" : "Add webhook")</h1>
+    </div>
+</div>
+
+<section class="panel settings-card">
+    <div class="card-intro">
+        <span class="tile-icon"><i class="bi bi-link-45deg"></i></span>
+        <div>
+            <h2 class="panel-title">Webhook details</h2>
+            <p class="panel-sub">We send a request to this address when the chosen events happen.</p>
+        </div>
+    </div>
+
+    <form method="post" asp-action="@(Model.IsEdit ? "Edit" : "Create")" asp-route-id="@Model.WebhookId" class="ws-form">
+        <input type="hidden" name="Form.ProjectId" value="@form.ProjectId" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="row g-3">
+            <div class="col-md-5">
+                <label class="form-label" for="name">Name</label>
+                <input id="name" name="Form.Name" class="form-control" maxlength="100" value="@form.Name" required />
+                <span asp-validation-for="Form.Name" class="text-danger small"></span>
+            </div>
+            <div class="col-md-7">
+                <label class="form-label" for="url">Target URL</label>
+                <input id="url" name="Form.TargetUrl" type="url" class="form-control" maxlength="500" placeholder="https://example.com/hooks/taskflow" value="@form.TargetUrl" required />
+                <span asp-validation-for="Form.TargetUrl" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <div class="form-label">Events</div>
+            <div class="row g-2">
+                @foreach (var e in WebhookEventNames.All)
+                {
+                    <div class="col-sm-6 col-lg-4">
+                        <label class="check-line">
+                            <input type="checkbox" name="Form.Events" value="@e" checked="@(form.Events.Contains(e))" />
+                            <code>@e</code>
+                        </label>
+                    </div>
+                }
+            </div>
+            <span asp-validation-for="Form.Events" class="text-danger small"></span>
+        </div>
+
+        <div class="form-check form-switch mt-4">
+            <input type="hidden" name="Form.IsActive" value="false" />
+            <input class="form-check-input" type="checkbox" id="isActive" name="Form.IsActive" value="true" checked="@form.IsActive" />
+            <label class="form-check-label" for="isActive">Active</label>
+        </div>
+
+        <div class="d-flex gap-3 mt-4">
+            <button type="submit" class="btn-tf">@(Model.IsEdit ? "Save changes" : "Add webhook")</button>
+            <a asp-action="Index" asp-route-projectId="@form.ProjectId" class="btn-tf-light">Cancel</a>
+        </div>
+    </form>
+</section>

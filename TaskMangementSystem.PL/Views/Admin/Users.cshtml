@@ -1,0 +1,86 @@
+@model TaskManagementSystem.BLL.DTOs.PagedResult<TaskManagementSystem.BLL.DTOs.AdminUserDto>
+@{
+    ViewData["Title"] = "Users";
+    ViewData["Section"] = "Administration";
+    var search = ViewBag.Search as string;
+    var me = ViewBag.CurrentUserId as string;
+    var adminIds = ViewBag.AdminIds as HashSet<string> ?? new HashSet<string>();
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Administration / Users</div>
+        <h1 class="page-title">Users</h1>
+    </div>
+</div>
+
+<partial name="_AdminTabs" />
+
+<section class="panel overflow-hidden">
+    <form method="get" asp-action="Users" class="toolbar">
+        <label class="search-box"><i class="bi bi-search"></i><input type="text" name="search" value="@search" placeholder="Search by name or email..."></label>
+        <button type="submit" class="btn-tf-light">Search</button>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table member-table">
+            <thead><tr><th>User</th><th>Registered</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var u in Model.Items)
+                {
+                    var active = u.AccountStatus == "Active";
+                    var isAdmin = adminIds.Contains(u.Id);
+                    <tr>
+                        <td><div class="member-cell"><span><strong>@(u.FullName + (u.Id == me ? " (you)" : ""))</strong><small>@u.Email</small></span>@if (isAdmin){<span class="pill pill-owner ms-2">System admin</span>}</div></td>
+                        <td>@u.RegisteredAt.ToString("MMM d, yyyy")</td>
+                        <td><span class="pill @(active ? "pill-green" : "pill-amber") status-pill">@u.AccountStatus</span></td>
+                        <td class="text-end text-nowrap">
+                            @if (u.Id != me)
+                            {
+                                <form asp-action="SetAdmin" method="post" class="d-inline">
+                                    <input type="hidden" name="userId" value="@u.Id" />
+                                    <input type="hidden" name="makeAdmin" value="@((!isAdmin).ToString().ToLowerInvariant())" />
+                                    <input type="hidden" name="search" value="@search" />
+                                    <input type="hidden" name="page" value="@Model.Page" />
+                                    <button type="submit" class="row-action">@(isAdmin ? "Remove admin" : "Make admin")</button>
+                                </form>
+                                <form asp-action="SetUserActive" method="post" class="d-inline">
+                                    <input type="hidden" name="userId" value="@u.Id" />
+                                    <input type="hidden" name="active" value="@((!active).ToString().ToLowerInvariant())" />
+                                    <input type="hidden" name="search" value="@search" />
+                                    <input type="hidden" name="page" value="@Model.Page" />
+                                    <button type="submit" class="row-action">@(active ? "Deactivate" : "Activate")</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Items.Count == 0)
+                {
+                    <tr><td colspan="4" class="text-center text-muted">No users found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pager">
+        <span>@Model.TotalCount @(Model.TotalCount == 1 ? "user" : "users") &middot; page @Model.Page of @Math.Max(Model.TotalPages, 1)</span>
+        <span class="d-flex gap-2">
+            @if (Model.Page > 1)
+            {
+                <a asp-action="Users" asp-route-search="@search" asp-route-page="@(Model.Page - 1)" class="btn-tf-light">Previous</a>
+            }
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a asp-action="Users" asp-route-search="@search" asp-route-page="@(Model.Page + 1)" class="btn-tf-light">Next</a>
+            }
+        </span>
+    </div>
+</section>

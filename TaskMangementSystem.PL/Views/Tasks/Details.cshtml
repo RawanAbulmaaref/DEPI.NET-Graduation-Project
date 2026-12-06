@@ -1,0 +1,392 @@
+﻿
+@model TaskMangementSystem.PL.ViewModels.TaskDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container py-4">
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <div class="text-muted small">@Model.Key</div>
+            <h2>@Model.Title</h2>
+            <p class="text-muted mb-0">
+                @Model.ProjectName / @Model.ColumnName
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Tasks"
+               asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-primary">
+                Edit
+            </a>
+
+            <form asp-controller="Tasks" asp-action="Copy" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-outline-primary">Copy</button>
+            </form>
+
+            <a asp-controller="Tasks"
+               asp-action="MoveToProject"
+               asp-route-id="@Model.Id"
+               class="btn btn-outline-secondary">
+                Move
+            </a>
+
+            <form asp-controller="Tasks" asp-action="Archive" method="post"
+                  onsubmit="return confirm('Archive this task?');">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="boardId" value="@Model.BoardId" />
+                <button type="submit" class="btn btn-outline-danger">Archive</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Task Information</h5>
+                </div>
+                <div class="card-body">
+                    <p>
+                        <strong>Description</strong>
+                    </p>
+                    <p class="text-muted">
+                        @(string.IsNullOrWhiteSpace(Model.Description)
+                            ? "No description provided."
+                            : Model.Description)
+                    </p>
+
+                    <hr />
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <strong>Priority</strong>
+                            <div><span class="badge bg-info">@Model.Priority</span></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Board Column</strong>
+                            <div>@Model.ColumnName</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Sprint</strong>
+                            <div>@(Model.SprintName ?? "Not assigned")</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Milestone</strong>
+                            <div>@(Model.MilestoneName ?? "Not assigned")</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Start Date</strong>
+                            <div>@(Model.StartDate?.ToString("dd MMM yyyy") ?? "Not set")</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Due Date</strong>
+                            <div>@(Model.DueDate?.ToString("dd MMM yyyy") ?? "Not set")</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Estimated Hours</strong>
+                            <div>@(Model.EstimatedHours?.ToString() ?? "Not set")</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Created By</strong>
+                            <div>@Model.CreatedBy</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Created At</strong>
+                            <div>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Last Modified</strong>
+                            <div>@Model.LastModifiedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</div>
+                        </div>
+
+                        @if (Model.CompletedAt.HasValue)
+                        {
+                            <div class="col-md-6">
+                                <strong>Completed At</strong>
+                                <div>@Model.CompletedAt.Value.ToLocalTime().ToString("dd MMM yyyy HH:mm")</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Checklist</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Checklist.Any())
+                    {
+                        @foreach (var item in Model.Checklist)
+                        {
+                            <form asp-controller="Tasks"
+                                  asp-action="ToggleChecklistItem"
+                                  method="post"
+                                  class="d-flex align-items-center gap-2 mb-2">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="itemId" value="@item.Id" />
+                                <input type="hidden" name="taskId" value="@Model.Id" />
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-secondary">
+                                    @(item.IsCompleted ? "Undo" : "Complete")
+                                </button>
+
+                                <span class="@(item.IsCompleted ? "text-decoration-line-through text-muted" : "")">
+                                    @item.Title
+                                </span>
+                            </form>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No checklist items yet.</p>
+                    }
+
+                    <hr />
+
+                    <form asp-controller="Tasks"
+                          asp-action="AddChecklistItem"
+                          method="post"
+                          class="d-flex gap-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="taskId" value="@Model.Id" />
+                        <input type="text"
+                               name="title"
+                               class="form-control"
+                               maxlength="200"
+                               required
+                               placeholder="New checklist item" />
+                        <button type="submit" class="btn btn-primary">Add</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Custom Fields</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.CustomFields.Any())
+                    {
+                        @foreach (var field in Model.CustomFields)
+                        {
+                            <form asp-controller="Tasks"
+                                  asp-action="SetCustomFieldValue"
+                                  method="post"
+                                  class="mb-3">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="taskId" value="@Model.Id" />
+                                <input type="hidden" name="customFieldId" value="@field.CustomFieldId" />
+
+                                <label class="form-label">@field.Name</label>
+
+                                @if (field.AllowedValues.Any())
+                                {
+                                    <select name="value" class="form-select">
+                                        <option value="">-- No value --</option>
+                                        @foreach (var value in field.AllowedValues)
+                                        {
+                                            <option value="@value" selected="@(field.Value == value)">
+                                                @value
+                                            </option>
+                                        }
+                                    </select>
+                                }
+                                else
+                                {
+                                    <input type="text"
+                                           name="value"
+                                           value="@field.Value"
+                                           class="form-control" />
+                                }
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-primary mt-2">
+                                    Save
+                                </button>
+                            </form>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">No custom fields configured for this project.</p>
+                    }
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Assignees</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Assignees.Any())
+                    {
+                        <ul class="mb-0">
+                            @foreach (var assignee in Model.Assignees)
+                            {
+                                <li>@assignee</li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">No assignees.</p>
+                    }
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Labels</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Labels.Any())
+                    {
+                        @foreach (var label in Model.Labels)
+                        {
+                            <span class="badge bg-secondary me-1 mb-1">@label</span>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">No labels.</p>
+                    }
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Predecessors</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Predecessors.Any())
+                    {
+                        @foreach (var dependency in Model.Predecessors)
+                        {
+                            <div class="border rounded p-2 mb-2">
+                                <strong>@dependency.Key</strong>
+                                <div>@dependency.Title</div>
+                                <small class="text-muted">
+                                    @dependency.DependencyType · Lag: @dependency.LagMinutes min
+                                </small>
+
+                                <form asp-controller="Tasks"
+                                      asp-action="RemoveDependency"
+                                      method="post"
+                                      class="mt-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="taskId" value="@Model.Id" />
+                                    <input type="hidden" name="predecessorTaskId" value="@dependency.TaskId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        Remove
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No predecessors.</p>
+                    }
+
+                    <hr />
+
+                    <form asp-controller="Tasks"
+                          asp-action="AddDependency"
+                          method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="taskId" value="@Model.Id" />
+
+                        <label class="form-label">Predecessor Task ID</label>
+                        <input type="number"
+                               name="predecessorTaskId"
+                               min="1"
+                               class="form-control mb-2"
+                               required />
+
+                        <label class="form-label">Dependency Type</label>
+                        <select name="dependencyType" class="form-select mb-2">
+                            <option value="FinishToStart">Finish To Start</option>
+                            <option value="StartToStart">Start To Start</option>
+                            <option value="FinishToFinish">Finish To Finish</option>
+                            <option value="StartToFinish">Start To Finish</option>
+                        </select>
+
+                        <label class="form-label">Lag (Minutes)</label>
+                        <input type="number"
+                               name="lagMinutes"
+                               value="0"
+                               class="form-control mb-2" />
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            Add Dependency
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Successors</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Successors.Any())
+                    {
+                        @foreach (var dependency in Model.Successors)
+                        {
+                            <div class="border rounded p-2 mb-2">
+                                <strong>@dependency.Key</strong>
+                                <div>@dependency.Title</div>
+                                <small class="text-muted">
+                                    @dependency.DependencyType · Lag: @dependency.LagMinutes min
+                                </small>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">No successors.</p>
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-controller="Board"
+           asp-action="Index"
+           asp-route-id="@Model.BoardId"
+           class="btn btn-outline-secondary">
+            Back to Board
+        </a>
+    </div>
+</div>

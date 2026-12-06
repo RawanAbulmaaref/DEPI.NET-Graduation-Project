@@ -1,0 +1,160 @@
+﻿
+@model IReadOnlyList<TaskManagementSystem.BLL.DTOs.GlobalSearchDto>
+
+@{
+    ViewData["Title"] = "Search Results";
+    ViewData["Section"] = "Search";
+    var keyword = ViewBag.Keyword as string;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/saved-filters.css" asp-append-version="true" />
+}
+
+<div class="saved-filter-page">
+    <div class="page-head">
+        <div>
+            <div class="page-eyebrow">WORKSPACE / SEARCH</div>
+            <h1 class="page-title">Global Search</h1>
+            <p class="saved-filter-subtitle">
+                Search tasks across the projects you can access in this workspace.
+            </p>
+        </div>
+    </div>
+
+    <section class="panel global-search-panel">
+        <form asp-controller="GlobalSearch"
+              asp-action="Index"
+              method="get"
+              class="global-search-form">
+
+            <div class="global-search-input-wrap">
+                <i class="bi bi-search"></i>
+                <input type="search"
+                       id="globalSearchInput"
+                       name="keyword"
+                       value="@keyword"
+                       placeholder="Search tasks, descriptions, boards or projects..."
+                       autocomplete="off"
+                       aria-label="Search keyword" />
+            </div>
+
+            <button type="submit" class="btn-tf">
+                <i class="bi bi-search"></i>
+                Search
+            </button>
+
+            @if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                <a asp-controller="GlobalSearch"
+                   asp-action="Index"
+                   class="btn-tf-light">
+                    Clear
+                </a>
+            }
+        </form>
+
+        @if (string.IsNullOrWhiteSpace(keyword))
+        {
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="bi bi-search"></i>
+                </div>
+                <strong>Search your workspace</strong>
+                <p class="panel-sub">
+                    Enter a keyword to find tasks by title, description, board, column, or project.
+                </p>
+            </div>
+        }
+        else if (Model == null || Model.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="bi bi-inbox"></i>
+                </div>
+                <strong>No results found</strong>
+                <p class="panel-sub">
+                    No tasks matched "<strong>@keyword</strong>". Try another keyword.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="global-search-results-heading">
+                <div>
+                    <h3>Search Results</h3>
+                    <p>Showing matches for "<strong>@keyword</strong>"</p>
+                </div>
+                <span class="saved-filter-count">@Model.Count</span>
+            </div>
+
+            <div class="global-search-results">
+                @foreach (var task in Model)
+                {
+                    <article class="global-search-result">
+                        <div class="global-search-result-main">
+                            <div class="global-search-task-icon">
+                                <i class="bi bi-check2-square"></i>
+                            </div>
+
+                            <div class="global-search-task-info">
+                                <h3>
+                                    <a asp-controller="Tasks"
+                                       asp-action="Details"
+                                       asp-route-id="@task.TaskId"
+                                       class="global-search-task-link">
+                                        @task.Title
+                                    </a>
+                                </h3>
+
+                                @if (!string.IsNullOrWhiteSpace(task.Description))
+                                {
+                                    <p>@task.Description</p>
+                                }
+
+                                <div class="global-search-location">
+                                    <span>
+                                        <i class="bi bi-folder"></i>
+                                        @task.ProjectName
+                                    </span>
+                                    <span>
+                                        <i class="bi bi-kanban"></i>
+                                        @task.BoardName
+                                    </span>
+                                    <span>
+                                        <i class="bi bi-columns-gap"></i>
+                                        @task.ColumnName
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="global-search-task-meta">
+                            <span class="result-priority">@task.Priority</span>
+
+                            @if (task.DueDate.HasValue)
+                            {
+                                <small>
+                                    <i class="bi bi-calendar-event"></i>
+                                    @task.DueDate.Value.ToString("dd MMM yyyy")
+                                </small>
+                            }
+                            else
+                            {
+                                <small>No due date</small>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+
+            @if (Model.Count == 50)
+            {
+                <p class="global-search-limit">
+                    Showing the latest 50 results. Refine your search to narrow them down.
+                </p>
+            }
+        }
+    </section>
+</div>
+

@@ -1,0 +1,31 @@
+﻿
+@{
+    ViewData["Title"] = "No Board";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/board.css" asp-append-version="true" />
+}
+
+<div class="board-empty-page">
+    <div class="board-empty-state">
+        <div class="board-empty-icon">
+            <i class="bi bi-kanban"></i>
+        </div>
+
+        <h2>No Board Available</h2>
+
+        <p>
+            You don't have a board to display yet.
+            Create a project and its board to start managing tasks.
+        </p>
+
+        <a asp-controller="Workspace"
+           asp-action="Index"
+           class="btn-tf">
+            <i class="bi bi-house"></i>
+            Back to Workspace
+        </a>
+    </div>
+</div>
+

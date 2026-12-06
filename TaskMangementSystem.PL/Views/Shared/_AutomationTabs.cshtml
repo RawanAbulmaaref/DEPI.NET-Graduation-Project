@@ -1,0 +1,9 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : null!;
+    var projectId = ViewData["ProjectId"];
+}
+<nav class="tf-tabs">
+    <a asp-controller="Automation" asp-action="Index" asp-route-projectId="@projectId" class="tf-tab @Active("Automation")">Automation rules</a>
+    <a asp-controller="Webhook" asp-action="Index" asp-route-projectId="@projectId" class="tf-tab @Active("Webhook")">Webhooks</a>
+</nav>

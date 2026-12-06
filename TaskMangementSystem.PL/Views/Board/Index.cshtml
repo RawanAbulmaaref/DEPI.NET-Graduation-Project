@@ -1,0 +1,412 @@
+﻿
+@model TaskMangementSystem.PL.ViewModels.BoardViewModel
+
+@{
+    ViewData["Title"] = Model.Name;
+
+    var lanes = Model.Swimlanes
+        .OrderBy(s => s.Position)
+        .Select(s => ((int?)s.Id, s.Name))
+        .ToList();
+
+    var hasSwimlanes = lanes.Count > 0;
+
+    var hasUnassignedTasks = Model.Columns
+        .SelectMany(c => c.Tasks)
+        .Any(t => t.SwimlaneId == null);
+
+    if (!hasSwimlanes)
+    {
+        lanes.Add((null, "All Tasks"));
+    }
+    else if (hasUnassignedTasks)
+    {
+        lanes.Add((null, "Unassigned"));
+    }
+
+    var totalTasks = Model.Columns.Sum(c => c.Tasks.Count);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/board.css" asp-append-version="true" />
+}
+
+<div class="board-page container-fluid py-4">
+
+    <div class="board-page-header">
+        <div class="board-heading">
+            <span class="page-eyebrow">PROJECT BOARD</span>
+            <h1 class="page-title">@Model.Name</h1>
+            <p class="board-project-name">
+                <i class="bi bi-folder2-open"></i>
+                @Model.ProjectName
+            </p>
+        </div>
+
+        <div class="board-actions">
+            <a asp-controller="Tasks"
+               asp-action="Create"
+               asp-route-boardId="@Model.Id"
+               class="btn-tf">
+                <i class="bi bi-plus-lg"></i>
+                Add Task
+            </a>
+
+            <a asp-controller="BoardColumn"
+               asp-action="Index"
+               asp-route-boardId="@Model.Id"
+               class="btn-tf btn-tf-light">
+                <i class="bi bi-columns-gap"></i>
+                Manage Columns
+            </a>
+
+            <a asp-controller="Swimlane"
+               asp-action="Index"
+               asp-route-boardId="@Model.Id"
+               class="btn-tf btn-tf-light">
+                <i class="bi bi-layers"></i>
+                Manage Swimlanes
+            </a>
+        </div>
+    </div>
+
+    <div class="board-summary">
+        <div class="board-summary-card">
+            <span class="board-summary-icon">
+                <i class="bi bi-kanban"></i>
+            </span>
+            <div>
+                <strong>@Model.Columns.Count</strong>
+                <span>Columns</span>
+            </div>
+        </div>
+
+        <div class="board-summary-card">
+            <span class="board-summary-icon">
+                <i class="bi bi-card-checklist"></i>
+            </span>
+            <div>
+                <strong>@totalTasks</strong>
+                <span>Total Tasks</span>
+            </div>
+        </div>
+
+        <div class="board-summary-card">
+            <span class="board-summary-icon">
+                <i class="bi bi-layers"></i>
+            </span>
+            <div>
+                <strong>@Model.Swimlanes.Count</strong>
+                <span>Swimlanes</span>
+            </div>
+        </div>
+    </div>
+
+    @Html.AntiForgeryToken()
+
+    @if (!Model.Columns.Any())
+    {
+        <div class="board-empty-state">
+            <div class="board-empty-icon">
+                <i class="bi bi-columns-gap"></i>
+            </div>
+            <h3>No columns yet</h3>
+            <p>Create your first board column to start organizing tasks.</p>
+
+            <a asp-controller="BoardColumn"
+               asp-action="Index"
+               asp-route-boardId="@Model.Id"
+               class="btn-tf">
+                <i class="bi bi-plus-lg"></i>
+                Create First Column
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="board-swimlanes">
+
+            @foreach (var lane in lanes)
+            {
+                var laneTaskCount = Model.Columns
+                    .SelectMany(c => c.Tasks)
+                    .Count(t => !hasSwimlanes || t.SwimlaneId == lane.Item1);
+
+                <section class="swimlane-section">
+
+                    <div class="swimlane-header">
+                        <div class="swimlane-title">
+                            <span class="swimlane-icon">
+                                <i class="bi bi-layers"></i>
+                            </span>
+                            <h2>@lane.Item2</h2>
+                            <span class="swimlane-task-count">
+                                @laneTaskCount tasks
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="board-columns">
+
+                        @foreach (var column in Model.Columns.OrderBy(c => c.Position))
+                        {
+                            var laneTasks = !hasSwimlanes
+                                ? column.Tasks
+                                : column.Tasks
+                                    .Where(t => t.SwimlaneId == lane.Item1)
+                                    .ToList();
+
+                            var isWipExceeded = column.WipLimit.HasValue
+                                && column.Tasks.Count > column.WipLimit.Value;
+
+                            <div class="board-column">
+
+                                <div class="board-column-header">
+                                    <div class="board-column-title">
+                                        <h3>@column.Name</h3>
+
+                                        @if (column.IsCompletionColumn)
+                                        {
+                                            <span class="completion-indicator"
+                                                  title="Completion column">
+                                                <i class="bi bi-check-circle-fill"></i>
+                                            </span>
+                                        }
+                                    </div>
+
+                                    <div class="board-column-meta">
+                                        <span class="column-task-count">
+                                            @column.Tasks.Count
+                                            @if (column.WipLimit.HasValue)
+                                            {
+                                                <span>/ @column.WipLimit</span>
+                                            }
+                                        </span>
+
+                                        @if (column.WipLimit.HasValue)
+                                        {
+                                            <span class="wip-label @(isWipExceeded ? "wip-exceeded" : "")">
+                                                WIP
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="board-task-list"
+                                     data-column-id="@column.Id"
+                                     data-lane-id="@(lane.Item1?.ToString() ?? "")">
+
+                                    @foreach (var task in laneTasks)
+                                    {
+                                        <article class="task-card"
+                                                 draggable="true"
+                                                 data-task-id="@task.Id">
+
+                                            <div class="task-card-top">
+                                                <span class="task-key">@task.Key</span>
+
+                                                <a asp-controller="Tasks"
+                                                   asp-action="Details"
+                                                   asp-route-id="@task.Id"
+                                                   class="task-view-link"
+                                                   title="View task">
+                                                    <i class="bi bi-arrow-up-right"></i>
+                                                </a>
+                                            </div>
+
+                                            <h4 class="task-card-title">
+                                                @task.Title
+                                            </h4>
+
+                                            <div class="task-card-badges">
+                                                <span class="priority-badge
+                                                    @(task.Priority == "Urgent" ? "priority-urgent" :
+                                                      task.Priority == "High" ? "priority-high" :
+                                                      task.Priority == "Medium" ? "priority-medium" :
+                                                      "priority-low")">
+                                                    @task.Priority
+                                                </span>
+
+                                                @if (column.IsCompletionColumn)
+                                                {
+                                                    <span class="task-completed-badge">
+                                                        Completed
+                                                    </span>
+                                                }
+                                            </div>
+
+                                            @if (task.Labels.Any())
+                                            {
+                                                <div class="task-labels">
+                                                    @foreach (var label in task.Labels)
+                                                    {
+                                                        <span class="task-label">@label</span>
+                                                    }
+                                                </div>
+                                            }
+
+                                            <div class="task-card-footer">
+
+                                                @if (task.DueDate.HasValue)
+                                                {
+                                                    <span class="task-due-date">
+                                                        <i class="bi bi-calendar-event"></i>
+                                                        @task.DueDate.Value.ToShortDateString()
+                                                    </span>
+                                                }
+
+                                                @if (task.ChecklistTotal > 0)
+                                                {
+                                                    <span class="task-checklist">
+                                                        <i class="bi bi-check2-square"></i>
+                                                        @task.ChecklistDone/@task.ChecklistTotal
+                                                    </span>
+                                                }
+                                            </div>
+
+                                            @if (task.AssigneeInitials.Any())
+                                            {
+                                                <div class="task-assignees">
+                                                    <i class="bi bi-people"></i>
+                                                    <span>@string.Join(", ", task.AssigneeInitials)</span>
+                                                </div>
+                                            }
+                                        </article>
+                                    }
+
+                                    @if (!laneTasks.Any())
+                                    {
+                                        <div class="column-empty-state">
+                                            <i class="bi bi-inbox"></i>
+                                            <span>No tasks here</span>
+                                        </div>
+                                    }
+
+                                </div>
+                            </div>
+                        }
+
+                    </div>
+                </section>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        const token = document.querySelector(
+            'input[name="__RequestVerificationToken"]'
+        ).value;
+
+        let draggedTask = null;
+
+        document.querySelectorAll(".task-card").forEach(card => {
+
+            card.addEventListener("dragstart", event => {
+                draggedTask = card;
+                card.classList.add("dragging");
+
+                event.dataTransfer.effectAllowed = "move";
+            });
+
+            card.addEventListener("dragend", () => {
+                card.classList.remove("dragging");
+
+                document.querySelectorAll(".board-task-list")
+                    .forEach(list => list.classList.remove("drag-over"));
+
+                draggedTask = null;
+            });
+        });
+
+        document.querySelectorAll(".board-task-list").forEach(list => {
+
+            list.addEventListener("dragover", event => {
+                if (!draggedTask) return;
+
+                const sourceList = draggedTask.closest(".board-task-list");
+
+                // Do not allow dragging between different swimlanes.
+                if (sourceList.dataset.laneId !== list.dataset.laneId) {
+                    return;
+                }
+
+                event.preventDefault();
+                list.classList.add("drag-over");
+            });
+
+            list.addEventListener("dragleave", event => {
+                if (!list.contains(event.relatedTarget)) {
+                    list.classList.remove("drag-over");
+                }
+            });
+
+            list.addEventListener("drop", async event => {
+                event.preventDefault();
+                list.classList.remove("drag-over");
+
+                if (!draggedTask) return;
+
+                const sourceList = draggedTask.closest(".board-task-list");
+
+                if (sourceList.dataset.laneId !== list.dataset.laneId) {
+                    return;
+                }
+
+                const taskId = draggedTask.dataset.taskId;
+                const columnId = list.dataset.columnId;
+
+                list.appendChild(draggedTask);
+
+                const targetColumnLists = document.querySelectorAll(
+                    `.board-task-list[data-column-id="${columnId}"]`
+                );
+
+                let position = 0;
+
+                targetColumnLists.forEach(columnList => {
+                    position += columnList.querySelectorAll(".task-card").length;
+                });
+
+                position = Math.max(0, position - 1);
+
+                const body = new URLSearchParams({
+                    taskId,
+                    columnId,
+                    position,
+                    __RequestVerificationToken: token
+                });
+
+                try {
+                    const response = await fetch(
+                        '@Url.Action("Move", "Board")',
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/x-www-form-urlencoded",
+                                "RequestVerificationToken": token
+                            },
+                            body
+                        }
+                    );
+
+                    const result = await response.json();
+
+                    if (!response.ok || !result.success) {
+                        alert(result.error || "Could not move task.");
+                        location.reload();
+                    }
+                    else {
+                        location.reload();
+                    }
+
+                } catch {
+                    alert("An error occurred while moving the task.");
+                    location.reload();
+                }
+            });
+        });
+    </script>
+}
+

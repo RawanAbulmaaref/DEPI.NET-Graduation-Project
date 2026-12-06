@@ -1,0 +1,9 @@
+@* Shows the one-time messages set with TempData["Success"] / TempData["Error"] *@
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success" role="status">@ok</div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger" role="alert">@err</div>
+}

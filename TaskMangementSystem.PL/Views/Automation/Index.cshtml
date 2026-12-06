@@ -1,0 +1,114 @@
+@model AutomationIndexViewModel
+@using TaskManagementSystem.BLL.DTOs
+@{
+    ViewData["Title"] = "Automation rules";
+    ViewData["Section"] = Model.WorkspaceName;
+    ViewData["ProjectId"] = Model.ProjectId;
+    var enabled = Model.Rules.Count(r => r.IsEnabled);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/automation.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head align-items-center">
+    <div>
+        <div class="page-eyebrow">@Model.WorkspaceName / Automation</div>
+        <h1 class="page-title">Automation rules</h1>
+    </div>
+    @if (Model.ProjectId.HasValue && Model.HasPermission)
+    {
+        <a asp-action="Create" asp-route-projectId="@Model.ProjectId" class="btn-tf"><i class="bi bi-plus-lg"></i>Create rule</a>
+    }
+</div>
+
+<partial name="_AutomationTabs" />
+
+@if (!Model.HasPermission)
+{
+    <section class="panel settings-card">
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-shield-lock"></i></div>
+            <strong>You can't manage automation here</strong>
+            <p class="panel-sub">Ask a workspace owner or admin for the Automation permission.</p>
+        </div>
+    </section>
+}
+else if (Model.Projects.Count == 0)
+{
+    <section class="panel settings-card">
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-folder"></i></div>
+            <strong>No projects yet</strong>
+            <p class="panel-sub">Automation rules belong to a project. Create a project first.</p>
+        </div>
+    </section>
+}
+else
+{
+    <partial name="_ProjectPicker" model="Model" />
+
+    <section class="panel settings-card">
+        <div class="card-intro">
+            <span class="tile-icon"><i class="bi bi-lightning"></i></span>
+            <div>
+                <h2 class="panel-title">Active rules</h2>
+                <p class="panel-sub">@enabled of @Model.Rules.Count @(Model.Rules.Count == 1 ? "rule" : "rules") enabled in @Model.ProjectName</p>
+            </div>
+        </div>
+
+        @if (Model.Rules.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><i class="bi bi-lightning"></i></div>
+                <strong>No rules yet</strong>
+                <p class="panel-sub">Create a rule to automate repeated work in this project.</p>
+            </div>
+        }
+        else
+        {
+            <ul class="rule-list">
+                @foreach (var r in Model.Rules)
+                {
+                    <li class="rule-row @(r.IsEnabled ? null : "is-paused")">
+                        <span class="rule-icon"><i class="bi bi-lightning-charge"></i></span>
+                        <div class="rule-main">
+                            <strong>@r.Name</strong>
+                            <small>
+                                When @(DisplayNames.Trigger(r.TriggerType).ToLowerInvariant() + (r.DueDateLeadMinutes.HasValue ? $" ({r.DueDateLeadMinutes} min before)" : ""))
+                                &rarr; @(DisplayNames.Action(r.ActionType).ToLowerInvariant() + (r.WebhookName != null ? $" ({r.WebhookName})" : ""))
+                            </small>
+                            @if (r.LabelIds.Count > 0 || r.ColumnIds.Count > 0)
+                            {
+                                <small>
+                                    Only for
+                                    @if (r.LabelIds.Count > 0) { <span>@r.LabelIds.Count @(r.LabelIds.Count == 1 ? "label" : "labels")</span> }
+                                    @if (r.LabelIds.Count > 0 && r.ColumnIds.Count > 0) { <span>and</span> }
+                                    @if (r.ColumnIds.Count > 0) { <span>@r.ColumnIds.Count @(r.ColumnIds.Count == 1 ? "column" : "columns")</span> }
+                                </small>
+                            }
+                        </div>
+                        <span class="pill @(r.IsEnabled ? "pill-green" : "pill-amber")">@(r.IsEnabled ? "Enabled" : "Paused")</span>
+                        <div class="rule-actions">
+                            <form asp-action="Toggle" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <input type="hidden" name="projectId" value="@r.ProjectId" />
+                                <input type="hidden" name="enabled" value="@((!r.IsEnabled).ToString().ToLowerInvariant())" />
+                                <button type="submit" class="btn-tf-light btn-sm-tf">@(r.IsEnabled ? "Pause" : "Enable")</button>
+                            </form>
+                            <a asp-action="Edit" asp-route-id="@r.Id" class="row-action" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this rule?');">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <input type="hidden" name="projectId" value="@r.ProjectId" />
+                                <button type="submit" class="row-action" title="Delete"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+}

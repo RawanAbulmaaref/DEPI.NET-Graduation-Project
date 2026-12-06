@@ -1,0 +1,180 @@
+@model TaskMangementSystem.PL.ViewModels.TeamDetailsViewModel
+@{
+    var t = Model.Team;
+    ViewData["Title"] = t.Name;
+    ViewData["Section"] = "Teams";
+
+    string Initials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return string.Concat(parts.Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    }
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Teams / @t.Name</div>
+        <h1 class="page-title">@t.Name</h1>
+        @if (!string.IsNullOrWhiteSpace(t.Description))
+        {
+            <div class="panel-sub">@t.Description</div>
+        }
+    </div>
+    <div class="d-flex gap-3">
+        <a asp-action="Index" class="btn-tf-light">All teams</a>
+        @if (Model.CanManageTeam)
+        {
+            <a asp-action="Settings" asp-route-teamId="@t.Id" class="btn-tf-light"><i class="bi bi-gear"></i>Settings</a>
+        }
+        @if (Model.CanInvite)
+        {
+            <a asp-action="Details" asp-route-teamId="@t.Id" asp-route-tab="invitations" class="btn-tf"><i class="bi bi-plus-lg"></i>Invite member</a>
+        }
+    </div>
+</div>
+
+<nav class="tf-tabs">
+    <a asp-action="Details" asp-route-teamId="@t.Id" class="tf-tab @(Model.Tab == "members" ? "active" : null)">Members <span>@Model.Members.Count</span></a>
+    @if (Model.CanInvite)
+    {
+        <a asp-action="Details" asp-route-teamId="@t.Id" asp-route-tab="invitations" class="tf-tab @(Model.Tab == "invitations" ? "active" : null)">Invitations <span>@Model.Invitations.Count</span></a>
+    }
+    @* TODO: Projects tab when the Projects feature is built *@
+</nav>
+
+@if (Model.Tab == "members")
+{
+    <section class="panel overflow-hidden">
+        <div class="table-responsive">
+            <table class="table member-table">
+                <thead>
+                    <tr><th>Member</th><th>Team role</th><th>Joined</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model.Members)
+                    {
+                        var isMe = m.UserId == Model.CurrentUserId;
+                        // You may touch someone only if their role is not above yours, and never yourself
+                        var canEdit = Model.CanManageRoles && !isMe && m.RoleLevel <= Model.MyLevel;
+                        <tr>
+                            <td>
+                                <div class="member-cell">
+                                    <span class="avatar avatar-sm">@Initials(m.FullName)</span>
+                                    <span>
+                                        <strong>@(m.FullName + (isMe ? " (you)" : ""))</strong>
+                                        <small>@(m.Email + (m.IsWorkspaceOwner ? " · Workspace owner" : ""))</small>
+                                    </span>
+                                </div>
+                            </td>
+                            <td>
+                                @if (canEdit)
+                                {
+                                    <form asp-action="ChangeRole" method="post">
+                                        <input type="hidden" name="teamId" value="@t.Id" />
+                                        <input type="hidden" name="userId" value="@m.UserId" />
+                                        <select name="roleId" class="form-select role-select" onchange="this.form.submit()" aria-label="Team role">
+                                            @foreach (var r in Model.Roles.Where(r => r.Level <= Model.MyLevel))
+                                            {
+                                                <option value="@r.Id" selected="@(r.Id == m.RoleId)">@r.Name</option>
+                                            }
+                                        </select>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="pill @(m.RoleLevel >= 4 ? "pill-owner" : "pill-role")">@m.RoleName</span>
+                                }
+                            </td>
+                            <td>@m.JoinedAt.ToString("MMM d, yyyy")</td>
+                            <td><span class="pill pill-green status-pill">@m.Status</span></td>
+                            <td class="text-end">
+                                @if (canEdit)
+                                {
+                                    <form asp-action="RemoveMember" method="post" onsubmit="return confirm('Remove this member from the team?');">
+                                        <input type="hidden" name="teamId" value="@t.Id" />
+                                        <input type="hidden" name="userId" value="@m.UserId" />
+                                        <button type="submit" class="row-action" title="Remove from team"><i class="bi bi-person-dash"></i> Remove</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+else
+{
+    <div class="split-layout">
+        <section class="panel invite-card">
+            <div class="card-intro">
+                <span class="tile-icon"><i class="bi bi-person"></i></span>
+                <div>
+                    <h2 class="panel-title">Invite to @t.Name</h2>
+                    <p class="panel-sub">The person gets the role you choose as soon as they accept.</p>
+                </div>
+            </div>
+            <form asp-controller="Invitation" asp-action="Send" method="post" class="invite-form">
+                <input type="hidden" name="teamId" value="@t.Id" />
+                <div class="mb-4">
+                    <label for="inviteEmail" class="form-label">Email address <span class="required">*</span></label>
+                    <input id="inviteEmail" name="email" type="email" class="form-control" placeholder="person@company.com" required />
+                </div>
+                <div class="mb-2">
+                    <label for="inviteRole" class="form-label">Team role <span class="required">*</span></label>
+                    <select id="inviteRole" name="roleId" class="form-select">
+                        @foreach (var r in Model.Roles.Where(r => r.Level <= Model.MyLevel))
+                        {
+                            <option value="@r.Id" selected="@(r.Name == "Member")">@r.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-hint">You can only invite with a role equal to or lower than yours.</div>
+                <button type="submit" class="btn-tf">Send invitation</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title">Invitation status</h2>
+                    <div class="panel-sub">Pending invitations for this team</div>
+                </div>
+            </div>
+            @if (Model.Invitations.Count == 0)
+            {
+                <div class="empty-state">
+                    <strong>No pending invitations</strong>
+                </div>
+            }
+            else
+            {
+                <ul class="invite-list">
+                    @foreach (var i in Model.Invitations)
+                    {
+                        <li class="invite-row">
+                            <span class="avatar avatar-sm">@i.Email.Substring(0, 1).ToUpperInvariant()</span>
+                            <span>
+                                <strong>@i.Email</strong>
+                                <small>@i.RoleName &middot; expires @i.ExpiresAt.ToString("MMM d")</small>
+                            </span>
+                            <span class="pill pill-amber">Pending</span>
+                            <form asp-controller="Invitation" asp-action="Revoke" method="post" class="invite-actions">
+                                <input type="hidden" name="teamId" value="@t.Id" />
+                                <input type="hidden" name="invitationId" value="@i.Id" />
+                                <button type="submit" class="row-action" title="Revoke invitation"><i class="bi bi-x-lg"></i></button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+}
