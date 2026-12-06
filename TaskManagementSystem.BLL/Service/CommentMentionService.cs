@@ -1,10 +1,10 @@
-﻿
+
 using TaskManagementSystem.BLL.Interfaces;
 using TaskManagementSystem.DAL.Interfaces;
 using TaskManagementSystem.DAL.Repositories;
 using TaskManagementSystem.Domain.Entities;
 
-namespace TaskManagementSystem.BLL.Services;
+namespace TaskManagementSystem.BLL.Service;
 
 public class CommentMentionService : ICommentMentionService
 {
@@ -87,3 +87,4 @@ public class CommentMentionService : ICommentMentionService
         return true;
     }
 }
+

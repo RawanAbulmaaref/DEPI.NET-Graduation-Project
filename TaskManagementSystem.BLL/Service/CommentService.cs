@@ -1,4 +1,4 @@
-﻿
+
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 using TaskManagementSystem.BLL.Interfaces;
@@ -6,7 +6,7 @@ using TaskManagementSystem.DAL.Interfaces;
 using TaskManagementSystem.DAL.Repositories;
 using TaskManagementSystem.Domain.Entities;
 
-namespace TaskManagementSystem.BLL.Services;
+namespace TaskManagementSystem.BLL.Service;
 
 public class CommentService : ICommentService
 {
@@ -256,3 +256,4 @@ public class CommentService : ICommentService
         }
     }
 }
+
