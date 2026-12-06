@@ -2,7 +2,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using TaskManagementSystem.BLL.Interfaces;
 using TaskManagementSystem.BLL.Service;
-using TaskManagementSystem.BLL.Services;
 
 namespace TaskManagementSystem.BLL;
 
@@ -38,3 +37,4 @@ public static class DependencyInjection
         return services;
     }
 }
+
