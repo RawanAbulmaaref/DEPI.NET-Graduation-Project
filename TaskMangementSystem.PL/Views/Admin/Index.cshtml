@@ -1,0 +1,72 @@
+@model TaskManagementSystem.BLL.DTOs.AdminOverviewDto
+@{
+    ViewData["Title"] = "Administration";
+    ViewData["Section"] = "Administration";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Administration</div>
+        <h1 class="page-title">System overview</h1>
+    </div>
+</div>
+
+<partial name="_AdminTabs" />
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card panel">
+            <div class="stat-icon"><i class="bi bi-person"></i></div>
+            <div><div class="stat-label">Users</div><div class="stat-value">@Model.UserCount</div><div class="stat-note">@Model.ActiveUserCount active</div></div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card panel">
+            <div class="stat-icon"><i class="bi bi-building"></i></div>
+            <div><div class="stat-label">Workspaces</div><div class="stat-value">@Model.WorkspaceCount</div><div class="stat-note">Across the system</div></div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card panel">
+            <div class="stat-icon"><i class="bi bi-people"></i></div>
+            <div><div class="stat-label">Teams</div><div class="stat-value">@Model.TeamCount</div><div class="stat-note">Across the system</div></div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="stat-card panel">
+            <div class="stat-icon"><i class="bi bi-folder"></i></div>
+            <div><div class="stat-label">Projects</div><div class="stat-value">@Model.ProjectCount</div><div class="stat-note">Across the system</div></div>
+        </div>
+    </div>
+</div>
+
+<section class="panel overflow-hidden">
+    <div class="panel-head">
+        <div>
+            <h2 class="panel-title">Newest users</h2>
+            <div class="panel-sub">The last 5 people who registered</div>
+        </div>
+        <a asp-action="Users" class="view-all">All users<i class="bi bi-chevron-right"></i></a>
+    </div>
+    <div class="table-responsive">
+        <table class="table member-table">
+            <tbody>
+                @foreach (var u in Model.RecentUsers)
+                {
+                    <tr>
+                        <td><div class="member-cell"><span><strong>@u.FullName</strong><small>@u.Email</small></span></div></td>
+                        <td>@u.RegisteredAt.ToString("MMM d, yyyy")</td>
+                        <td><span class="pill @(u.AccountStatus == "Active" ? "pill-green" : "pill-amber") status-pill">@u.AccountStatus</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

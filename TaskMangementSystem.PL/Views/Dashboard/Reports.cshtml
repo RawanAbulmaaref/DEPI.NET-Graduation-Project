@@ -1,0 +1,144 @@
+@model DashboardSummaryDto
+@{
+    Layout = "_TaskFlowLayout";
+    var projects = ViewData["Projects"] as IReadOnlyList<ProjectOptionDto> ?? Array.Empty<ProjectOptionDto>();
+    var projectId = ViewData["ProjectId"] as int?;
+    var variance = Model.ActualHours - Model.EstimatedHours;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <div class="tf-eyebrow">@Model.ScopeName</div>
+        <h1 class="tf-title">Reports &amp; analytics</h1>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <select name="projectId" class="form-select" style="min-width:220px" onchange="this.form.submit()" aria-label="Project">
+            <option value="">All projects</option>
+            @foreach (var project in projects)
+            {
+                <option value="@project.Id" selected="@(projectId == project.Id)">@project.Name</option>
+            }
+        </select>
+    </form>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="tf-card" style="padding:22px 24px">
+            <div class="stat-lbl text-muted-tf">Completion rate</div>
+            <div class="fw-bold" style="font-size:2rem;letter-spacing:-.02em;line-height:1.2;margin:6px 0 4px">@Model.CompletionRatePercent%</div>
+            <div class="small-xs text-muted-tf">@Model.CompletedTasks of @Model.TotalTasks tasks completed</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="tf-card" style="padding:22px 24px">
+            <div class="stat-lbl text-muted-tf">Overdue tasks</div>
+            <div class="fw-bold" style="font-size:2rem;letter-spacing:-.02em;line-height:1.2;margin:6px 0 4px">@Model.OverdueTaskCount</div>
+            <div class="small-xs text-muted-tf">Past the due date and still open</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="tf-card" style="padding:22px 24px">
+            <div class="stat-lbl text-muted-tf">Time logged</div>
+            <div class="fw-bold" style="font-size:2rem;letter-spacing:-.02em;line-height:1.2;margin:6px 0 4px">@Model.TrackedHoursText h</div>
+            <div class="small-xs text-muted-tf">@Model.EstimatedHoursText h estimated</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="tf-card" style="padding:22px 24px">
+            <div class="stat-lbl text-muted-tf">Estimate variance</div>
+            <div class="fw-bold" style="font-size:2rem;letter-spacing:-.02em;line-height:1.2;margin:6px 0 4px">@(variance >= 0 ? "-" : "+")@Math.Abs(variance).ToString("0.0") h</div>
+            <div class="small-xs text-muted-tf">@(variance <= 0 ? "Under the estimate" : "Over the estimate")</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <section class="tf-card h-100">
+            <div class="tf-card-head">
+                <div><h2>Task completion trend</h2><p>Completed vs created tasks, last 30 days</p></div>
+                <a class="tf-link" asp-controller="TimeTracking" asp-action="Timesheet">Timesheet <i class="bi bi-chevron-right small"></i></a>
+            </div>
+            <div class="tf-chart-box">
+                <canvas id="trendChart" data-chart="trend"
+                        data-endpoint="@Url.Action("TrendChart", "Dashboard", new { projectId, days = 30 })"></canvas>
+            </div>
+            <div class="tf-empty m-3" data-chart-empty="trendChart" hidden>
+                <i class="bi bi-graph-up"></i>
+                <strong>No activity in the last 30 days</strong>
+                <p>Create and complete tasks to fill this chart.</p>
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-4">
+        <section class="tf-card h-100">
+            <div class="tf-card-head"><div><h2>Workload by member</h2><p>Open tasks in scope</p></div></div>
+            @if (Model.Workload.Count == 0)
+            {
+                <div class="tf-empty m-3">
+                    <i class="bi bi-people"></i>
+                    <strong>No assignments yet</strong>
+                    <p>Assign tasks to see who is carrying the work.</p>
+                </div>
+            }
+            else
+            {
+                @foreach (var member in Model.Workload)
+                {
+                    <div class="wl">
+                        <div class="nm">
+                            <b>@member.Name</b>
+                            <span class="text-body fw-semibold">@member.OpenTasks task(s)</span>
+                        </div>
+                        <div class="progress"><div class="progress-bar bar-primary" style="width:@(member.Percent)%"></div></div>
+                    </div>
+                }
+            }
+        </section>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-xl-6">
+        <section class="tf-card h-100">
+            <div class="tf-card-head"><div><h2>Tasks by status</h2><p>Board columns in scope</p></div></div>
+            @if (Model.TasksByStatus.Count == 0)
+            {
+                <div class="tf-empty m-3">
+                    <i class="bi bi-kanban"></i>
+                    <strong>No tasks yet</strong>
+                    <p>The status split appears once the board has tasks.</p>
+                </div>
+            }
+            else
+            {
+                <div class="tf-chart-box short">
+                    <canvas id="statusChartReports" data-chart="statusPie"
+                            data-endpoint="@Url.Action("StatusChart", "Dashboard", new { projectId })"></canvas>
+                </div>
+            }
+        </section>
+    </div>
+    <div class="col-xl-6">
+        <section class="tf-card h-100">
+            <div class="tf-card-head"><div><h2>Sprint reports</h2><p>Burndown and velocity for this project</p></div></div>
+            <div class="p-3 d-flex flex-column gap-2">
+                <a class="btn-soft" asp-controller="Sprints" asp-action="Burndown" asp-route-projectId="@projectId">
+                    <i class="bi bi-graph-down"></i> Open the burndown
+                </a>
+                <a class="btn-soft" asp-controller="Sprints" asp-action="Velocity" asp-route-projectId="@projectId">
+                    <i class="bi bi-bar-chart"></i> Open the velocity chart
+                </a>
+                <a class="btn-soft" asp-controller="TimeTracking" asp-action="EstimateVsActual" asp-route-projectId="@projectId">
+                    <i class="bi bi-stopwatch"></i> Estimate vs actual
+                </a>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="~/taskflow/charts.js"></script>
+}

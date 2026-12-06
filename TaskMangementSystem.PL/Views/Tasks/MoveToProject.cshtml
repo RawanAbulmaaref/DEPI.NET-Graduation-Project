@@ -1,0 +1,45 @@
+@model TaskMangementSystem.PL.ViewModels.MoveTaskViewModel
+@{
+    ViewData["Title"] = "Move task";
+    ViewData["Section"] = "Tasks & Boards";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/kanban.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Tasks / Move to another project</div>
+        <h1 class="page-title">Move task</h1>
+    </div>
+</div>
+
+<section class="panel settings-card" style="max-width: 640px;">
+    <div class="card-intro">
+        <span class="tile-icon"><i class="bi bi-arrow-left-right"></i></span>
+        <div>
+            <h2 class="panel-title">@Model.TaskTitle</h2>
+            <p class="panel-sub">Pick the column it should go to. Labels, custom field values, sprint, milestone and dependencies belong to the old project, so they are cleared when the project changes.</p>
+        </div>
+    </div>
+
+    <form asp-action="MoveToProject" method="post" class="ws-form">
+        <input type="hidden" asp-for="TaskId" />
+        <div class="mb-4">
+            <label asp-for="TargetColumnId" class="form-label">Destination</label>
+            <select asp-for="TargetColumnId" class="form-select" required>
+                @foreach (var t in Model.Targets)
+                {
+                    <option value="@t.Value">@t.Text</option>
+                }
+            </select>
+        </div>
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn-tf" disabled="@(Model.Targets.Count == 0)">Move task</button>
+            <a asp-action="Details" asp-route-id="@Model.TaskId" class="btn-tf-light">Cancel</a>
+        </div>
+    </form>
+</section>

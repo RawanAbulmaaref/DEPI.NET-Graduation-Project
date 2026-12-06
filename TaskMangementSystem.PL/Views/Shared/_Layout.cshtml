@@ -1,0 +1,145 @@
+@using TaskManagementSystem.DAL.Seed
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var sectionName = ViewData["Section"] as string ?? "TaskFlow";
+    var workspaceName = string.IsNullOrWhiteSpace(ViewData["WorkspaceName"] as string) ? "No workspace" : (string)ViewData["WorkspaceName"]!;
+
+    // Built = false renders a disabled link until that feature's controller exists.
+    // When a screen is converted, flip Built to true.
+    var nav = new[]
+    {
+        new { Label = "Dashboard",           Icon = "bi-grid",         Controller = "Home",      Action = "Index", Built = true,  Key = "h" },
+        new { Label = "Workspaces",          Icon = "bi-building",     Controller = "Workspace", Action = "Index", Built = true, Key = "w" },
+        new { Label = "Teams",               Icon = "bi-people",       Controller = "Team",      Action = "Index", Built = true, Key = "t" },
+        new { Label = "Projects",            Icon = "bi-folder",       Controller = "Project",   Action = "Index", Built = false, Key = "p" },
+        new { Label = "Tasks & Boards",      Icon = "bi-check-square", Controller = "Board",     Action = "Index", Built = true, Key = "b" },
+        new { Label = "Planning",            Icon = "bi-calendar3",    Controller = "Planning",  Action = "Index", Built = false, Key = "g" },
+        new { Label = "Time Tracking",       Icon = "bi-clock",        Controller = "TimeEntry", Action = "Index", Built = false, Key = "e" },
+        new { Label = "Reports & Analytics", Icon = "bi-bar-chart",    Controller = "Report",    Action = "Index", Built = false, Key = "r" },
+        new { Label = "Notifications", Icon = "bi-bell", Controller = "Notifications", Action = "Index", Built = true, Key = "n" },
+        new { Label = "Activity Log", Icon = "bi-clock-history", Controller = "ActivityLog", Action = "Index", Built = true, Key = "l" },
+        new { Label = "Automation",          Icon = "bi-lightning",    Controller = "Automation", Action = "Index", Built = false, Key = "a" },
+        new { Label = "Administration", Icon = "bi-shield-check", Controller = "Admin", Action = "Index", Built = true, Key = "m" },
+        new { Label = "Settings",            Icon = "bi-gear",         Controller = "Settings",  Action = "Index", Built = false, Key = "s" },
+    };
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="~/js/theme.js"></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - TaskFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/tf-shell.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    @* theme.css must load last: it layers colours and dark mode over the page styles *@
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="offcanvas-lg offcanvas-start app-sidebar" id="sidebar" tabindex="-1">
+            <a asp-controller="Home" asp-action="Index" class="brand"><span class="brand-mark"><i class="bi bi-check2-square"></i></span>TaskFlow</a>
+            @await Component.InvokeAsync("WorkspaceCard")
+            <div class="workspace-card">
+                <span class="avatar avatar-oval">@(workspaceName.Substring(0, 1).ToUpperInvariant())</span>
+                <span><strong>@workspaceName</strong><small>Workspace</small></span>
+            </div>
+
+            <ul class="side-nav">
+                @foreach (var item in nav)
+                {
+                    if (item.Controller == "Admin" && !User.IsInRole(SystemRoles.SystemAdmin))
+                    {
+                        continue;
+                    }
+
+                    var active = string.Equals(
+                        controller,
+                        item.Controller,
+                        StringComparison.OrdinalIgnoreCase
+                    ) || (item.Controller == "Board" && string.Equals(controller, "Tasks", StringComparison.OrdinalIgnoreCase));
+
+                    <li>
+                        @if (item.Built)
+                        {
+                            <a asp-controller="@item.Controller"
+                               asp-action="@item.Action"
+                               data-shortcut="@item.Key"
+                               class="@(active ? "active" : null)"
+                               aria-current="@(active ? "page" : null)">
+                                <i class="bi @item.Icon"></i>@item.Label
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="#" class="soon" title="Coming soon">
+                                <i class="bi @item.Icon"></i>@item.Label
+                            </a>
+                        }
+                    </li>
+                }
+            </ul>
+
+            @* The top-bar user menu is hidden on phones, so Sign out also lives here *@
+            <div class="sidebar-foot d-md-none">
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn-signout"><i class="bi bi-box-arrow-right"></i>Sign out</button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="topbar">
+                <button class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Open menu"><i class="bi bi-list"></i></button>
+                <nav class="crumbs" aria-label="Breadcrumb">
+                    <span>@sectionName</span><i class="bi bi-chevron-right"></i><strong>@ViewData["Title"]</strong>
+                </nav>
+                <label class="search-box d-none d-md-flex">
+                    <i class="bi bi-search"></i>
+                    <input type="search" id="globalSearch" placeholder="Search anything..." autocomplete="off" />
+                    <kbd>Ctrl K</kbd>
+                </label>
+                @* TODO: link to Project/Create when the Projects feature is built *@
+                <a href="#" class="btn-tf d-none d-sm-inline-flex"><i class="bi bi-plus-lg"></i>Quick create</a>
+                @* TODO: link to the notification centre *@
+                <a href="#" class="icon-btn d-none d-sm-grid" aria-label="Notifications"><i class="bi bi-bell"></i></a>
+                <a href="#" class="icon-btn" aria-label="Toggle theme"><i class="bi bi-moon"></i></a>
+                @await Component.InvokeAsync("UserMenu")
+            </header>
+
+            <main class="page">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <div class="modal fade" id="shortcutsModal" tabindex="-1" aria-labelledby="shortcutsTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="shortcutsTitle">Keyboard shortcuts</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="kbd-list">
+                        <li><span>Search</span><span><kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>/</kbd></span></li>
+                        <li><span>Toggle dark mode</span><kbd>T</kbd></li>
+                        <li><span>Go to Dashboard</span><span><kbd>G</kbd> then <kbd>H</kbd></span></li>
+                        <li><span>Go to Tasks &amp; Boards</span><span><kbd>G</kbd> then <kbd>B</kbd></span></li>
+                        <li><span>Show this help</span><kbd>?</kbd></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/layout.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

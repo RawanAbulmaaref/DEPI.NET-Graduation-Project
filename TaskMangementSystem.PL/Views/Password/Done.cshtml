@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Password updated";
+    ViewData["HeroTitle"] = "All set.";
+    ViewData["HeroText"] = "Your password has been updated.";
+}
+
+<div class="auth">
+    <partial name="~/Views/Account/_AuthVisual.cshtml" />
+
+    <main class="auth-panel">
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"><i class="bi bi-moon"></i></button>
+        <div class="form-wrap">
+            <h2>Password updated</h2>
+            <p class="lead2">You can sign in with your new password now.</p>
+            <a asp-controller="Account" asp-action="Login" class="btn-main d-block text-center">Go to sign in</a>
+        </div>
+    </main>
+</div>

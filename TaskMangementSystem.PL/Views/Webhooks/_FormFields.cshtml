@@ -1,0 +1,50 @@
+@model TaskMangementSystem.PL.Models.WebhookFormModel
+@{
+    var projects = ViewData["Projects"] as IReadOnlyList<ProjectOptionDto> ?? Array.Empty<ProjectOptionDto>();
+    var eventNames = ViewData["EventNames"] as IReadOnlyList<string> ?? Array.Empty<string>();
+}
+
+<div asp-validation-summary="ModelOnly" class="tf-flash error" hidden="@(ViewData.ModelState.IsValid)"></div>
+
+<div class="tf-form-grid">
+    <div>
+        <label asp-for="Name">Webhook name</label>
+        <input asp-for="Name" class="form-control" placeholder="e.g. Slack #build channel" />
+        <span asp-validation-for="Name" class="text-danger small-xs"></span>
+    </div>
+    <div>
+        <label asp-for="ProjectId">Project</label>
+        <select asp-for="ProjectId" class="form-select">
+            @foreach (var project in projects)
+            {
+                <option value="@project.Id" selected="@(Model.ProjectId == project.Id)">@project.Name</option>
+            }
+        </select>
+        <span asp-validation-for="ProjectId" class="text-danger small-xs"></span>
+    </div>
+    <div class="span-2">
+        <label asp-for="TargetUrl">Endpoint URL</label>
+        <input asp-for="TargetUrl" class="form-control" placeholder="https://hooks.example.com/taskflow" />
+        <span asp-validation-for="TargetUrl" class="text-danger small-xs"></span>
+    </div>
+</div>
+
+<h3 class="tf-section-title"><span class="badge-num">1</span>Events to send</h3>
+<div class="tf-check-grid">
+    @foreach (var eventName in eventNames)
+    {
+        <label class="tf-check">
+            <input type="checkbox" name="Events" value="@eventName" checked="@Model.Events.Contains(eventName)" />
+            @eventName
+        </label>
+    }
+</div>
+
+<label class="tf-check mt-3" style="max-width:280px">
+    <input asp-for="IsActive" />
+    Webhook is active
+</label>
+
+<p class="small-xs text-muted-tf mt-3 mb-0">
+    TaskFlow POSTs a JSON body with the event name, the task and the project. Use "Send test" on the list to check the endpoint answers.
+</p>

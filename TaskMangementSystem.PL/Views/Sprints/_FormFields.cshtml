@@ -1,0 +1,39 @@
+@model TaskMangementSystem.PL.Models.SprintFormModel
+@{
+    var projects = ViewData["Projects"] as IReadOnlyList<ProjectOptionDto> ?? Array.Empty<ProjectOptionDto>();
+}
+
+<div asp-validation-summary="ModelOnly" class="tf-flash error" hidden="@(ViewData.ModelState.IsValid)"></div>
+
+<div class="tf-form-grid">
+    <div>
+        <label asp-for="Name">Sprint name</label>
+        <input asp-for="Name" class="form-control" placeholder="e.g. Sprint 4 - Beta polish" />
+        <span asp-validation-for="Name" class="text-danger small-xs"></span>
+    </div>
+    <div>
+        <label asp-for="ProjectId">Project</label>
+        <select asp-for="ProjectId" class="form-select">
+            @foreach (var project in projects)
+            {
+                <option value="@project.Id" selected="@(Model.ProjectId == project.Id)">@project.Name</option>
+            }
+        </select>
+        <span asp-validation-for="ProjectId" class="text-danger small-xs"></span>
+    </div>
+    <div>
+        <label asp-for="StartDate">Start date</label>
+        <input asp-for="StartDate" class="form-control" type="date" />
+        <span asp-validation-for="StartDate" class="text-danger small-xs"></span>
+    </div>
+    <div>
+        <label asp-for="EndDate">End date</label>
+        <input asp-for="EndDate" class="form-control" type="date" />
+        <span asp-validation-for="EndDate" class="text-danger small-xs"></span>
+    </div>
+    <div class="span-2">
+        <label asp-for="Goal">Sprint goal</label>
+        <textarea asp-for="Goal" class="form-control" rows="3" placeholder="What should be true when this sprint closes?"></textarea>
+        <span asp-validation-for="Goal" class="text-danger small-xs"></span>
+    </div>
+</div>

@@ -1,0 +1,159 @@
+@model TaskMangementSystem.PL.Models.AutomationRuleFormModel
+@{
+    var projects = ViewData["Projects"] as IReadOnlyList<ProjectOptionDto> ?? Array.Empty<ProjectOptionDto>();
+    var users = ViewData["Users"] as IReadOnlyList<UserOptionDto> ?? Array.Empty<UserOptionDto>();
+    var labels = ViewData["Labels"] as IReadOnlyList<LabelOptionDto> ?? Array.Empty<LabelOptionDto>();
+    var columns = ViewData["Columns"] as IReadOnlyList<ColumnOptionDto> ?? Array.Empty<ColumnOptionDto>();
+    var webhooks = ViewData["Webhooks"] as IReadOnlyList<WebhookOptionDto> ?? Array.Empty<WebhookOptionDto>();
+    var triggers = AutomationTriggerTypes.All;
+    var actions = AutomationActionTypes.All;
+}
+
+<div asp-validation-summary="ModelOnly" class="tf-flash error" hidden="@(ViewData.ModelState.IsValid)"></div>
+
+<div class="tf-form-grid">
+    <div>
+        <label asp-for="Name">Rule name</label>
+        <input asp-for="Name" class="form-control" placeholder="e.g. Move finished tasks to Done" />
+        <span asp-validation-for="Name" class="text-danger small-xs"></span>
+    </div>
+    <div>
+        <label asp-for="ProjectId">Project</label>
+        <select asp-for="ProjectId" class="form-select">
+            @foreach (var project in projects)
+            {
+                <option value="@project.Id" selected="@(Model.ProjectId == project.Id)">@project.Name</option>
+            }
+        </select>
+        <span asp-validation-for="ProjectId" class="text-danger small-xs"></span>
+    </div>
+</div>
+
+<h3 class="tf-section-title"><span class="badge-num">1</span>When this happens</h3>
+<div class="tf-form-grid">
+    <div>
+        <label asp-for="TriggerType">Trigger</label>
+        <select asp-for="TriggerType" class="form-select" id="triggerSelect">
+            @foreach (var trigger in triggers)
+            {
+                <option value="@trigger.Value" selected="@(Model.TriggerType == trigger.Value)">@trigger.Label</option>
+            }
+        </select>
+        <span asp-validation-for="TriggerType" class="text-danger small-xs"></span>
+    </div>
+    <div id="leadMinutesBlock">
+        <label asp-for="DueDateLeadMinutes">Minutes before the due date</label>
+        <input asp-for="DueDateLeadMinutes" class="form-control" type="number" min="1" max="43200" />
+        <span asp-validation-for="DueDateLeadMinutes" class="text-danger small-xs"></span>
+    </div>
+</div>
+
+<div class="tf-hint-list">
+    @foreach (var trigger in triggers)
+    {
+        <p class="small-xs text-muted-tf mb-0"><strong>@trigger.Label:</strong> @trigger.Description</p>
+    }
+</div>
+
+<h3 class="tf-section-title"><span class="badge-num">2</span>Then do this</h3>
+<div class="tf-form-grid">
+    <div>
+        <label asp-for="ActionType">Action</label>
+        <select asp-for="ActionType" class="form-select" id="actionSelect">
+            @foreach (var action in actions)
+            {
+                <option value="@action.Value" selected="@(Model.ActionType == action.Value)">@action.Label</option>
+            }
+        </select>
+        <span asp-validation-for="ActionType" class="text-danger small-xs"></span>
+    </div>
+    <div id="assignBlock">
+        <label asp-for="AutoAssignUserId">Assign to</label>
+        <select asp-for="AutoAssignUserId" class="form-select">
+            <option value="">- choose a user -</option>
+            @foreach (var user in users)
+            {
+                <option value="@user.Id" selected="@(Model.AutoAssignUserId == user.Id)">@user.DisplayName</option>
+            }
+        </select>
+        <span asp-validation-for="AutoAssignUserId" class="text-danger small-xs"></span>
+    </div>
+    <div id="webhookBlock">
+        <label asp-for="WebhookId">Webhook</label>
+        <select asp-for="WebhookId" class="form-select">
+            <option value="">- choose a webhook -</option>
+            @foreach (var webhook in webhooks)
+            {
+                <option value="@webhook.Id" selected="@(Model.WebhookId == webhook.Id)">@webhook.Name</option>
+            }
+        </select>
+        <span asp-validation-for="WebhookId" class="text-danger small-xs"></span>
+    </div>
+</div>
+
+<div id="labelBlock" class="mt-3">
+    <label>Labels to add</label>
+    @if (labels.Count == 0)
+    {
+        <p class="small-xs text-muted-tf mb-0">This project has no labels yet.</p>
+    }
+    else
+    {
+        <div class="tf-check-grid">
+            @foreach (var label in labels)
+            {
+                <label class="tf-check">
+                    <input type="checkbox" name="LabelIds" value="@label.Id" checked="@Model.LabelIds.Contains(label.Id)" />
+                    <span class="swatch" style="background:@label.Color"></span>@label.Name
+                </label>
+            }
+        </div>
+    }
+</div>
+
+<h3 class="tf-section-title"><span class="badge-num">3</span>Only when the task is</h3>
+<div id="columnBlock">
+    @if (columns.Count == 0)
+    {
+        <p class="small-xs text-muted-tf mb-0">This project has no board columns yet.</p>
+    }
+    else
+    {
+        <div class="tf-check-grid">
+            @foreach (var column in columns)
+            {
+                <label class="tf-check">
+                    <input type="checkbox" name="ColumnIds" value="@column.Id" checked="@Model.ColumnIds.Contains(column.Id)" />
+                    @column.Name <span class="text-muted-tf small-xs">(@column.BoardName)</span>
+                </label>
+            }
+        </div>
+    }
+</div>
+
+<label class="tf-check mt-3" style="max-width:280px">
+    <input asp-for="IsEnabled" />
+    Rule is enabled
+</label>
+
+<script>
+    (function () {
+        var trigger = document.getElementById('triggerSelect');
+        var action = document.getElementById('actionSelect');
+        var lead = document.getElementById('leadMinutesBlock');
+        var assign = document.getElementById('assignBlock');
+        var webhook = document.getElementById('webhookBlock');
+        var labelBlock = document.getElementById('labelBlock');
+
+        function sync() {
+            if (lead) lead.hidden = !trigger || trigger.value !== 'TaskDueDateApproaching';
+            if (assign) assign.hidden = !action || action.value !== 'AutoAssign';
+            if (webhook) webhook.hidden = !action || action.value !== 'CallWebhook';
+            if (labelBlock) labelBlock.hidden = !action || action.value !== 'AddLabels';
+        }
+
+        if (trigger) trigger.addEventListener('change', sync);
+        if (action) action.addEventListener('change', sync);
+        sync();
+    })();
+</script>

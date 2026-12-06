@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Section"] = "Home";
+}
+
+<div class="page-head align-items-center">
+    <div>
+        <div class="page-eyebrow">Home / Dashboard</div>
+        <h1 class="page-title">Welcome to TaskFlow</h1>
+    </div>
+</div>
+
+<section class="panel p-4">
+    <p class="mb-1">You are signed in as <strong>@User.Identity?.Name</strong>.</p>
+    @* TODO: replace with the real dashboard when the Workspace and Projects screens are ready *@
+    <p class="text-secondary mb-0">The shared layout is working. Press <kbd>?</kbd> to see the keyboard shortcuts.</p>
+</section>
