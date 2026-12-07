@@ -2,6 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using TaskManagementSystem.Domain.Entities;
 
 namespace TaskMangementSystem.PL.ViewModels
 {
@@ -146,6 +147,17 @@ namespace TaskMangementSystem.PL.ViewModels
         public List<DependencyViewModel> Predecessors { get; set; } = new();
         public List<DependencyViewModel> Successors { get; set; } = new();
         public List<CustomFieldValueViewModel> CustomFields { get; set; } = new();
+
+        // Comments
+        public IReadOnlyList<Comment> Comments { get; set; } = Array.Empty<Comment>();
+        public string CurrentUserId { get; set; } = string.Empty;
+        public bool CanComment { get; set; }
+
+        // Attachments
+        public IReadOnlyList<Attachment> Attachments { get; set; }
+            = Array.Empty<Attachment>();
+
+        public bool CanUploadAttachment { get; set; }
 
         // Permission flags: the view hides what the user is not allowed to do
         public bool CanEdit { get; set; }

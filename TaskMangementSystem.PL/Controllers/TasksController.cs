@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -16,24 +17,29 @@ namespace TaskMangementSystem.PL.Controllers
         private readonly ITaskDependencyService _dependencies;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IPermissionChecker _permissions;
+        private readonly ICommentService _comments;
+        private readonly IAttachmentService _attachments;
 
         public TasksController(
             ITaskService tasks,
             ITaskDependencyService dependencies,
             UserManager<ApplicationUser> userManager,
-            IPermissionChecker permissions)
+            IPermissionChecker permissions,
+            ICommentService comments,
+            IAttachmentService attachments)
         {
             _tasks = tasks;
             _dependencies = dependencies;
             _userManager = userManager;
             _permissions = permissions;
+            _comments = comments;
+            _attachments = attachments;
         }
 
         private string UserId => _userManager.GetUserId(User)!;
 
         // ---------- Create ----------
 
-        // /Tasks/Create?columnId=3
         [HttpGet]
         [Authorize(Policy = PermissionNames.TaskCreate)]
         public async Task<IActionResult> Create(int columnId)
@@ -62,15 +68,22 @@ namespace TaskMangementSystem.PL.Controllers
 
             if (ModelState.IsValid)
             {
-                // Without Task.Assign the new task starts with no assignees
-                var assignees = await CanAssignAsync() ? model.Input.AssigneeIds : new List<string>();
+                var assignees = await CanAssignAsync()
+                    ? model.Input.AssigneeIds
+                    : new List<string>();
+
                 var result = await _tasks.CreateAsync(
-                    TaskViewModelMapper.ToDraft(model.Input), model.Input.LabelIds, assignees, UserId);
+                    TaskViewModelMapper.ToDraft(model.Input),
+                    model.Input.LabelIds,
+                    assignees,
+                    UserId);
 
                 if (result.Succeeded)
                     return RedirectToAction(nameof(Details), new { id = result.Value });
 
-                ModelState.AddModelError(string.Empty, result.Error ?? "Could not create the task.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    result.Error ?? "Could not create the task.");
             }
 
             var options = await BuildOptionsAsync(boardId.Value);
@@ -78,6 +91,7 @@ namespace TaskMangementSystem.PL.Controllers
 
             model.Options = options;
             model.CanAssign = await CanAssignAsync();
+
             return View("Form", model);
         }
 
@@ -113,22 +127,34 @@ namespace TaskMangementSystem.PL.Controllers
 
             if (ModelState.IsValid)
             {
-                // Without Task.Assign the current assignees are kept as they are
                 var assignees = model.Input.AssigneeIds;
+
                 if (!await CanAssignAsync())
                 {
-                    var current = await _tasks.GetForEditAsync(model.Input.Id ?? 0, UserId);
-                    assignees = current?.Assignees.Select(a => a.UserId).ToList() ?? new List<string>();
+                    var current = await _tasks.GetForEditAsync(
+                        model.Input.Id ?? 0,
+                        UserId);
+
+                    assignees = current?.Assignees
+                        .Select(a => a.UserId)
+                        .ToList() ?? new List<string>();
                 }
 
                 var result = await _tasks.UpdateAsync(
-                    TaskViewModelMapper.ToDraft(model.Input), model.Input.LabelIds, assignees,
-                    model.Input.RowVersion, UserId);
+                    TaskViewModelMapper.ToDraft(model.Input),
+                    model.Input.LabelIds,
+                    assignees,
+                    model.Input.RowVersion,
+                    UserId);
 
                 if (result.Succeeded)
-                    return RedirectToAction(nameof(Details), new { id = model.Input.Id });
+                    return RedirectToAction(
+                        nameof(Details),
+                        new { id = model.Input.Id });
 
-                ModelState.AddModelError(string.Empty, result.Error ?? "Could not save the task.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    result.Error ?? "Could not save the task.");
             }
 
             var options = await BuildOptionsAsync(boardId.Value);
@@ -137,6 +163,7 @@ namespace TaskMangementSystem.PL.Controllers
             model.IsEdit = true;
             model.Options = options;
             model.CanAssign = await CanAssignAsync();
+
             return View("Form", model);
         }
 
@@ -152,15 +179,6 @@ namespace TaskMangementSystem.PL.Controllers
             return View(model);
         }
 
-        // JSON version of the details: lets you test the backend before the view exists
-        [HttpGet]
-        [Authorize(Policy = PermissionNames.TaskView)]
-        public async Task<IActionResult> DetailsData(int id)
-        {
-            var model = await BuildDetailsAsync(id);
-            return model == null ? NotFound() : Json(model);
-        }
-
         // ---------- Archive / copy / move ----------
 
         [HttpPost]
@@ -169,6 +187,7 @@ namespace TaskMangementSystem.PL.Controllers
         public async Task<IActionResult> Archive(int id, int boardId)
         {
             var result = await _tasks.ArchiveAsync(id, UserId);
+
             if (!result.Succeeded)
             {
                 TempData["Error"] = result.Error;
@@ -184,13 +203,16 @@ namespace TaskMangementSystem.PL.Controllers
         public async Task<IActionResult> Copy(int id)
         {
             var result = await _tasks.CopyAsync(id, UserId);
+
             if (!result.Succeeded)
             {
                 TempData["Error"] = result.Error;
                 return RedirectToAction(nameof(Details), new { id });
             }
 
-            return RedirectToAction(nameof(Details), new { id = result.Value });
+            return RedirectToAction(
+                nameof(Details),
+                new { id = result.Value });
         }
 
         [HttpGet]
@@ -204,7 +226,8 @@ namespace TaskMangementSystem.PL.Controllers
             {
                 TaskId = task.Id,
                 TaskTitle = task.Title,
-                Targets = TaskViewModelMapper.ToMoveTargets(await _tasks.GetMoveTargetsAsync(UserId))
+                Targets = TaskViewModelMapper.ToMoveTargets(
+                    await _tasks.GetMoveTargetsAsync(UserId))
             });
         }
 
@@ -213,14 +236,22 @@ namespace TaskMangementSystem.PL.Controllers
         [Authorize(Policy = PermissionNames.TaskMove)]
         public async Task<IActionResult> MoveToProject(MoveTaskViewModel model)
         {
-            var result = await _tasks.MoveToProjectAsync(model.TaskId, model.TargetColumnId, UserId);
+            var result = await _tasks.MoveToProjectAsync(
+                model.TaskId,
+                model.TargetColumnId,
+                UserId);
+
             if (!result.Succeeded)
             {
                 TempData["Error"] = result.Error;
-                return RedirectToAction(nameof(MoveToProject), new { id = model.TaskId });
+                return RedirectToAction(
+                    nameof(MoveToProject),
+                    new { id = model.TaskId });
             }
 
-            return RedirectToAction(nameof(Details), new { id = model.TaskId });
+            return RedirectToAction(
+                nameof(Details),
+                new { id = model.TaskId });
         }
 
         // ---------- Checklist ----------
@@ -230,8 +261,13 @@ namespace TaskMangementSystem.PL.Controllers
         [Authorize(Policy = PermissionNames.TaskEdit)]
         public async Task<IActionResult> AddChecklistItem(int taskId, string title)
         {
-            var result = await _tasks.AddChecklistItemAsync(taskId, title, UserId);
-            if (!result.Succeeded) TempData["Error"] = result.Error;
+            var result = await _tasks.AddChecklistItemAsync(
+                taskId,
+                title,
+                UserId);
+
+            if (!result.Succeeded)
+                TempData["Error"] = result.Error;
 
             return RedirectToAction(nameof(Details), new { id = taskId });
         }
@@ -242,7 +278,9 @@ namespace TaskMangementSystem.PL.Controllers
         public async Task<IActionResult> ToggleChecklistItem(int itemId, int taskId)
         {
             var result = await _tasks.ToggleChecklistItemAsync(itemId, UserId);
-            if (!result.Succeeded) TempData["Error"] = result.Error;
+
+            if (!result.Succeeded)
+                TempData["Error"] = result.Error;
 
             return RedirectToAction(nameof(Details), new { id = taskId });
         }
@@ -252,10 +290,19 @@ namespace TaskMangementSystem.PL.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Policy = PermissionNames.TaskEdit)]
-        public async Task<IActionResult> SetCustomFieldValue(int taskId, int customFieldId, string? value)
+        public async Task<IActionResult> SetCustomFieldValue(
+            int taskId,
+            int customFieldId,
+            string? value)
         {
-            var result = await _tasks.SetCustomFieldValueAsync(taskId, customFieldId, value, UserId);
-            if (!result.Succeeded) TempData["Error"] = result.Error;
+            var result = await _tasks.SetCustomFieldValueAsync(
+                taskId,
+                customFieldId,
+                value,
+                UserId);
+
+            if (!result.Succeeded)
+                TempData["Error"] = result.Error;
 
             return RedirectToAction(nameof(Details), new { id = taskId });
         }
@@ -266,10 +313,20 @@ namespace TaskMangementSystem.PL.Controllers
         [ValidateAntiForgeryToken]
         [Authorize(Policy = PermissionNames.TaskEdit)]
         public async Task<IActionResult> AddDependency(
-            int taskId, int predecessorTaskId, string dependencyType = "FinishToStart", int lagMinutes = 0)
+            int taskId,
+            int predecessorTaskId,
+            string dependencyType = "FinishToStart",
+            int lagMinutes = 0)
         {
-            var result = await _dependencies.AddAsync(taskId, predecessorTaskId, dependencyType, lagMinutes, UserId);
-            if (!result.Succeeded) TempData["Error"] = result.Error;
+            var result = await _dependencies.AddAsync(
+                taskId,
+                predecessorTaskId,
+                dependencyType,
+                lagMinutes,
+                UserId);
+
+            if (!result.Succeeded)
+                TempData["Error"] = result.Error;
 
             return RedirectToAction(nameof(Details), new { id = taskId });
         }
@@ -277,15 +334,22 @@ namespace TaskMangementSystem.PL.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Policy = PermissionNames.TaskEdit)]
-        public async Task<IActionResult> RemoveDependency(int taskId, int predecessorTaskId)
+        public async Task<IActionResult> RemoveDependency(
+            int taskId,
+            int predecessorTaskId)
         {
-            var result = await _dependencies.RemoveAsync(taskId, predecessorTaskId, UserId);
-            if (!result.Succeeded) TempData["Error"] = result.Error;
+            var result = await _dependencies.RemoveAsync(
+                taskId,
+                predecessorTaskId,
+                UserId);
+
+            if (!result.Succeeded)
+                TempData["Error"] = result.Error;
 
             return RedirectToAction(nameof(Details), new { id = taskId });
         }
 
-        // ---------- helpers ----------
+        // ---------- Helpers ----------
 
         private async Task<TaskFormOptionsViewModel?> BuildOptionsAsync(int boardId)
         {
@@ -293,7 +357,14 @@ namespace TaskMangementSystem.PL.Controllers
             if (data == null) return null;
 
             var (board, project, labels, users, sprints, milestones) = data.Value;
-            return TaskViewModelMapper.ToFormOptions(board, project, labels, users, sprints, milestones);
+
+            return TaskViewModelMapper.ToFormOptions(
+                board,
+                project,
+                labels,
+                users,
+                sprints,
+                milestones);
         }
 
         private async Task<TaskDetailsViewModel?> BuildDetailsAsync(int taskId)
@@ -302,15 +373,53 @@ namespace TaskMangementSystem.PL.Controllers
             if (data == null) return null;
 
             var (task, predecessors, successors, fields, allowedValues) = data.Value;
-            var model = TaskViewModelMapper.ToDetailsViewModel(task, predecessors, successors, fields, allowedValues);
-            model.CanEdit = await _permissions.HasPermissionAsync(UserId, PermissionNames.TaskEdit);
-            model.CanCreate = await _permissions.HasPermissionAsync(UserId, PermissionNames.TaskCreate);
-            model.CanMove = await _permissions.HasPermissionAsync(UserId, PermissionNames.TaskMove);
-            model.CanArchive = await _permissions.HasPermissionAsync(UserId, PermissionNames.TaskDelete);
+
+            var model = TaskViewModelMapper.ToDetailsViewModel(
+                task,
+                predecessors,
+                successors,
+                fields,
+                allowedValues);
+
+            // Comments
+            model.Comments = await _comments.GetByTaskAsync(taskId);
+            model.CurrentUserId = UserId;
+
+            model.CanComment = await _permissions.HasPermissionAsync(
+                UserId,
+                PermissionNames.CommentCreate,
+                workspaceId: task.Column.Board.Project.WorkspaceId);
+
+            // Attachments
+            model.Attachments = await _attachments.GetByTaskAsync(taskId);
+
+            model.CanUploadAttachment = await _permissions.HasPermissionAsync(
+                UserId,
+                PermissionNames.AttachmentUpload,
+                workspaceId: task.Column.Board.Project.WorkspaceId);
+
+            model.CanEdit = await _permissions.HasPermissionAsync(
+                UserId,
+                PermissionNames.TaskEdit);
+
+            model.CanCreate = await _permissions.HasPermissionAsync(
+                UserId,
+                PermissionNames.TaskCreate);
+
+            model.CanMove = await _permissions.HasPermissionAsync(
+                UserId,
+                PermissionNames.TaskMove);
+
+            model.CanArchive = await _permissions.HasPermissionAsync(
+                UserId,
+                PermissionNames.TaskDelete);
+
             return model;
         }
 
         private Task<bool> CanAssignAsync() =>
-            _permissions.HasPermissionAsync(UserId, PermissionNames.TaskAssign);
+            _permissions.HasPermissionAsync(
+                UserId,
+                PermissionNames.TaskAssign);
     }
 }
