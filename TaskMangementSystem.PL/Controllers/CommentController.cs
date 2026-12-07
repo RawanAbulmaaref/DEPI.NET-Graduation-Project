@@ -5,7 +5,6 @@ using TaskManagementSystem.BLL.Interfaces;
 using TaskManagementSystem.DAL.Interfaces;
 using TaskManagementSystem.DAL.Seed;
 using TaskManagementSystem.Domain.Entities;
-using TaskMangementSystem.PL.ViewModels;
 
 namespace TaskMangementSystem.PL.Controllers;
 
@@ -44,24 +43,18 @@ public class CommentController : Controller
             workspaceId: task.Column.Board.Project.WorkspaceId);
     }
 
+    // Redirect to the task details page where comments are displayed.
+    private IActionResult RedirectToTask(int taskId)
+    {
+        return RedirectToAction("Details", "Tasks", new { id = taskId });
+    }
+
     public async Task<IActionResult> Index(int taskId)
     {
         if (!await CanAccessTaskAsync(taskId, PermissionNames.TaskView))
             return NotFound();
 
-        var comments = await _comments.GetByTaskAsync(taskId);
-
-        var model = new CommentsViewModel
-        {
-            TaskId = taskId,
-            CurrentUserId = UserId,
-            Comments = comments
-        };
-
-        ViewData["Title"] = "Comments";
-        ViewData["Section"] = "Collaboration";
-
-        return View(model);
+        return RedirectToTask(taskId);
     }
 
     [HttpPost]
@@ -77,7 +70,7 @@ public class CommentController : Controller
         if (string.IsNullOrWhiteSpace(content))
         {
             TempData["Error"] = "Comment cannot be empty.";
-            return RedirectToAction(nameof(Index), new { taskId });
+            return RedirectToTask(taskId);
         }
 
         try
@@ -97,7 +90,7 @@ public class CommentController : Controller
             TempData["Error"] = ex.Message;
         }
 
-        return RedirectToAction(nameof(Index), new { taskId });
+        return RedirectToTask(taskId);
     }
 
     [HttpPost]
@@ -118,7 +111,7 @@ public class CommentController : Controller
         if (string.IsNullOrWhiteSpace(content))
         {
             TempData["Error"] = "Comment cannot be empty.";
-            return RedirectToAction(nameof(Index), new { taskId = comment.TaskId });
+            return RedirectToTask(comment.TaskId);
         }
 
         var updated = await _comments.UpdateAsync(commentId, content);
@@ -126,7 +119,7 @@ public class CommentController : Controller
         TempData[updated ? "Success" : "Error"] =
             updated ? "Comment updated successfully." : "Comment was not found.";
 
-        return RedirectToAction(nameof(Index), new { taskId = comment.TaskId });
+        return RedirectToTask(comment.TaskId);
     }
 
     [HttpPost]
@@ -149,7 +142,7 @@ public class CommentController : Controller
             TempData["Error"] =
                 "Cannot delete this comment because it has replies.";
 
-            return RedirectToAction(nameof(Index), new { taskId = comment.TaskId });
+            return RedirectToTask(comment.TaskId);
         }
 
         var deleted = await _comments.DeleteAsync(commentId);
@@ -157,6 +150,6 @@ public class CommentController : Controller
         TempData[deleted ? "Success" : "Error"] =
             deleted ? "Comment deleted successfully." : "Comment was not found.";
 
-        return RedirectToAction(nameof(Index), new { taskId = comment.TaskId });
+        return RedirectToTask(comment.TaskId);
     }
 }
