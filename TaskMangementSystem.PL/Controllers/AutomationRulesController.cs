@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TaskManagementSystem.BLL.Common;
 using TaskManagementSystem.BLL.DTOs.Automation;
-using TaskManagementSystem.BLL.Service.Interfaces;
+using TaskManagementSystem.BLL.Interfaces;
 using TaskMangementSystem.PL.Models;
 using TaskMangementSystem.PL.Services;
 

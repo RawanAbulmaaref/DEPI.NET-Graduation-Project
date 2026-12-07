@@ -14,6 +14,11 @@ public class ServiceResult
 
     public static ServiceResult Fail(string error, string? field = null)
         => new() { Error = error, ErrorField = field };
+
+    // The same two results under the names the planning and automation services use
+    public static ServiceResult Success() => Ok();
+
+    public static ServiceResult Failure(string error, string? field = null) => Fail(error, field);
 }
 
 public class ServiceResult<T> : ServiceResult
@@ -24,4 +29,8 @@ public class ServiceResult<T> : ServiceResult
 
     public new static ServiceResult<T> Fail(string error, string? field = null)
         => new() { Error = error, ErrorField = field };
+
+    public static ServiceResult<T> Success(T value) => Ok(value);
+
+    public new static ServiceResult<T> Failure(string error, string? field = null) => Fail(error, field);
 }

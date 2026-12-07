@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using TaskManagementSystem.BLL.Common;
 using TaskManagementSystem.BLL.DTOs.Automation;
-using TaskManagementSystem.BLL.Service.Interfaces;
+using TaskManagementSystem.BLL.Interfaces;
 using TaskManagementSystem.DAL.Interfaces;
 using TaskManagementSystem.DAL.Repositories;
 using TaskManagementSystem.Domain.Entities;

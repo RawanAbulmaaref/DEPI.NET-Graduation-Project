@@ -1,6 +1,6 @@
 @model IReadOnlyList<EstimateVsActualDto>
 @{
-    Layout = "_TaskFlowLayout";
+    Layout = "_Layout";
     var projectId = ViewData["ProjectId"] as int?;
     var projects = ViewData["Projects"] as IReadOnlyList<ProjectOptionDto> ?? Array.Empty<ProjectOptionDto>();
     var estimated = Model.Sum(row => row.EstimatedMinutes);

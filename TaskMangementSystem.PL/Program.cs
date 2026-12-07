@@ -67,6 +67,9 @@ namespace TaskMangementSystem.PL
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
             builder.Services.AddBusinessServices();
+
+            // Background job: runs the due-date automation rules every few minutes
+            builder.Services.AddHostedService<AutomationRuleWorker>();
             builder.Services.AddPermissionPolicies();
 
             var app = builder.Build();
@@ -82,6 +85,9 @@ namespace TaskMangementSystem.PL
 
                 // Seed roles, permissions and project templates
                 DbSeeder.SeedAsync(context).GetAwaiter().GetResult();
+
+                // Sample workspace, project, board, tasks, sprints, time entries and automation
+                DemoDataSeeder.SeedAsync(context).GetAwaiter().GetResult();
 
                 // Create the System Admin account
                 IdentitySeeder.SeedSystemAdminAsync(

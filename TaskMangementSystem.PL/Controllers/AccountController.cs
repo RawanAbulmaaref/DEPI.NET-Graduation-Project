@@ -72,6 +72,11 @@ namespace TaskManagementSystem.PL.Controllers
                     user,
                     isPersistent: false);
 
+                // Give the new account a sample workspace so every screen has data
+                var demoDb = HttpContext.RequestServices
+                    .GetRequiredService<TaskManagementSystem.DAL.DBContext.AppDbContext>();
+                await DemoDataSeeder.SeedAsync(demoDb, user.Id);
+
                 return RedirectToAction("Index", "Home");
             }
 

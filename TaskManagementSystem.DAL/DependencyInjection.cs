@@ -51,6 +51,15 @@ public static class DependencyInjection
         services.AddScoped<INotificationPreferenceRepository, NotificationPreferenceRepository>();
         services.AddScoped<IActivityLogEntryRepository, ActivityLogEntryRepository>();
 
+        // Time tracking, planning, automation and dashboard (Rawan's features)
+        services.AddScoped<ITimeEntryRepository, TimeEntryRepository>();
+        services.AddScoped<IDashboardWidgetRepository, DashboardWidgetRepository>();
+        services.AddScoped<IWebhookRepository, WebhookRepository>();
+        services.AddScoped<IWebhookEventRepository, WebhookEventRepository>();
+        services.AddScoped<IAutomationRuleRepository, AutomationRuleRepository>();
+        services.AddScoped<IAutomationRuleLabelRepository, AutomationRuleLabelRepository>();
+        services.AddScoped<IAutomationRuleColumnRepository, AutomationRuleColumnRepository>();
+
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;

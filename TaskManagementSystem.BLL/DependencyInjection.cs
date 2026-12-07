@@ -35,6 +35,20 @@ public static class DependencyInjection
         services.AddScoped<INotificationPreferenceService, NotificationPreferenceService>();
         services.AddScoped<IActivityLogEntryService, ActivityLogEntryService>();
 
+        // Planning, time tracking, dashboard, automation and webhooks (Rawan's features)
+        services.AddScoped<ITimeTrackingService, TimeTrackingService>();
+        services.AddScoped<IMilestoneService, MilestoneService>();
+        services.AddScoped<ISprintService, SprintService>();
+        services.AddScoped<ISprintMetricsService, SprintMetricsService>();
+        services.AddScoped<IGanttService, GanttService>();
+        services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IDashboardWidgetService, DashboardWidgetService>();
+        services.AddScoped<ILookupService, LookupService>();
+        services.AddScoped<IAutomationRuleService, AutomationRuleService>();
+        services.AddScoped<IAutomationEngineService, AutomationEngineService>();
+        services.AddScoped<IWebhookService, WebhookService>();
+        services.AddScoped<IWebhookDispatchService, WebhookDispatchService>();
+
         return services;
     }
 }

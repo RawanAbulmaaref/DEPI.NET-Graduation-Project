@@ -8,19 +8,22 @@
     // When a screen is converted, flip Built to true.
     var nav = new[]
     {
-        new { Label = "Dashboard",           Icon = "bi-grid",         Controller = "Home",      Action = "Index", Built = true,  Key = "h" },
-        new { Label = "Workspaces",          Icon = "bi-building",     Controller = "Workspace", Action = "Index", Built = true, Key = "w" },
-        new { Label = "Teams",               Icon = "bi-people",       Controller = "Team",      Action = "Index", Built = true, Key = "t" },
-        new { Label = "Projects",            Icon = "bi-folder",       Controller = "Project",   Action = "Index", Built = false, Key = "p" },
-        new { Label = "Tasks & Boards",      Icon = "bi-check-square", Controller = "Board",     Action = "Index", Built = true, Key = "b" },
-        new { Label = "Planning",            Icon = "bi-calendar3",    Controller = "Planning",  Action = "Index", Built = false, Key = "g" },
-        new { Label = "Time Tracking",       Icon = "bi-clock",        Controller = "TimeEntry", Action = "Index", Built = false, Key = "e" },
-        new { Label = "Reports & Analytics", Icon = "bi-bar-chart",    Controller = "Report",    Action = "Index", Built = false, Key = "r" },
-        new { Label = "Notifications", Icon = "bi-bell", Controller = "Notifications", Action = "Index", Built = true, Key = "n" },
-        new { Label = "Activity Log", Icon = "bi-clock-history", Controller = "ActivityLog", Action = "Index", Built = true, Key = "l" },
-        new { Label = "Automation",          Icon = "bi-lightning",    Controller = "Automation", Action = "Index", Built = false, Key = "a" },
-        new { Label = "Administration", Icon = "bi-shield-check", Controller = "Admin", Action = "Index", Built = true, Key = "m" },
-        new { Label = "Settings",            Icon = "bi-gear",         Controller = "Settings",  Action = "Index", Built = false, Key = "s" },
+        new { Label = "Dashboard",           Icon = "bi-grid",         Controller = "Dashboard",      Action = "Index", Built = true,  Key = "h" },
+        new { Label = "Workspaces",          Icon = "bi-building",     Controller = "Workspace",      Action = "Index", Built = true,  Key = "w" },
+        new { Label = "Teams",               Icon = "bi-people",       Controller = "Team",           Action = "Index", Built = true,  Key = "t" },
+        new { Label = "Projects",            Icon = "bi-folder",       Controller = "Project",        Action = "Index", Built = false, Key = "p" },
+        new { Label = "Tasks & Boards",      Icon = "bi-check-square", Controller = "Board",          Action = "Index", Built = true,  Key = "b" },
+        new { Label = "Milestones",          Icon = "bi-flag",         Controller = "Milestones",     Action = "Index", Built = true,  Key = "g" },
+        new { Label = "Sprints",             Icon = "bi-arrow-repeat", Controller = "Sprints",        Action = "Index", Built = true,  Key = "s" },
+        new { Label = "Gantt",               Icon = "bi-calendar3",    Controller = "Gantt",          Action = "Index", Built = true,  Key = "j" },
+        new { Label = "Time Tracking",       Icon = "bi-clock",        Controller = "TimeTracking",   Action = "Index", Built = true,  Key = "e" },
+        new { Label = "Reports & Analytics", Icon = "bi-bar-chart",    Controller = "Dashboard",      Action = "Reports", Built = true, Key = "r" },
+        new { Label = "Automation",          Icon = "bi-lightning",    Controller = "AutomationRules", Action = "Index", Built = true, Key = "a" },
+        new { Label = "Webhooks",            Icon = "bi-broadcast",    Controller = "Webhooks",       Action = "Index", Built = true,  Key = "k" },
+        new { Label = "Notifications",       Icon = "bi-bell",         Controller = "Notifications",  Action = "Index", Built = true,  Key = "n" },
+        new { Label = "Activity Log",        Icon = "bi-clock-history", Controller = "ActivityLog",   Action = "Index", Built = true,  Key = "l" },
+        new { Label = "Administration",      Icon = "bi-shield-check", Controller = "Admin",          Action = "Index", Built = true,  Key = "m" },
+        new { Label = "Settings",            Icon = "bi-gear",         Controller = "Settings",       Action = "Index", Built = false, Key = "q" },
     };
 }
 <!DOCTYPE html>
@@ -39,6 +42,19 @@
     @await RenderSectionAsync("Styles", required: false)
     @* theme.css must load last: it layers colours and dark mode over the page styles *@
     <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    @* Her screens keep their own component stylesheets; loaded only on her pages, after the team's *@
+    @{
+        var herScreens = new[] { "Dashboard", "Milestones", "Sprints", "Gantt", "TimeTracking", "AutomationRules", "Webhooks" };
+        var herPage = herScreens.Contains(controller, StringComparer.OrdinalIgnoreCase);
+    }
+    @if (herPage)
+    {
+        <link rel="stylesheet" href="~/css/shell.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/taskflow.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/planning.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/automation.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
+    }
 </head>
 <body>
     <div class="app-shell">
@@ -62,7 +78,8 @@
                         controller,
                         item.Controller,
                         StringComparison.OrdinalIgnoreCase
-                    ) || (item.Controller == "Board" && string.Equals(controller, "Tasks", StringComparison.OrdinalIgnoreCase));
+                    ) || (item.Controller == "Board" && string.Equals(controller, "Tasks", StringComparison.OrdinalIgnoreCase))
+                      || (item.Action == "Index" && string.Equals(controller, item.Controller, StringComparison.OrdinalIgnoreCase));
 
                     <li>
                         @if (item.Built)

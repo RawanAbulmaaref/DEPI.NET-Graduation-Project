@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using TaskManagementSystem.BLL.Service.Interfaces;
+using TaskManagementSystem.BLL.Interfaces;
 using TaskMangementSystem.PL.Services;
 
 namespace TaskMangementSystem.PL.Controllers;
