@@ -1,4 +1,4 @@
-using TaskManagementSystem.BLL.Common;
+﻿using TaskManagementSystem.BLL.Common;
 using TaskManagementSystem.BLL.DTOs.Lookup;
 
 namespace TaskManagementSystem.BLL.DTOs.Automation;
@@ -17,8 +17,8 @@ public record AutomationRuleDto(
     string? WebhookName,
     bool IsEnabled,
     DateTime CreatedAt,
-    IReadOnlyList<LabelOptionDto> Labels,
-    IReadOnlyList<ColumnOptionDto> Columns)
+    IReadOnlyList<Lookup.LabelOptionDto> Labels,
+    IReadOnlyList<Lookup.ColumnOptionDto> Columns)
 {
     public string TriggerLabel => AutomationTriggerTypes.LabelFor(TriggerType);
 

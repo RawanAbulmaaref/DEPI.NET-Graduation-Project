@@ -1,0 +1,270 @@
+﻿
+@model IReadOnlyList<TaskManagementSystem.BLL.DTOs.BoardColumnDto>
+
+@{
+    ViewData["Title"] = "Manage Board Columns";
+    var boardId = (int)ViewBag.BoardId;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/board-management.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-4 board-management-page">
+
+    <div class="management-header">
+        <div>
+            <span class="page-eyebrow">BOARD SETTINGS</span>
+            <h1 class="page-title">Manage Columns</h1>
+            <p class="management-subtitle">
+                Create, edit and organize your workflow columns.
+                Set WIP limits to control work in progress.
+            </p>
+        </div>
+
+        <a asp-controller="Board"
+           asp-action="Index"
+           asp-route-id="@boardId"
+           class="btn-tf btn-tf-light">
+            <i class="bi bi-arrow-left"></i>
+            Back to Board
+        </a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="management-alert management-alert-error">
+            <i class="bi bi-exclamation-circle"></i>
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="management-alert management-alert-success">
+            <i class="bi bi-check-circle"></i>
+            @TempData["Success"]
+        </div>
+    }
+
+    <section class="management-panel">
+        <div class="management-panel-header">
+            <div class="management-panel-icon">
+                <i class="bi bi-plus-lg"></i>
+            </div>
+            <div>
+                <h2>Create New Column</h2>
+                <p>Add a new stage to your board workflow.</p>
+            </div>
+        </div>
+
+        <form asp-controller="BoardColumn"
+              asp-action="Create"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="BoardId" value="@boardId" />
+
+            <div class="management-form-grid">
+                <div class="management-field field-name">
+                    <label for="newColumnName">Column Name</label>
+                    <input id="newColumnName"
+                           name="Name"
+                           class="form-control"
+                           maxlength="100"
+                           required
+                           placeholder="e.g. In Progress" />
+                </div>
+
+                <div class="management-field">
+                    <label for="newWipLimit">WIP Limit</label>
+                    <input id="newWipLimit"
+                           name="WipLimit"
+                           type="number"
+                           min="1"
+                           class="form-control"
+                           placeholder="Unlimited" />
+                    <small>Leave empty for no limit.</small>
+                </div>
+
+                <div class="management-checkbox">
+                    <input id="newCompletion"
+                           name="IsCompletionColumn"
+                           value="true"
+                           type="checkbox"
+                           class="form-check-input" />
+                    <label for="newCompletion">
+                        Completion column
+                    </label>
+                </div>
+
+                <div class="management-submit">
+                    <button type="submit" class="btn-tf">
+                        <i class="bi bi-plus-lg"></i>
+                        Add Column
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <div class="management-section-heading">
+        <div>
+            <h2>Existing Columns</h2>
+            <p>Update column names, order and WIP limits.</p>
+        </div>
+
+        <span class="management-count">
+            @(Model?.Count ?? 0) columns
+        </span>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="management-empty-state">
+            <i class="bi bi-columns-gap"></i>
+            <h3>No columns yet</h3>
+            <p>Create your first column to start organizing tasks.</p>
+        </div>
+    }
+    else
+    {
+        <div class="management-items">
+
+            @foreach (var column in Model.OrderBy(c => c.Position))
+            {
+                <section class="management-item">
+
+                    <div class="management-item-top">
+                        <div class="management-item-title">
+                            <span class="management-item-number">
+                                @(column.Position + 1)
+                            </span>
+
+                            <div>
+                                <h3>@column.Name</h3>
+
+                                @if (column.IsCompletionColumn)
+                                {
+                                    <span class="management-status status-completion">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Completion column
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="management-status">
+                                        Workflow column
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        <span class="management-id">ID: @column.Id</span>
+                    </div>
+
+                    <form asp-controller="BoardColumn"
+                          asp-action="Update"
+                          asp-route-columnId="@column.Id"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="BoardId"
+                               value="@boardId" />
+
+                        <div class="management-form-grid edit-grid">
+
+                            <div class="management-field field-name">
+                                <label>Column Name</label>
+                                <input name="Name"
+                                       value="@column.Name"
+                                       class="form-control"
+                                       maxlength="100"
+                                       required />
+                            </div>
+
+                            <div class="management-field">
+                                <label>Position</label>
+                                <input name="Position"
+                                       type="number"
+                                       min="0"
+                                       value="@column.Position"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="management-field">
+                                <label>WIP Limit</label>
+                                <input name="WipLimit"
+                                       type="number"
+                                       min="1"
+                                       value="@column.WipLimit"
+                                       class="form-control"
+                                       placeholder="Unlimited" />
+                            </div>
+
+                            <div class="management-checkbox">
+                                <input id="completion-@column.Id"
+                                       name="IsCompletionColumn"
+                                       value="true"
+                                       type="checkbox"
+                                       class="form-check-input"
+                                       checked="@column.IsCompletionColumn" />
+                                <label for="completion-@column.Id">
+                                    Completion
+                                </label>
+                            </div>
+
+                            <div class="management-submit">
+                                <button type="submit" class="btn-tf">
+                                    <i class="bi bi-check-lg"></i>
+                                    Save Changes
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="management-item-footer">
+                        <span class="management-info">
+                            @if (column.WipLimit.HasValue)
+                            {
+                                <i class="bi bi-speedometer2"></i>
+                                <text>WIP limit: @column.WipLimit tasks</text>
+                            }
+                            else
+                            {
+                                <i class="bi bi-infinity"></i>
+                                <text>No WIP limit</text>
+                            }
+                        </span>
+
+                        <form asp-controller="BoardColumn"
+                              asp-action="Delete"
+                              method="post"
+                              onsubmit="return confirm('Are you sure you want to delete this column?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="columnId"
+                                   value="@column.Id" />
+
+                            <input type="hidden"
+                                   name="boardId"
+                                   value="@boardId" />
+
+                            <button type="submit"
+                                    class="management-delete-button">
+                                <i class="bi bi-trash"></i>
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </section>
+            }
+        </div>
+    }
+</div>
+

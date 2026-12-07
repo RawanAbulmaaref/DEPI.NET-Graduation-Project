@@ -1,0 +1,225 @@
+﻿@model IEnumerable<TaskManagementSystem.BLL.DTOs.ProjectDto>
+
+@{
+    ViewData["Title"] = "Projects";
+    ViewData["Section"] = "Workspace";
+    var workspaceId = (int)ViewBag.WorkspaceId;
+    var includeArchived = ViewBag.IncludeArchived == true;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/projects.css" asp-append-version="true" />
+}
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Workspace / Projects</div>
+        <h1 class="page-title">Projects</h1>
+        <p class="projects-subtitle">Organize your work and manage all your projects in one place.</p>
+    </div>
+
+    <div class="projects-actions">
+        <a asp-controller="ProjectTemplate"
+           asp-action="Index"
+           asp-route-workspaceId="@workspaceId"
+           class="btn-tf-light">
+            <i class="bi bi-grid-3x3-gap"></i>
+            Templates
+        </a>
+
+        <a asp-action="Create"
+           asp-route-workspaceId="@workspaceId"
+           class="btn-tf">
+            <i class="bi bi-plus-lg"></i>
+            Create project
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>
+        @success
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        @error
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="projects-toolbar panel">
+    <div>
+        <div class="projects-toolbar-title">
+            @(includeArchived ? "Archived projects" : "All projects")
+        </div>
+        <div class="projects-toolbar-sub">
+            @(includeArchived ? "Projects that have been archived." : "Your active workspace projects.")
+        </div>
+    </div>
+
+    @if (includeArchived)
+    {
+        <a asp-action="Index"
+           asp-route-workspaceId="@workspaceId"
+           asp-route-includeArchived="false"
+           class="btn-tf-light">
+            <i class="bi bi-folder2-open"></i>
+            Active projects
+        </a>
+    }
+    else
+    {
+        <a asp-action="Index"
+           asp-route-workspaceId="@workspaceId"
+           asp-route-includeArchived="true"
+           class="btn-tf-light">
+            <i class="bi bi-archive"></i>
+            Archived projects
+        </a>
+    }
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="projects-grid">
+        @foreach (var project in Model)
+        {
+            var initials = string.IsNullOrWhiteSpace(project.Name)
+                ? "P"
+                : project.Name.Substring(0, Math.Min(2, project.Name.Length)).ToUpperInvariant();
+
+            <article class="project-card panel">
+                <div class="project-card-top">
+                    <div class="project-avatar">@initials</div>
+
+                    @if (project.IsArchived)
+                    {
+                        <span class="project-status archived">
+                            <span></span> Archived
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="project-status active">
+                            <span></span> Active
+                        </span>
+                    }
+                </div>
+
+                <div class="project-card-content">
+                    <h3>@project.Name</h3>
+
+                    <p class="project-description">
+                        @(string.IsNullOrWhiteSpace(project.Description)
+                            ? "No description provided for this project."
+                            : project.Description)
+                    </p>
+                </div>
+
+                <div class="project-dates">
+                    <div>
+                        <span><i class="bi bi-calendar-event"></i> Start date</span>
+                        <strong>
+                            @(project.PlannedStartDate?.ToString("MMM dd, yyyy") ?? "Not set")
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span><i class="bi bi-calendar-check"></i> End date</span>
+                        <strong>
+                            @(project.PlannedEndDate?.ToString("MMM dd, yyyy") ?? "Not set")
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="project-card-footer">
+                    @if (!project.IsArchived)
+                    {
+
+                        <a asp-action="Details"
+                           asp-route-projectId="@project.Id"
+                           class="btn-tf-light project-edit-btn">
+                            <i class="bi bi-eye"></i>
+                            Details
+                        </a>
+
+                        <a asp-action="Edit"
+                           asp-route-id="@project.Id"
+                           class="btn-tf-light project-edit-btn">
+                            <i class="bi bi-pencil"></i>
+                            Edit
+                        </a>
+
+                        <form asp-action="Archive" method="post">
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden" name="id" value="@project.Id" />
+                            <input type="hidden" name="workspaceId" value="@workspaceId" />
+
+                            <button type="submit"
+                                    class="project-icon-btn danger"
+                                    title="Archive project"
+                                    onclick="return confirm('Are you sure you want to archive this project?')">
+                                <i class="bi bi-archive"></i>
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Restore" method="post" class="w-100">
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden" name="id" value="@project.Id" />
+                            <input type="hidden" name="workspaceId" value="@workspaceId" />
+
+                            <button type="submit" class="btn-tf restore-btn">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                                Restore project
+                            </button>
+                        </form>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+}
+else
+{
+    <section class="panel projects-empty">
+        <div class="projects-empty-icon">
+            <i class="bi bi-folder2-open"></i>
+        </div>
+
+        @if (includeArchived)
+        {
+            <h3>No archived projects</h3>
+            <p>Projects you archive will appear here.</p>
+
+            <a asp-action="Index"
+               asp-route-workspaceId="@workspaceId"
+               asp-route-includeArchived="false"
+               class="btn-tf-light">
+                Back to active projects
+            </a>
+        }
+        else
+        {
+            <h3>No projects yet</h3>
+            <p>Create your first project to start organizing your team's work.</p>
+
+            <a asp-action="Create"
+               asp-route-workspaceId="@workspaceId"
+               class="btn-tf">
+                <i class="bi bi-plus-lg"></i>
+                Create your first project
+            </a>
+        }
+    </section>
+}

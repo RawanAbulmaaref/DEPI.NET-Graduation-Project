@@ -1,0 +1,433 @@
+﻿
+/* Projects pages */
+
+.projects-subtitle {
+    margin: 8px 0 0;
+    color: var(--tf-muted);
+    font-size: 13px;
+}
+
+.projects-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+    .projects-actions a,
+    .projects-toolbar a {
+        text-decoration: none;
+    }
+
+.projects-toolbar {
+    padding: 18px 22px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.projects-toolbar-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--tf-text);
+}
+
+.projects-toolbar-sub {
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--tf-muted);
+}
+
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.project-card {
+    min-width: 0;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    transition: transform .18s ease, border-color .18s ease;
+}
+
+    .project-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--tf-primary);
+    }
+
+.project-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.project-avatar {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: var(--tf-violet-soft);
+    color: var(--tf-primary);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.project-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+    .project-status span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+    }
+
+    .project-status.active {
+        background: rgba(34, 197, 94, .10);
+        color: #16a34a;
+    }
+
+        .project-status.active span {
+            background: #16a34a;
+        }
+
+    .project-status.archived {
+        background: var(--tf-chip);
+        color: var(--tf-muted);
+    }
+
+        .project-status.archived span {
+            background: var(--tf-muted);
+        }
+
+.project-card-content {
+    margin-top: 22px;
+    min-height: 105px;
+}
+
+    .project-card-content h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--tf-text);
+        overflow-wrap: anywhere;
+    }
+
+.project-description {
+    margin: 10px 0 0;
+    color: var(--tf-muted);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.project-dates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 16px 0;
+    margin-top: auto;
+    border-top: 1px solid var(--tf-border);
+    border-bottom: 1px solid var(--tf-border);
+}
+
+    .project-dates div {
+        min-width: 0;
+    }
+
+    .project-dates span {
+        display: block;
+        margin-bottom: 7px;
+        color: var(--tf-muted);
+        font-size: 10px;
+    }
+
+        .project-dates span i {
+            margin-right: 4px;
+        }
+
+    .project-dates strong {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--tf-text);
+        overflow-wrap: anywhere;
+    }
+
+.project-card-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 16px;
+}
+
+    .project-card-footer form {
+        margin: 0;
+    }
+
+.project-edit-btn {
+    flex: 1;
+    justify-content: center;
+    text-decoration: none;
+    min-height: 38px;
+}
+
+.project-icon-btn {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--tf-border);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--tf-muted);
+    cursor: pointer;
+}
+
+    .project-icon-btn.danger:hover {
+        color: #dc2626;
+        border-color: #dc2626;
+        background: rgba(220, 38, 38, .06);
+    }
+
+.restore-btn {
+    width: 100%;
+    justify-content: center;
+}
+
+.projects-empty {
+    padding: 65px 24px;
+    text-align: center;
+}
+
+.projects-empty-icon {
+    width: 66px;
+    height: 66px;
+    margin: 0 auto 18px;
+    display: grid;
+    place-items: center;
+    border-radius: 18px;
+    background: var(--tf-violet-soft);
+    color: var(--tf-primary);
+    font-size: 27px;
+}
+
+.projects-empty h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.projects-empty p {
+    margin: 9px 0 20px;
+    color: var(--tf-muted);
+    font-size: 13px;
+}
+
+/* Create and edit forms */
+
+.project-form-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(230px, .9fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.project-form-panel {
+    padding: 26px;
+}
+
+.project-form-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 22px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--tf-border);
+}
+
+.project-form-icon,
+.project-tip-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: var(--tf-violet-soft);
+    color: var(--tf-primary);
+    font-size: 21px;
+}
+
+.project-form-heading h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--tf-text);
+}
+
+.project-form-heading p {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--tf-muted);
+}
+
+.project-form-group {
+    margin-bottom: 21px;
+}
+
+.project-label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--tf-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+    .project-label span {
+        color: #dc2626;
+    }
+
+.project-input {
+    min-height: 43px;
+    border: 1px solid var(--tf-border);
+    border-radius: 9px;
+    background: var(--tf-surface);
+    color: var(--tf-text);
+    font-size: 13px;
+    box-shadow: none;
+}
+
+    .project-input:focus {
+        border-color: var(--tf-primary);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, .10);
+        background: var(--tf-surface);
+        color: var(--tf-text);
+    }
+
+    .project-input::placeholder {
+        color: var(--tf-muted);
+        opacity: .75;
+    }
+
+.project-textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.project-form-dates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.project-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid var(--tf-border);
+}
+
+    .project-form-footer a {
+        text-decoration: none;
+    }
+
+.project-form-tip {
+    padding: 24px;
+}
+
+.project-tip-icon {
+    margin-bottom: 18px;
+}
+
+.project-form-tip h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--tf-text);
+}
+
+.project-form-tip p {
+    margin: 9px 0 18px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--tf-muted);
+}
+
+.project-form-tip ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.project-form-tip li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 10px 0;
+    border-top: 1px solid var(--tf-border);
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--tf-muted);
+}
+
+    .project-form-tip li i {
+        color: #16a34a;
+        margin-top: 2px;
+    }
+
+.validation-summary {
+    font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+    .projects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .projects-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .project-form-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .projects-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .projects-actions {
+        width: 100%;
+    }
+
+        .projects-actions a {
+            flex: 1;
+            justify-content: center;
+        }
+
+    .project-form-dates {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .project-form-panel {
+        padding: 19px;
+    }
+}

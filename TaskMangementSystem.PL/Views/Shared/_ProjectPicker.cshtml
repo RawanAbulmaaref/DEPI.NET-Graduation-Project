@@ -1,0 +1,19 @@
+@* Drop-down that reloads the current page for another project. Model: ProjectScopeViewModel *@
+@model ProjectScopeViewModel
+@{
+    var allowNone = ViewData["AllowNone"] as string;   // text of the "no project" option, when that is a valid choice
+}
+<form method="get" class="project-picker">
+    <label for="projectId" class="form-label mb-0">Project</label>
+    <select id="projectId" name="projectId" class="form-select" onchange="this.form.submit()">
+        @if (allowNone != null)
+        {
+            <option value="" selected="@(Model.ProjectId == null)">@allowNone</option>
+        }
+        @foreach (var p in Model.Projects)
+        {
+            <option value="@p.Id" selected="@(p.Id == Model.ProjectId)">@p.Name</option>
+        }
+    </select>
+    <noscript><button type="submit" class="btn-tf-light">Go</button></noscript>
+</form>

@@ -1,0 +1,124 @@
+﻿
+@model TaskManagementSystem.BLL.DTOs.ProjectFormDto
+
+@{
+    ViewData["Title"] = "Create Project";
+    ViewData["Section"] = "Workspace";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/projects.css" asp-append-version="true" />
+}
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Workspace / Projects / New</div>
+        <h1 class="page-title">Create project</h1>
+        <p class="projects-subtitle">Set up a new project for your workspace.</p>
+    </div>
+
+    <a asp-action="Index"
+       asp-route-workspaceId="@ViewBag.WorkspaceId"
+       class="btn-tf-light">
+        <i class="bi bi-arrow-left"></i>
+        Back to projects
+    </a>
+</div>
+
+<div class="project-form-layout">
+    <section class="panel project-form-panel">
+        <div class="project-form-heading">
+            <div class="project-form-icon">
+                <i class="bi bi-folder-plus"></i>
+            </div>
+            <div>
+                <h2>Project information</h2>
+                <p>Enter the basic details of your new project.</p>
+            </div>
+        </div>
+
+        <form asp-action="Create"
+              asp-route-workspaceId="@ViewBag.WorkspaceId"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All"
+                 class="text-danger validation-summary mb-3"></div>
+
+            <div class="project-form-group">
+                <label asp-for="Name" class="project-label">
+                    Project name <span>*</span>
+                </label>
+                <input asp-for="Name"
+                       class="form-control project-input"
+                       placeholder="e.g. Website Redesign" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="project-form-group">
+                <label asp-for="Description" class="project-label">
+                    Description
+                </label>
+                <textarea asp-for="Description"
+                          class="form-control project-input project-textarea"
+                          rows="4"
+                          placeholder="What is this project about?"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="project-form-dates">
+                <div class="project-form-group">
+                    <label asp-for="PlannedStartDate" class="project-label">
+                        Planned start date
+                    </label>
+                    <input asp-for="PlannedStartDate"
+                           type="date"
+                           class="form-control project-input" />
+                    <span asp-validation-for="PlannedStartDate" class="text-danger"></span>
+                </div>
+
+                <div class="project-form-group">
+                    <label asp-for="PlannedEndDate" class="project-label">
+                        Planned end date
+                    </label>
+                    <input asp-for="PlannedEndDate"
+                           type="date"
+                           class="form-control project-input" />
+                    <span asp-validation-for="PlannedEndDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="project-form-footer">
+                <a asp-action="Index"
+                   asp-route-workspaceId="@ViewBag.WorkspaceId"
+                   class="btn-tf-light">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn-tf">
+                    <i class="bi bi-plus-lg"></i>
+                    Create project
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <aside class="panel project-form-tip">
+        <div class="project-tip-icon">
+            <i class="bi bi-lightbulb"></i>
+        </div>
+        <h3>Getting started</h3>
+        <p>A good project setup helps your team stay organized.</p>
+
+        <ul>
+            <li><i class="bi bi-check-circle"></i> Choose a clear project name.</li>
+            <li><i class="bi bi-check-circle"></i> Add a short description.</li>
+            <li><i class="bi bi-check-circle"></i> Set your expected timeline.</li>
+        </ul>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

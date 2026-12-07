@@ -6,6 +6,9 @@ using TaskManagementSystem.DAL.Interfaces;
 using TaskManagementSystem.DAL.Repositories;
 using TaskManagementSystem.Domain.Entities;
 using TaskManagementSystem.BLL.DTOs;
+using LabelOptionDto = TaskManagementSystem.BLL.DTOs.Lookup.LabelOptionDto;
+using ColumnOptionDto = TaskManagementSystem.BLL.DTOs.Lookup.ColumnOptionDto;
+
 
 namespace TaskManagementSystem.BLL.Service;
 
