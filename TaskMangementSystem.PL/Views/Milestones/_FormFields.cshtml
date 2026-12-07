@@ -31,7 +31,7 @@
         <select asp-for="Status" class="form-select">
             @foreach (var status in PlanningStatuses.MilestoneStatuses)
             {
-                <option value="@status" selected="@(Model.Status == status)">@status</option>
+                <option value="@status" selected="@(Model.Status == status)">@PlanningStatuses.LabelFor(status)</option>
             }
         </select>
         <span asp-validation-for="Status" class="text-danger small-xs"></span>

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TaskManagementSystem.BLL.DTOs.Dashboard;
-using TaskManagementSystem.BLL.Service.Interfaces;
+using TaskManagementSystem.BLL.Interfaces;
 using TaskManagementSystem.DAL.Interfaces;
 using TaskManagementSystem.DAL.Repositories;
 using TaskManagementSystem.Domain.Entities;

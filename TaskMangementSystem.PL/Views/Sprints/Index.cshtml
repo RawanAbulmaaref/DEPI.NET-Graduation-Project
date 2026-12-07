@@ -1,6 +1,6 @@
 @model IReadOnlyList<SprintDto>
 @{
-    Layout = "_TaskFlowLayout";
+    Layout = "_Layout";
     var projects = ViewData["Projects"] as IReadOnlyList<ProjectOptionDto> ?? Array.Empty<ProjectOptionDto>();
     var projectId = ViewData["ProjectId"] as int?;
     var activeSprint = Model.FirstOrDefault(s => s.IsActive);

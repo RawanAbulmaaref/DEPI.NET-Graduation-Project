@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using TaskManagementSystem.BLL.DTOs.Planning;
-using TaskManagementSystem.BLL.Service.Interfaces;
+using TaskManagementSystem.BLL.Interfaces;
 using TaskMangementSystem.PL.Models;
 using TaskMangementSystem.PL.Services;
 

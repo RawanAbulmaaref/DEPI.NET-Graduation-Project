@@ -1,6 +1,6 @@
 @model TimeTrackingSummaryDto
 @{
-    Layout = "_TaskFlowLayout";
+    Layout = "_Layout";
     var tasks = ViewData["Tasks"] as IReadOnlyList<TaskOptionDto> ?? Array.Empty<TaskOptionDto>();
     var projectId = ViewData["ProjectId"] as int?;
     var weekOffset = (int)(ViewData["WeekOffset"] ?? 0);
@@ -183,5 +183,5 @@
 </div>
 
 @section Scripts {
-    <script src="~/taskflow/timer.js"></script>
+    <script src="~/js/timer.js"></script>
 }

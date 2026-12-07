@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using TaskManagementSystem.BLL.DTOs.Planning;
-using TaskManagementSystem.BLL.Service.Interfaces;
+using TaskManagementSystem.BLL.Interfaces;
 using TaskManagementSystem.DAL.Interfaces;
 
 namespace TaskManagementSystem.BLL.Service;

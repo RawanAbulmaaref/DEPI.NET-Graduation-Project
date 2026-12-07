@@ -1,6 +1,6 @@
 @model GanttChartDto?
 @{
-    Layout = "_TaskFlowLayout";
+    Layout = "_Layout";
     var projects = ViewData["Projects"] as IReadOnlyList<ProjectOptionDto> ?? Array.Empty<ProjectOptionDto>();
     var projectId = ViewData["ProjectId"] as int?;
     var dataUrl = Url.Action("Data", "Gantt", new { projectId = projectId });
@@ -98,5 +98,5 @@
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/frappe-gantt@0.6.1/dist/frappe-gantt.min.js"></script>
-    <script src="~/taskflow/gantt.js"></script>
+    <script src="~/js/gantt.js"></script>
 }

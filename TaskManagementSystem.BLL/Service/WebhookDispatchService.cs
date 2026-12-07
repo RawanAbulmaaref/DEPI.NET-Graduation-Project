@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Text.Json;
 using TaskManagementSystem.BLL.DTOs.Webhooks;
-using TaskManagementSystem.BLL.Service.Interfaces;
+using TaskManagementSystem.BLL.Interfaces;
 using TaskManagementSystem.Domain.Entities;
 
 namespace TaskManagementSystem.BLL.Service;

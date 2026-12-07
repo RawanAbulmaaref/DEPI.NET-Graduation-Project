@@ -1,6 +1,6 @@
 @model IReadOnlyList<WebhookDto>
 @{
-    Layout = "_TaskFlowLayout";
+    Layout = "_Layout";
     var projects = ViewData["Projects"] as IReadOnlyList<ProjectOptionDto> ?? Array.Empty<ProjectOptionDto>();
     var projectId = ViewData["ProjectId"] as int?;
     var active = Model.Count(w => w.IsActive);

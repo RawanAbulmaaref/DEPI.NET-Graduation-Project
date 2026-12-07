@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using TaskManagementSystem.BLL.DTOs.TimeTracking;
-using TaskManagementSystem.BLL.Service.Interfaces;
+using TaskManagementSystem.BLL.Interfaces;
 using TaskMangementSystem.PL.Models;
 using TaskMangementSystem.PL.Services;
 
@@ -11,12 +11,12 @@ public class TimeTrackingController : Controller
 {
     private readonly ITimeTrackingService _timeTrackingService;
     private readonly ILookupService _lookupService;
-    private readonly CurrentUserService _currentUser;
+    private readonly ICurrentUserService _currentUser;
 
     public TimeTrackingController(
         ITimeTrackingService timeTrackingService,
         ILookupService lookupService,
-        CurrentUserService currentUser)
+        ICurrentUserService currentUser)
     {
         _timeTrackingService = timeTrackingService;
         _lookupService = lookupService;
@@ -25,7 +25,7 @@ public class TimeTrackingController : Controller
 
     public async Task<IActionResult> Index(int? weekOffset, int? projectId, CancellationToken cancellationToken)
     {
-        var userId = await _currentUser.GetUserIdAsync();
+        var userId = _currentUser.UserId ?? string.Empty;
         var weekStart = MondayOf(DateOnly.FromDateTime(DateTime.UtcNow)).AddDays(7 * (weekOffset ?? 0));
         var summary = await _timeTrackingService.GetSummaryAsync(userId, weekStart, cancellationToken);
 
@@ -41,7 +41,7 @@ public class TimeTrackingController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> StartTimer(int taskId, int? projectId, CancellationToken cancellationToken)
     {
-        var userId = await _currentUser.GetUserIdAsync();
+        var userId = _currentUser.UserId ?? string.Empty;
         var result = await _timeTrackingService.StartTimerAsync(userId, taskId, cancellationToken);
 
         TempData[result.Succeeded ? "Success" : "Error"] = result.Succeeded
@@ -55,7 +55,7 @@ public class TimeTrackingController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> StopTimer(int? projectId, CancellationToken cancellationToken)
     {
-        var userId = await _currentUser.GetUserIdAsync();
+        var userId = _currentUser.UserId ?? string.Empty;
         var result = await _timeTrackingService.StopTimerAsync(userId, cancellationToken);
 
         TempData[result.Succeeded ? "Success" : "Error"] = result.Succeeded
@@ -69,7 +69,7 @@ public class TimeTrackingController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddEntry(TimeEntryFormModel form, int? projectId, CancellationToken cancellationToken)
     {
-        var userId = await _currentUser.GetUserIdAsync();
+        var userId = _currentUser.UserId ?? string.Empty;
 
         if (!ModelState.IsValid)
         {
@@ -93,7 +93,7 @@ public class TimeTrackingController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteEntry(int id, int? projectId, CancellationToken cancellationToken)
     {
-        var userId = await _currentUser.GetUserIdAsync();
+        var userId = _currentUser.UserId ?? string.Empty;
         var result = await _timeTrackingService.DeleteEntryAsync(userId, id, cancellationToken);
 
         TempData[result.Succeeded ? "Success" : "Error"] = result.Succeeded
@@ -117,7 +117,7 @@ public class TimeTrackingController : Controller
 
     public async Task<IActionResult> Timesheet(DateOnly? from, DateOnly? to, int? projectId, CancellationToken cancellationToken)
     {
-        var userId = await _currentUser.GetUserIdAsync();
+        var userId = _currentUser.UserId ?? string.Empty;
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var fromDate = from ?? new DateOnly(today.Year, today.Month, 1);
         var toDate = to ?? today;
@@ -136,7 +136,7 @@ public class TimeTrackingController : Controller
 
     public async Task<IActionResult> Export(DateOnly? from, DateOnly? to, CancellationToken cancellationToken)
     {
-        var userId = await _currentUser.GetUserIdAsync();
+        var userId = _currentUser.UserId ?? string.Empty;
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var fromDate = from ?? new DateOnly(today.Year, today.Month, 1);
         var toDate = to ?? today;

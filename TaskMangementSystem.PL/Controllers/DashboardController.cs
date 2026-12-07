@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using TaskManagementSystem.BLL.DTOs.Dashboard;
-using TaskManagementSystem.BLL.Service.Interfaces;
+using TaskManagementSystem.BLL.Interfaces;
 using TaskMangementSystem.PL.Services;
 
 namespace TaskMangementSystem.PL.Controllers;
@@ -11,13 +11,13 @@ public class DashboardController : Controller
     private readonly IDashboardService _dashboardService;
     private readonly IDashboardWidgetService _widgetService;
     private readonly ILookupService _lookupService;
-    private readonly CurrentUserService _currentUser;
+    private readonly ICurrentUserService _currentUser;
 
     public DashboardController(
         IDashboardService dashboardService,
         IDashboardWidgetService widgetService,
         ILookupService lookupService,
-        CurrentUserService currentUser)
+        ICurrentUserService currentUser)
     {
         _dashboardService = dashboardService;
         _widgetService = widgetService;
@@ -27,7 +27,7 @@ public class DashboardController : Controller
 
     public async Task<IActionResult> Index(int? projectId, CancellationToken cancellationToken)
     {
-        var userId = await _currentUser.GetUserIdAsync();
+        var userId = _currentUser.UserId ?? string.Empty;
         var summary = await _dashboardService.GetSummaryAsync(projectId, userId, cancellationToken);
         await FillChromeAsync(projectId, "dashboard", "Dashboard & Reports", "Dashboard", cancellationToken);
         return View(summary);
@@ -35,7 +35,7 @@ public class DashboardController : Controller
 
     public async Task<IActionResult> Reports(int? projectId, CancellationToken cancellationToken)
     {
-        var userId = await _currentUser.GetUserIdAsync();
+        var userId = _currentUser.UserId ?? string.Empty;
         var summary = await _dashboardService.GetSummaryAsync(projectId, userId, cancellationToken);
         await FillChromeAsync(projectId, "reports", "Dashboard & Reports", "Reports & analytics", cancellationToken);
         return View(summary);
@@ -43,7 +43,7 @@ public class DashboardController : Controller
 
     public async Task<IActionResult> Customize(int? projectId, CancellationToken cancellationToken)
     {
-        var userId = await _currentUser.GetUserIdAsync();
+        var userId = _currentUser.UserId ?? string.Empty;
         var widgets = await _widgetService.GetOrCreateForUserAsync(userId, cancellationToken);
         await FillChromeAsync(projectId, "dashboard", "Dashboard & Reports", "Customize dashboard", cancellationToken);
         return View(widgets);
@@ -53,7 +53,7 @@ public class DashboardController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveWidgets(int? projectId, List<DashboardWidgetInputDto> widgets, CancellationToken cancellationToken)
     {
-        var userId = await _currentUser.GetUserIdAsync();
+        var userId = _currentUser.UserId ?? string.Empty;
         var result = await _widgetService.SaveLayoutAsync(userId, widgets ?? new List<DashboardWidgetInputDto>(), cancellationToken);
 
         TempData[result.Succeeded ? "Success" : "Error"] = result.Succeeded
@@ -67,7 +67,7 @@ public class DashboardController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetWidgets(int? projectId, CancellationToken cancellationToken)
     {
-        var userId = await _currentUser.GetUserIdAsync();
+        var userId = _currentUser.UserId ?? string.Empty;
         var result = await _widgetService.ResetAsync(userId, cancellationToken);
 
         TempData[result.Succeeded ? "Success" : "Error"] = result.Succeeded
@@ -81,7 +81,7 @@ public class DashboardController : Controller
     [HttpGet]
     public async Task<IActionResult> StatusChart(int? projectId, CancellationToken cancellationToken)
     {
-        var userId = await _currentUser.GetUserIdAsync();
+        var userId = _currentUser.UserId ?? string.Empty;
         var summary = await _dashboardService.GetSummaryAsync(projectId, userId, cancellationToken);
 
         return Json(new
@@ -95,7 +95,7 @@ public class DashboardController : Controller
     [HttpGet]
     public async Task<IActionResult> WorkloadChart(int? projectId, CancellationToken cancellationToken)
     {
-        var userId = await _currentUser.GetUserIdAsync();
+        var userId = _currentUser.UserId ?? string.Empty;
         var summary = await _dashboardService.GetSummaryAsync(projectId, userId, cancellationToken);
 
         return Json(new

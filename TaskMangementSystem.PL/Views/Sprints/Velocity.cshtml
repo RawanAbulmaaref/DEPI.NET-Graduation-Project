@@ -1,6 +1,6 @@
 @model VelocityDto
 @{
-    Layout = "_TaskFlowLayout";
+    Layout = "_Layout";
     var projectId = ViewData["ProjectId"] as int?;
     var chartUrl = Url.Action("VelocityChart", "Sprints", new { projectId = projectId });
 }
@@ -84,5 +84,5 @@
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-    <script src="~/taskflow/charts.js"></script>
+    <script src="~/js/charts.js"></script>
 }
