@@ -1,0 +1,43 @@
+﻿
+@{
+    ViewData["Title"] = "Confirm your email";
+    ViewData["HeroTitle"] = "One click and you're in.";
+    ViewData["HeroText"] = "We sent you a link to confirm your address and activate your workspace.";
+    var email = ViewData["Email"] as string;
+}
+
+<div class="auth">
+    <partial name="_AuthVisual" />
+
+    <main class="auth-panel">
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"><i class="bi bi-moon"></i></button>
+        <div class="form-wrap">
+            <h2>Check your email</h2>
+            <p class="lead2">
+                @if (!string.IsNullOrWhiteSpace(email))
+                {
+                    <text>We sent a confirmation link to <b>@email</b>. Open it to activate your account, then sign in.</text>
+                }
+                else
+                {
+                    <text>We sent you a confirmation link. Open it to activate your account, then sign in.</text>
+                }
+            </p>
+
+            <div class="ok show" role="status">
+                <i class="bi bi-envelope-check-fill"></i>
+                <span>The link works once, and it expires on its own.</span>
+            </div>
+
+            <p class="lead2">Nothing in your inbox? Check spam, or send it again.</p>
+
+            <form asp-action="ResendConfirmation" method="post">
+                <input type="hidden" name="email" value="@email" />
+                <button type="submit" class="btn-main">Send the link again</button>
+            </form>
+
+            <p class="foot">Already confirmed? <a asp-action="Login" class="lnk">Sign in</a></p>
+        </div>
+    </main>
+</div>
+```

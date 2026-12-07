@@ -130,7 +130,7 @@ public static class DbSeeder
 
         var map = new Dictionary<string, string[]>
         {
-            [RoleNames.Owner]  = allPermissions,
+            [RoleNames.Owner] = allPermissions.Where(p => p != PermissionNames.WorkspaceManage).ToArray(),
             [RoleNames.Admin]  = allPermissions.Where(p => p != PermissionNames.WorkspaceManage).ToArray(),
             [RoleNames.Member] = MemberPermissions,
             [RoleNames.Viewer] = ViewerPermissions,

@@ -35,8 +35,11 @@ namespace TaskMangementSystem.PL
             {
                 options.Password.RequiredLength = 8;
                 options.User.RequireUniqueEmail = true;
+
+                // The account works only after the owner of the email confirms it
+                options.SignIn.RequireConfirmedEmail = true;
             })
-            .AddEntityFrameworkStores<AppDbContext>()
+ .AddEntityFrameworkStores<AppDbContext>()
             .AddDefaultTokenProviders();
 
             // Security stamp validation

@@ -202,9 +202,10 @@ public class TeamService : ITeamService
         if (newRole == null) return ServiceResult.Fail("Role not found.");
 
         var actorLevel = await GetActorLevelAsync(team, actorId);
-        if (actorLevel < membership.Role.HierarchyLevel)
+        if (actorLevel <= membership.Role.HierarchyLevel)
+
             return ServiceResult.Fail("You can't change the role of someone who has a higher role than yours.");
-        if (actorLevel < newRole.HierarchyLevel)
+        if (actorLevel <= newRole.HierarchyLevel)
             return ServiceResult.Fail("You can't give a role higher than your own.");
 
         membership.RoleId = newRole.Id;
@@ -225,7 +226,7 @@ public class TeamService : ITeamService
         if (membership == null) return ServiceResult.Fail("This person is not a member of the team.");
 
         var actorLevel = await GetActorLevelAsync(team, actorId);
-        if (actorLevel < membership.Role.HierarchyLevel)
+        if (actorLevel <= membership.Role.HierarchyLevel)
             return ServiceResult.Fail("You can't remove someone who has a higher role than yours.");
 
         _memberships.Remove(membership);
