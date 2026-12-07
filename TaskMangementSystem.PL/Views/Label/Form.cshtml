@@ -1,0 +1,80 @@
+﻿
+@model TaskManagementSystem.BLL.DTOs.LabelFormDto
+
+@{
+    var isEdit = ViewContext.RouteData.Values["action"]?.ToString() == "Edit";
+    ViewData["Title"] = isEdit ? "Edit Label" : "Create Label";
+    ViewData["Section"] = "Projects";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/project-management.css" asp-append-version="true" />
+}
+
+<div class="management-page">
+    <div class="management-header">
+        <div>
+            <span class="management-eyebrow">PROJECT SETTINGS</span>
+            <h1>@ViewData["Title"]</h1>
+            <p>Project: <strong>@ViewBag.ProjectName</strong></p>
+        </div>
+    </div>
+
+    <div class="management-form-panel">
+        <form asp-action="@(isEdit ? "Edit" : "Create")"
+              asp-route-id="@ViewContext.RouteData.Values["id"]"
+              method="post">
+
+            @Html.AntiForgeryToken()
+            <input asp-for="ProjectId" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="management-form-group">
+                <label asp-for="Name">Label Name</label>
+                <input asp-for="Name"
+                       class="form-control"
+                       placeholder="Example: Bug, Feature, Important" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="management-form-group">
+                <label asp-for="Color">Label Color</label>
+                <div class="color-picker-row">
+                    <input asp-for="Color"
+                           type="color"
+                           class="form-control form-control-color" />
+                    <span>Choose a color to identify this label on the board.</span>
+                </div>
+                <span asp-validation-for="Color" class="text-danger"></span>
+            </div>
+
+            <div class="management-form-group">
+                <label asp-for="Description">Description</label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="4"
+                          placeholder="Describe what this label represents (optional)"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="management-form-actions">
+                <button type="submit" class="btn-tf">
+                    <i class="bi bi-check-lg"></i>
+                    @(isEdit ? "Save Changes" : "Create Label")
+                </button>
+
+                <a asp-action="Index"
+                   asp-route-projectId="@Model.ProjectId"
+                   class="btn-tf-light">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

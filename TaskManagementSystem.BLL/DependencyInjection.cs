@@ -25,6 +25,22 @@ public static class DependencyInjection
         services.AddScoped<IBoardService, BoardService>();
         services.AddScoped<ITaskService, TaskService>();
         services.AddScoped<ITaskDependencyService, TaskDependencyService>();
+        services.AddScoped<IBoardColumnService, BoardColumnService>();
+        services.AddScoped<ISwimlaneService, SwimlaneService>();
+        services.AddScoped<ICustomFieldService, CustomFieldService>();
+        services.AddScoped<ILabelService, LabelService>();
+        services.AddScoped<ITaskTemplateService, TaskTemplateService>();
+
+        // Project picker, filters, automation and dashboard
+        services.AddScoped<IProjectPickerService, ProjectPickerService>();
+        services.AddScoped<ISavedFilterService, SavedFilterService>();
+        services.AddScoped<IGlobalSearchService, GlobalSearchService>();
+        services.AddScoped<IWebhookService, WebhookService>();
+        services.AddScoped<IAutomationRuleService, AutomationRuleService>();
+        services.AddScoped<IDashboardWidgetService, DashboardWidgetService>();
+        services.AddScoped<IProjectService, ProjectService>();
+        services.AddScoped<IProjectTeamService, ProjectTeamService>();
+
 
         // Collaboration and Notifications
         services.AddScoped<ICommentService, CommentService>();

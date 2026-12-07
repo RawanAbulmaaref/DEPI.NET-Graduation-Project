@@ -1,0 +1,171 @@
+﻿
+@model TaskManagementSystem.BLL.DTOs.CustomFieldFormDto
+
+@{
+    var isEdit = Model.Id > 0;
+
+    ViewData["Title"] = isEdit
+        ? "Edit Custom Field"
+        : "Create Custom Field";
+
+    ViewData["Section"] = "Projects";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
+}
+
+<div class="custom-fields-page">
+
+    <div class="page-head">
+        <div>
+            <div class="page-eyebrow">PROJECT SETTINGS</div>
+            <h1 class="page-title">@ViewData["Title"]</h1>
+            <p class="custom-fields-subtitle">
+                Project: <strong>@ViewBag.ProjectName</strong>
+            </p>
+        </div>
+    </div>
+
+    <section class="panel settings-card custom-field-form-card">
+
+        <div class="card-intro">
+            <div class="tile-icon">
+                <i class="bi bi-ui-checks-grid"></i>
+            </div>
+
+            <div>
+                <h2 class="panel-title">
+                    Field Information
+                </h2>
+
+                <p class="panel-sub">
+                    Configure the name, data type, and available options.
+                </p>
+            </div>
+        </div>
+
+        <form asp-action="@(isEdit ? "Edit" : "Create")"
+              asp-route-id="@Model.Id"
+              method="post"
+              class="custom-field-form">
+
+            @Html.AntiForgeryToken()
+
+            <input asp-for="Id" type="hidden" />
+            <input asp-for="ProjectId" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="alert alert-danger"></div>
+
+            <div class="custom-field-form-group">
+                <label asp-for="Name" class="form-label">
+                    Field Name <span class="required">*</span>
+                </label>
+
+                <input asp-for="Name"
+                       class="form-control"
+                       maxlength="100"
+                       placeholder="Example: Department" />
+
+                <span asp-validation-for="Name"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="custom-field-form-group">
+                <label asp-for="DataType" class="form-label">
+                    Field Type <span class="required">*</span>
+                </label>
+
+                <select asp-for="DataType"
+                        id="dataType"
+                        class="form-select">
+
+                    <option value="Text">Text</option>
+                    <option value="Number">Number</option>
+                    <option value="Date">Date</option>
+                    <option value="Checkbox">Checkbox</option>
+                    <option value="Dropdown">Dropdown</option>
+                </select>
+
+                <span asp-validation-for="DataType"
+                      class="text-danger"></span>
+
+                <small class="custom-field-help">
+                    Choose the type of information users will enter for this field.
+                </small>
+            </div>
+
+            <div class="custom-field-allowed-section"
+                 id="allowedValuesSection">
+
+                <div class="custom-field-form-group">
+                    <label asp-for="AllowedValuesText" class="form-label">
+                        Allowed Values
+                    </label>
+
+                    <textarea asp-for="AllowedValuesText"
+                              id="allowedValues"
+                              class="form-control"
+                              rows="5"
+                              placeholder="Low&#10;Medium&#10;High"></textarea>
+
+                    <span asp-validation-for="AllowedValuesText"
+                          class="text-danger"></span>
+
+                    <small class="custom-field-help">
+                        Enter one option per line. Each value must be unique.
+                    </small>
+                </div>
+
+                <div class="custom-field-info">
+                    <i class="bi bi-info-circle"></i>
+                    Dropdown fields require at least one allowed value.
+                </div>
+            </div>
+
+            <div class="custom-field-form-actions">
+                <button type="submit" class="btn-tf">
+                    <i class="bi bi-check-lg"></i>
+                    @(isEdit ? "Save Changes" : "Create Field")
+                </button>
+
+                <a asp-action="Index"
+                   asp-route-projectId="@Model.ProjectId"
+                   class="btn-tf-light">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+    </section>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (() => {
+            const dataType = document.getElementById("dataType");
+            const section = document.getElementById("allowedValuesSection");
+            const textarea = document.getElementById("allowedValues");
+
+            if (!dataType || !section || !textarea) {
+                return;
+            }
+
+            function toggleAllowedValues() {
+                const isDropdown = dataType.value === "Dropdown";
+
+                section.hidden = !isDropdown;
+                textarea.disabled = !isDropdown;
+            }
+
+            dataType.addEventListener("change", toggleAllowedValues);
+
+            toggleAllowedValues();
+        })();
+    </script>
+}

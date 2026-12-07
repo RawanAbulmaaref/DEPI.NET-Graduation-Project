@@ -1,0 +1,218 @@
+﻿
+@model IReadOnlyList<TaskManagementSystem.BLL.DTOs.ProjectTemplateDto>
+
+@{
+    ViewData["Title"] = "Project Templates";
+    ViewData["Section"] = "Workspace";
+    var workspaceId = (int)ViewBag.WorkspaceId;
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/project-templates.css"
+          asp-append-version="true" />
+}
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Workspace / Projects / Templates</div>
+        <h1 class="page-title">Project Templates</h1>
+        <p class="template-subtitle">
+            Start faster by creating a project from a predefined template.
+        </p>
+    </div>
+
+    <a asp-controller="Project"
+       asp-action="Index"
+       asp-route-workspaceId="@workspaceId"
+       class="btn-tf-light template-back">
+        <i class="bi bi-arrow-left"></i>
+        Back to projects
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="template-intro panel">
+    <div class="template-intro-icon">
+        <i class="bi bi-grid-3x3-gap"></i>
+    </div>
+    <div>
+        <h2>Choose your starting point</h2>
+        <p>
+            Each template comes with predefined board columns.
+            Give your new project a name and customize its details before creating it.
+        </p>
+    </div>
+</div>
+
+@if (Model == null || !Model.Any())
+{
+    <section class="panel template-empty">
+        <div class="template-empty-icon">
+            <i class="bi bi-layout-text-window-reverse"></i>
+        </div>
+        <h3>No templates available</h3>
+        <p>There are currently no project templates available in this workspace.</p>
+
+        <a asp-controller="Project"
+           asp-action="Index"
+           asp-route-workspaceId="@workspaceId"
+           class="btn-tf-light">
+            Back to projects
+        </a>
+    </section>
+}
+else
+{
+    <div class="template-results-heading">
+        <div>
+            <h2>Available templates</h2>
+            <p>Select a template to create your project.</p>
+        </div>
+        <span class="template-count">
+            @Model.Count templates
+        </span>
+    </div>
+
+    <div class="templates-grid">
+        @foreach (var template in Model)
+        {
+            <article class="template-card panel">
+                <div class="template-card-header">
+                    <div class="template-card-icon">
+                        <i class="bi bi-kanban"></i>
+                    </div>
+
+                    <span class="template-badge">Project template</span>
+                </div>
+
+                <div class="template-card-content">
+                    <h3>@template.Name</h3>
+
+                    <p>
+                        @(string.IsNullOrWhiteSpace(template.Description)
+                            ? "No description available for this template."
+                            : template.Description)
+                    </p>
+                </div>
+
+                <div class="template-columns">
+                    <div class="template-section-heading">
+                        <span>Board columns</span>
+                        <span class="template-column-count">
+                            @template.Columns.Count
+                        </span>
+                    </div>
+
+                    @if (template.Columns.Any())
+                    {
+                        <div class="template-column-list">
+                            @foreach (var column in template.Columns.OrderBy(c => c.Position))
+                            {
+                                <div class="template-column-item">
+                                    <span class="template-column-dot"></span>
+                                    @column.Name
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="template-no-columns">
+                            No columns defined.
+                        </div>
+                    }
+                </div>
+
+                <details class="template-create-details">
+                    <summary>
+                        <span>
+                            <i class="bi bi-plus-circle"></i>
+                            Use this template
+                        </span>
+                        <i class="bi bi-chevron-down details-chevron"></i>
+                    </summary>
+
+                    <form asp-controller="ProjectTemplate"
+                          asp-action="CreateProject"
+                          method="post"
+                          class="template-create-form">
+
+                        <input type="hidden"
+                               name="TemplateId"
+                               value="@template.Id" />
+
+                        <input type="hidden"
+                               name="WorkspaceId"
+                               value="@workspaceId" />
+
+                        <div class="template-form-group">
+                            <label for="project-name-@template.Id">
+                                Project name <span>*</span>
+                            </label>
+                            <input id="project-name-@template.Id"
+                                   name="Name"
+                                   class="form-control"
+                                   maxlength="200"
+                                   placeholder="Enter project name"
+                                   required />
+                        </div>
+
+                        <div class="template-form-group">
+                            <label for="project-description-@template.Id">
+                                Description
+                            </label>
+                            <textarea id="project-description-@template.Id"
+                                      name="Description"
+                                      class="form-control"
+                                      rows="3"
+                                      maxlength="2000"
+                                      placeholder="Describe your project"></textarea>
+                        </div>
+
+                        <div class="template-date-grid">
+                            <div class="template-form-group">
+                                <label for="project-start-@template.Id">Start date</label>
+                                <input id="project-start-@template.Id"
+                                       name="PlannedStartDate"
+                                       type="date"
+                                       class="form-control" />
+                            </div>
+
+                            <div class="template-form-group">
+                                <label for="project-end-@template.Id">End date</label>
+                                <input id="project-end-@template.Id"
+                                       name="PlannedEndDate"
+                                       type="date"
+                                       class="form-control" />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-tf template-submit">
+                            <i class="bi bi-check-lg"></i>
+                            Create project
+                        </button>
+                    </form>
+                </details>
+            </article>
+        }
+    </div>
+}
+
