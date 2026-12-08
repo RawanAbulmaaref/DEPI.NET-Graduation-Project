@@ -1,0 +1,75 @@
+@model IReadOnlyList<TaskManagementSystem.BLL.DTOs.SystemSettingDto>
+@{
+    ViewData["Title"] = "System settings";
+    ViewData["Section"] = "Administration";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Administration / Settings</div>
+        <h1 class="page-title">System settings</h1>
+    </div>
+</div>
+
+<partial name="_AdminTabs" />
+
+<section class="panel overflow-hidden mb-4">
+    <div class="table-responsive">
+        <table class="table member-table setting-table">
+            <thead><tr><th style="width:22%">Name</th><th style="width:28%">Value</th><th>Description</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    @* Inputs are tied to their form with the form="" attribute, because forms can't sit inside table rows *@
+                    <tr>
+                        <td>
+                            <strong>@s.Name</strong>
+                            <small class="d-block text-muted">Updated @s.LastModifiedAt.ToString("MMM d, yyyy")</small>
+                        </td>
+                        <td><input class="form-control" form="save-@s.Id" name="value" value="@s.Value" maxlength="2000" /></td>
+                        <td><input class="form-control" form="save-@s.Id" name="description" value="@s.Description" maxlength="300" /></td>
+                        <td class="text-end text-nowrap">
+                            <form id="save-@s.Id" asp-action="SaveSetting" method="post" class="d-inline">
+                                <input type="hidden" name="name" value="@s.Name" />
+                                <button type="submit" class="btn-tf-light">Save</button>
+                            </form>
+                            <form asp-action="DeleteSetting" method="post" class="d-inline" onsubmit="return confirm('Delete this setting?');">
+                                <input type="hidden" name="id" value="@s.Id" />
+                                <button type="submit" class="row-action" title="Delete"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="4" class="text-center text-muted">No settings yet. Add the first one below.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel settings-card">
+    <div class="card-intro">
+        <span class="tile-icon"><i class="bi bi-sliders"></i></span>
+        <div>
+            <h2 class="panel-title">Add a setting</h2>
+            <p class="panel-sub">If the name already exists its value is updated instead.</p>
+        </div>
+    </div>
+    <form asp-action="SaveSetting" method="post" class="ws-form">
+        <div class="row g-3">
+            <div class="col-md-4"><label class="form-label" for="newName">Name</label><input id="newName" name="name" class="form-control" maxlength="100" required /></div>
+            <div class="col-md-4"><label class="form-label" for="newValue">Value</label><input id="newValue" name="value" class="form-control" maxlength="2000" /></div>
+            <div class="col-md-4"><label class="form-label" for="newDesc">Description</label><input id="newDesc" name="description" class="form-control" maxlength="300" /></div>
+        </div>
+        <button type="submit" class="btn-tf mt-4">Save setting</button>
+    </form>
+</section>

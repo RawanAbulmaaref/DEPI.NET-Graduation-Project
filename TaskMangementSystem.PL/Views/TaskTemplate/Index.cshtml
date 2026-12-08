@@ -1,0 +1,201 @@
+﻿@model IReadOnlyList<TaskManagementSystem.BLL.DTOs.TaskTemplateDto>
+
+@{
+    ViewData["Title"] = "Task Templates";
+    ViewData["Section"] = "Projects";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/task-templates.css" asp-append-version="true" />
+}
+
+<div class="page task-templates-page">
+    <div class="page-head">
+        <div>
+            <div class="page-eyebrow">Project Settings / Templates</div>
+            <h1 class="page-title">Task Templates</h1>
+            <p class="template-subtitle">
+                Reusable task structures for <strong>@ViewBag.ProjectName</strong>.
+            </p>
+        </div>
+
+        <a asp-controller="TaskTemplate"
+           asp-action="Create"
+           asp-route-projectId="@ViewBag.ProjectId"
+           class="btn-tf">
+            <i class="bi bi-plus-lg"></i>
+            Create Template
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <section class="panel template-empty">
+            <i class="bi bi-clipboard-check"></i>
+            <h3>No task templates yet</h3>
+            <p>Create a reusable template with default task details and checklist items.</p>
+
+            <a asp-controller="TaskTemplate"
+               asp-action="Create"
+               asp-route-projectId="@ViewBag.ProjectId"
+               class="btn-tf">
+                <i class="bi bi-plus-lg"></i>
+                Create Your First Template
+            </a>
+        </section>
+    }
+    else
+    {
+        <div class="template-results-heading">
+            <div>
+                <h2>Available task templates</h2>
+                <p>Choose a template to edit or remove it.</p>
+            </div>
+
+            <span class="template-count">
+                @Model.Count templates
+            </span>
+        </div>
+
+        <div class="template-grid">
+            @foreach (var template in Model)
+            {
+                <article class="template-card">
+                    <div class="template-card-top">
+                        <div class="template-card-icon">
+                            <i class="bi bi-clipboard-check"></i>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(template.DefaultPriority))
+                        {
+                            <span class="template-priority">
+                                @template.DefaultPriority
+                            </span>
+                        }
+                    </div>
+
+                    <h3>@template.Name</h3>
+
+                    @if (!string.IsNullOrWhiteSpace(template.DefaultTitle))
+                    {
+                        <div class="template-detail">
+                            <span>Default task title</span>
+                            <strong>@template.DefaultTitle</strong>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(template.DefaultDescription))
+                    {
+                        <p class="template-description">
+                            @template.DefaultDescription
+                        </p>
+                    }
+
+                    <div class="template-meta">
+                        <div>
+                            <i class="bi bi-clock"></i>
+                            <span>Estimated hours</span>
+                            <strong>
+                                @(template.DefaultEstimatedHours?.ToString() ?? "Not set")
+                            </strong>
+                        </div>
+
+                        <div>
+                            <i class="bi bi-arrow-repeat"></i>
+                            <span>Recurrence</span>
+                            <strong>
+                                @(template.RecurrenceType ?? "None")
+                                @if (template.RecurrenceInterval.HasValue)
+                                {
+                                    <span> · Every @template.RecurrenceInterval</span>
+                                }
+                            </strong>
+                        </div>
+
+                        <div>
+                            <i class="bi bi-list-check"></i>
+                            <span>Checklist items</span>
+                            <strong>@(template.ChecklistItems?.Count ?? 0)</strong>
+                        </div>
+                    </div>
+
+                    @if (template.ChecklistItems?.Any() == true)
+                    {
+                        <div class="template-checklist">
+                            <h4>Checklist preview</h4>
+
+                            <ul>
+                                @foreach (var item in template.ChecklistItems.Take(3))
+                                {
+                                    <li>
+                                        <i class="bi bi-circle"></i>
+                                        @item
+                                    </li>
+                                }
+                            </ul>
+
+                            @if (template.ChecklistItems.Count > 3)
+                            {
+                                <small>
+                                    +@(template.ChecklistItems.Count - 3) more items
+                                </small>
+                            }
+                        </div>
+                    }
+
+                    <div class="template-card-actions">
+                        <a asp-controller="TaskTemplate"
+                           asp-action="Edit"
+                           asp-route-id="@template.Id"
+                           class="btn-tf-light">
+                            <i class="bi bi-pencil"></i>
+                            Edit
+                        </a>
+
+                        <form asp-controller="TaskTemplate"
+                              asp-action="Delete"
+                              method="post"
+                              onsubmit="return confirm('Delete this task template?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden" name="id" value="@template.Id" />
+                            <input type="hidden" name="projectId" value="@ViewBag.ProjectId" />
+
+                            <button type="submit" class="btn-tf-danger">
+                                <i class="bi bi-trash"></i>
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+
+    <a asp-controller="Project"
+       asp-action="Index"
+       asp-route-workspaceId="@ViewBag.WorkspaceId"
+       class="template-back">
+        <i class="bi bi-arrow-left"></i>
+        Back to Projects
+    </a>
+</div>

@@ -1,0 +1,55 @@
+@model IReadOnlyList<TaskManagementSystem.BLL.DTOs.InvitationDto>
+@{
+    ViewData["Title"] = "My invitations";
+    ViewData["Section"] = "Invitations";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/members.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Invitations</div>
+        <h1 class="page-title">My invitations</h1>
+    </div>
+    <a asp-controller="Workspace" asp-action="Switch" class="btn-tf-light">My workspaces</a>
+</div>
+
+<section class="panel" style="max-width: 760px;">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-envelope"></i></div>
+            <strong>No pending invitations</strong>
+            <p class="panel-sub">Invitations sent to your email address will show up here.</p>
+        </div>
+    }
+    else
+    {
+        <ul class="invite-list">
+            @foreach (var i in Model)
+            {
+                <li class="invite-row">
+                    <span class="avatar avatar-sm">@i.TeamName.Substring(0, 1).ToUpperInvariant()</span>
+                    <span>
+                        <strong>@i.TeamName</strong>
+                        <small>@(i.WorkspaceName + " · as " + i.RoleName + (string.IsNullOrWhiteSpace(i.SentByName) ? "" : " · from " + i.SentByName) + " · expires " + i.ExpiresAt.ToString("MMM d"))</small>
+                    </span>
+                    <span class="invite-actions">
+                        <form asp-action="Accept" method="post">
+                            <input type="hidden" name="id" value="@i.Id" />
+                            <button type="submit" class="btn-tf">Accept</button>
+                        </form>
+                        <form asp-action="Decline" method="post">
+                            <input type="hidden" name="id" value="@i.Id" />
+                            <button type="submit" class="btn-tf-light">Decline</button>
+                        </form>
+                    </span>
+                </li>
+            }
+        </ul>
+    }
+</section>

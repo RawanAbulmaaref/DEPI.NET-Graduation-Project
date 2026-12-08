@@ -1,0 +1,102 @@
+@model GanttChartDto?
+@{
+    Layout = "_Layout";
+    var projects = ViewData["Projects"] as IReadOnlyList<ProjectOptionDto> ?? Array.Empty<ProjectOptionDto>();
+    var projectId = ViewData["ProjectId"] as int?;
+    var dataUrl = Url.Action("Data", "Gantt", new { projectId = projectId });
+    var barCount = Model?.AllBars.Count ?? 0;
+}
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Northstar / Planning</div>
+        <h1 class="page-title">Project timeline</h1>
+    </div>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+        <form method="get" class="d-flex gap-2">
+            <select name="projectId" class="form-select" style="min-width:200px" onchange="this.form.submit()" aria-label="Project">
+                @foreach (var project in projects)
+                {
+                    <option value="@project.Id" selected="@(projectId == project.Id)">@project.Name</option>
+                }
+            </select>
+        </form>
+        <a class="btn-ghost" asp-controller="Milestones" asp-action="Index" asp-route-projectId="@projectId"><i class="bi bi-flag"></i>Milestones</a>
+        <a class="btn-ghost" asp-controller="Sprints" asp-action="Index" asp-route-projectId="@projectId"><i class="bi bi-lightning-charge"></i>Sprints</a>
+    </div>
+</div>
+
+<div class="tf-stat-strip">
+    <div class="panel stat">
+        <small>Project</small>
+        <b>@(Model == null ? "-" : Model.ProjectName)</b>
+        <span class="text-muted-tf">@(Model?.ViewStart == null ? "No dates set" : $"{Model.ViewStart} to {Model.ViewEnd}")</span>
+    </div>
+    <div class="panel stat">
+        <small>Bars on the chart</small>
+        <b>@barCount</b>
+        <span class="text-muted-tf">@(Model?.Tasks.Count ?? 0) task(s), @(Model?.Milestones.Count ?? 0) milestone(s)</span>
+    </div>
+    <div class="panel stat">
+        <small>Dependencies</small>
+        <b>@(Model?.Dependencies.Count ?? 0)</b>
+        <span class="text-muted-tf">links drawn between bars</span>
+    </div>
+    <div class="panel stat">
+        <small>Critical path</small>
+        <b>@(Model?.CriticalPath.Count ?? 0)</b>
+        <span class="text-muted-tf">highlighted in red</span>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="card-pad d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="card-intro mb-0">
+            <span class="tile-icon"><i class="bi bi-calendar3"></i></span>
+            <div>
+                <h2 class="panel-title">Gantt chart</h2>
+                <p class="panel-sub mb-0">Read-only view. Milestones show as markers at their date.</p>
+            </div>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <div class="btn-group" role="group" aria-label="Zoom">
+                <button type="button" class="btn-ghost" data-scale="Day" aria-pressed="false">Day</button>
+                <button type="button" class="btn-ghost" data-scale="Week" aria-pressed="false">Week</button>
+                <button type="button" class="btn-ghost" data-scale="Month" aria-pressed="true">Month</button>
+            </div>
+            <a class="btn-ghost" href="#" id="goToday"><i class="bi bi-calendar-check"></i>Today</a>
+        </div>
+    </div>
+
+    <div class="tf-gantt" id="gantt" data-endpoint="@dataUrl"></div>
+
+    <div class="tf-empty" id="ganttEmpty" hidden style="margin:16px">
+        <i class="bi bi-calendar3"></i>
+        <strong>No bars to draw yet</strong>
+        <p>Add tasks with start and due dates, plus a milestone, and the timeline fills in.</p>
+    </div>
+</section>
+
+@if (Model != null && Model.CriticalPath.Count > 0)
+{
+    <section class="panel card-pad mt-3">
+        <h2 class="panel-title mb-2">Critical path</h2>
+        <p class="panel-sub">Tasks whose delay pushes the project end date.</p>
+        <div class="d-flex flex-wrap gap-2">
+            @foreach (var criticalId in Model.CriticalPath)
+            {
+                var criticalBar = Model.AllBars.FirstOrDefault(b => b.Id == criticalId);
+                <span class="pill pill-coral">@(criticalBar?.Name ?? criticalId)</span>
+            }
+        </div>
+    </section>
+}
+
+@section Styles {
+    <link href="https://cdn.jsdelivr.net/npm/frappe-gantt@0.6.1/dist/frappe-gantt.css" rel="stylesheet" />
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/frappe-gantt@0.6.1/dist/frappe-gantt.min.js"></script>
+    <script src="~/js/gantt.js"></script>
+}

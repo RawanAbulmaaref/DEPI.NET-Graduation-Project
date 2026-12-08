@@ -1,0 +1,175 @@
+﻿@{
+    Layout = "~/Views/Shared/_LandingLayout.cshtml";
+    ViewData["Title"] = "Organize your team's work in one place";
+}
+
+<div class="lp">
+
+    <header class="lp-header">
+        <div class="lp-wrap lp-header-in">
+            <a asp-controller="Landing" asp-action="Index" class="brand">
+                <span class="brand-mark"><i class="bi bi-check2-square"></i></span>TaskFlow
+            </a>
+
+            <nav class="lp-nav" aria-label="Page sections">
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How it works</a>
+                <a href="#roles">Roles</a>
+            </nav>
+
+            <div class="lp-header-actions">
+                <a asp-controller="Account" asp-action="Login" class="lp-link-signin">Sign in</a>
+                <a asp-controller="Account" asp-action="Register" class="lp-btn lp-btn-primary lp-btn-sm">Create account</a>
+                <button type="button" class="lp-theme" aria-label="Toggle theme"><i class="bi bi-moon"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+
+        @* ---------- Hero ---------- *@
+        <section class="lp-hero">
+            <div class="lp-wrap">
+                <div class="lp-hero-in">
+                    <h1>Organize your team's work in <em>one place</em></h1>
+                    <p class="lp-lede">
+                        TaskFlow helps teams plan projects, assign tasks, and track progress,
+                        with clear roles so everyone sees only what they should.
+                    </p>
+                    <div class="lp-actions">
+                        <a asp-controller="Account" asp-action="Login" class="lp-btn lp-btn-primary">Sign in</a>
+                        <a asp-controller="Account" asp-action="Register" class="lp-btn lp-btn-ghost">Create account</a>
+                    </div>
+                    <p class="lp-hint">Free to try. No setup needed.</p>
+                </div>
+            </div>
+        </section>
+
+        @* ---------- Features ---------- *@
+        <section class="lp-section lp-section-surface" id="features">
+            <div class="lp-wrap">
+                <div class="lp-head">
+                    <h2>Everything your team needs</h2>
+                    <p>Simple tools that work together.</p>
+                </div>
+
+                <div class="lp-grid">
+                    <article class="lp-card">
+                        <span class="lp-icon"><i class="bi bi-diagram-3"></i></span>
+                        <h3>Workspaces and teams</h3>
+                        <p>Create a workspace for your company or project, then organize people into teams.</p>
+                    </article>
+
+                    <article class="lp-card">
+                        <span class="lp-icon"><i class="bi bi-kanban"></i></span>
+                        <h3>Kanban boards and tasks</h3>
+                        <p>Plan work on boards, move tasks between columns, and see what's in progress at a glance.</p>
+                    </article>
+
+                    <article class="lp-card">
+                        <span class="lp-icon"><i class="bi bi-shield-check"></i></span>
+                        <h3>Roles and permissions</h3>
+                        <p>Give each person the right level of access: Owner, Admin, Member, or Viewer.</p>
+                    </article>
+
+                    <article class="lp-card">
+                        <span class="lp-icon"><i class="bi bi-chat-square-text"></i></span>
+                        <h3>Collaboration</h3>
+                        <p>Comment on tasks, attach files, and get notified when something changes.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        @* ---------- How it works ---------- *@
+        <section class="lp-section" id="how-it-works">
+            <div class="lp-wrap">
+                <div class="lp-head">
+                    <h2>Get started in three steps</h2>
+                </div>
+
+                <ol class="lp-steps">
+                    <li class="lp-step">
+                        <span class="lp-step-num">1</span>
+                        <h3>Create a workspace</h3>
+                        <p>Name it and you become its owner.</p>
+                    </li>
+                    <li class="lp-step">
+                        <span class="lp-step-num">2</span>
+                        <h3>Invite your team</h3>
+                        <p>Send invitations by email and choose a role for each person.</p>
+                    </li>
+                    <li class="lp-step">
+                        <span class="lp-step-num">3</span>
+                        <h3>Assign and track work</h3>
+                        <p>Create tasks, move them across the board, and follow progress.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        @* ---------- Roles ---------- *@
+        <section class="lp-section lp-section-surface" id="roles">
+            <div class="lp-wrap">
+                <div class="lp-head">
+                    <h2>The right access for everyone</h2>
+                    <p>Roles are set per team, so the same person can lead one team and contribute to another.</p>
+                </div>
+
+                <div class="lp-table-wrap">
+                    <table class="lp-table">
+                        <caption class="lp-sr">The four team roles and what each one can do</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Role</th>
+                                <th scope="col">What they can do</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row"><span class="lp-role"><span class="lp-role-dot lp-dot-owner"></span>Owner</span></th>
+                                <td>Full control, including team settings and member roles.</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><span class="lp-role"><span class="lp-role-dot lp-dot-admin"></span>Admin</span></th>
+                                <td>Manages teams, invites members, and manages roles.</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><span class="lp-role"><span class="lp-role-dot lp-dot-member"></span>Member</span></th>
+                                <td>Creates and edits tasks, comments, uploads files, and logs time.</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><span class="lp-role"><span class="lp-role-dot lp-dot-viewer"></span>Viewer</span></th>
+                                <td>Read-only access to projects, tasks, and reports.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="lp-note"><i class="bi bi-info-circle"></i>The workspace creator always has full control.</p>
+            </div>
+        </section>
+
+        @* ---------- Call to action ---------- *@
+        <section class="lp-section">
+            <div class="lp-wrap">
+                <div class="lp-cta">
+                    <h2>Ready to get your team organized?</h2>
+                    <p>Create your account and start your first workspace in minutes.</p>
+                    <div class="lp-actions">
+                        <a asp-controller="Account" asp-action="Register" class="lp-btn lp-btn-primary">Create account</a>
+                        <a asp-controller="Account" asp-action="Login" class="lp-btn lp-btn-ghost">Sign in</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="lp-footer">
+        <div class="lp-wrap">
+            <p>TaskFlow &middot; Graduation project, DEPI / Rowad Masr &middot; &copy; 2026</p>
+        </div>
+    </footer>
+
+</div>

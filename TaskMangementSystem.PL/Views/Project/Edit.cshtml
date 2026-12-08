@@ -1,0 +1,125 @@
+﻿
+@model TaskManagementSystem.BLL.DTOs.ProjectFormDto
+
+@{
+    ViewData["Title"] = "Edit Project";
+    ViewData["Section"] = "Workspace";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/projects.css" asp-append-version="true" />
+}
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Workspace / Projects / Edit</div>
+        <h1 class="page-title">Edit project</h1>
+        <p class="projects-subtitle">Update your project information and timeline.</p>
+    </div>
+
+    <a asp-action="Index"
+       asp-route-workspaceId="@ViewBag.WorkspaceId"
+       class="btn-tf-light">
+        <i class="bi bi-arrow-left"></i>
+        Back to projects
+    </a>
+</div>
+
+<div class="project-form-layout">
+    <section class="panel project-form-panel">
+        <div class="project-form-heading">
+            <div class="project-form-icon">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+            <div>
+                <h2>Project information</h2>
+                <p>Make changes to your existing project.</p>
+            </div>
+        </div>
+
+        <form asp-action="Edit"
+              asp-route-id="@ViewBag.ProjectId"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All"
+                 class="text-danger validation-summary mb-3"></div>
+
+            <div class="project-form-group">
+                <label asp-for="Name" class="project-label">
+                    Project name <span>*</span>
+                </label>
+                <input asp-for="Name"
+                       class="form-control project-input"
+                       placeholder="Project name" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="project-form-group">
+                <label asp-for="Description" class="project-label">
+                    Description
+                </label>
+                <textarea asp-for="Description"
+                          class="form-control project-input project-textarea"
+                          rows="4"
+                          placeholder="Project description"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="project-form-dates">
+                <div class="project-form-group">
+                    <label asp-for="PlannedStartDate" class="project-label">
+                        Planned start date
+                    </label>
+                    <input asp-for="PlannedStartDate"
+                           type="date"
+                           class="form-control project-input" />
+                    <span asp-validation-for="PlannedStartDate" class="text-danger"></span>
+                </div>
+
+                <div class="project-form-group">
+                    <label asp-for="PlannedEndDate" class="project-label">
+                        Planned end date
+                    </label>
+                    <input asp-for="PlannedEndDate"
+                           type="date"
+                           class="form-control project-input" />
+                    <span asp-validation-for="PlannedEndDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="project-form-footer">
+                <a asp-action="Index"
+                   asp-route-workspaceId="@ViewBag.WorkspaceId"
+                   class="btn-tf-light">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn-tf">
+                    <i class="bi bi-check-lg"></i>
+                    Save changes
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <aside class="panel project-form-tip">
+        <div class="project-tip-icon">
+            <i class="bi bi-info-circle"></i>
+        </div>
+        <h3>Keep it updated</h3>
+        <p>Make sure your project information reflects the latest plan.</p>
+
+        <ul>
+            <li><i class="bi bi-check-circle"></i> Keep the project name clear.</li>
+            <li><i class="bi bi-check-circle"></i> Update the description when needed.</li>
+            <li><i class="bi bi-check-circle"></i> Review the planned dates.</li>
+        </ul>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

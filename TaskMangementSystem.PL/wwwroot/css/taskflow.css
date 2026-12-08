@@ -1,0 +1,98 @@
+/* TaskFlow Razor views: the small helpers the shared screens need on top of the page styles */
+.tf-content>.page-head:first-child,.tf-content>.d-flex:first-child{margin-top:0}
+
+/* empty states */
+.tf-empty{padding:34px 24px;text-align:center;border:1px dashed var(--tf-border);border-radius:16px;background:var(--tf-surface-2)}
+.tf-empty .bi{font-size:26px;color:var(--tf-primary)}
+.tf-empty strong{display:block;margin:10px 0 4px;font-size:15px}
+.tf-empty p{margin:0;color:var(--tf-muted);font-size:13px}
+
+/* form cards used by the create/edit screens */
+.tf-form-card{padding:24px}
+.tf-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tf-form-grid .span-2{grid-column:1/-1}
+.tf-form-card label{font-weight:600;font-size:13px;margin-bottom:6px;display:block}
+.tf-form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;padding-top:18px;border-top:1px solid var(--tf-border)}
+@media(max-width:767.98px){.tf-form-grid{grid-template-columns:1fr}}
+
+/* simple data tables */
+.tf-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.tf-table th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tf-muted);font-weight:800;padding:10px 12px;border-bottom:1px solid var(--tf-border);text-align:left}
+.tf-table td{padding:12px;border-bottom:1px solid var(--tf-border);vertical-align:middle}
+.tf-table tbody tr:last-child td{border-bottom:0}
+.tf-table .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+
+/* checkbox groups inside the rule and webhook forms */
+.tf-check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.tf-check{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--tf-border);border-radius:11px;font-size:13px;font-weight:500;background:var(--tf-surface)}
+.tf-check input{accent-color:var(--tf-primary)}
+.tf-check span.swatch{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* chart containers */
+.tf-chart-box{position:relative;height:280px}
+.tf-chart-box.short{height:220px}
+
+/* inline toolbar above lists */
+.tf-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.tf-toolbar .tf-filters{display:flex;gap:10px;flex-wrap:wrap}
+
+/* vertical sub-nav */
+.tf-subnav{display:flex;flex-direction:column;gap:4px}
+.tf-subnav a{padding:10px 12px;border-radius:10px;color:var(--tf-muted);font-weight:600;font-size:13px}
+.tf-subnav a.active{background:var(--tf-primary-soft);color:var(--tf-primary)}
+@media(max-width:767.98px){.tf-subnav{flex-direction:row;overflow-x:auto}}
+
+/* Frappe Gantt skin */
+.tf-gantt{position:relative;min-height:320px;border-top:1px solid var(--tf-border);padding:14px 16px 8px;overflow-x:auto}
+.gantt-container{font-family:inherit!important}
+.gantt .bar-label{fill:#fff!important;font-weight:700}
+.gantt .bar{fill:#5b4bff!important}
+.gantt .bar-progress{fill:#8b7bff!important}
+.gantt .grid-header{fill:var(--tf-surface-2)!important;stroke:var(--tf-border)!important}
+.gantt .grid-row{fill:var(--tf-surface)!important}
+.gantt .grid-row:nth-child(even){fill:var(--tf-surface-2)!important}
+.gantt .row-line,.gantt .tick{stroke:var(--tf-border)!important}
+.gantt .today-highlight{fill:rgba(255,93,108,.12)!important}
+.gantt .lower-text,.gantt .upper-text{fill:var(--tf-muted)!important}
+.gantt-popup{padding:12px 14px;border-radius:12px;background:var(--tf-surface);border:1px solid var(--tf-border);font-size:12.5px;color:var(--tf-text);box-shadow:0 18px 40px -18px rgba(22,22,58,.4)}
+.gantt .bar-wrapper.critical .bar{fill:#ff5d6c!important}
+.gantt .bar-wrapper.critical .bar-progress{fill:#ff8b95!important}
+
+/* stat strip used on the timesheet and burndown screens */
+.tf-stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:20px}
+.tf-stat-strip .stat{padding:18px 20px}
+.tf-stat-strip .stat small{color:var(--tf-muted);font-weight:600}
+.tf-stat-strip .stat b{display:block;font-size:26px;letter-spacing:-.02em;margin:4px 0 2px}
+.tf-stat-strip .stat span{font-size:12px;font-weight:700}
+
+/* flash messages */
+.tf-flash{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:13px;margin-bottom:18px;font-weight:600;font-size:13.5px}
+.tf-flash.ok{background:var(--tf-green-soft);color:var(--tf-green)}
+.tf-flash.error{background:#ffe3e6;color:#c92a3a}
+html[data-theme=dark] .tf-flash.error{background:#4a1d28;color:#ff8b95}
+
+/* numbered section headings in the rule and webhook builders */
+.tf-section-title{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800;margin:24px 0 12px;padding-top:18px;border-top:1px solid var(--tf-border)}
+.tf-section-title .badge-num{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--tf-primary-soft);color:var(--tf-primary);font-size:12px;font-weight:800}
+.tf-hint-list{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:12px;background:var(--tf-surface-2);margin-top:12px}
+
+/* the stat cards read label-above-value, whatever the base card does */
+.tf-stat-strip .stat{display:block}
+.tf-stat-strip .stat b{font-size:24px;line-height:1.2}
+.tf-toolbar .tf-filters .form-control{width:auto;min-width:150px}
+
+/* time tracking summary cards use the .stats wrapper from the design */
+.stats .stat{display:block}
+
+/* Merge-repair additions: phone-width fixes, added because the original design
+   was built for a wider shell. Nothing here changes the desktop layout. */
+@media (max-width: 767.98px) {
+  .page-head { flex-wrap: wrap; row-gap: 12px; }
+  .page-head > div { min-width: 0; }
+  .tf-table { display: block; width: 100%; overflow-x: auto; white-space: nowrap; }
+  .tf-toolbar, .tf-filters, .tf-form-actions { flex-wrap: wrap; }
+  .split { grid-template-columns: 1fr; }
+  .tl li { grid-template-columns: 40px 1fr; row-gap: 10px; }
+  .tl li > div:last-child { grid-column: 1 / -1; flex-wrap: wrap; }
+  .card-pad { padding: 18px; }
+}

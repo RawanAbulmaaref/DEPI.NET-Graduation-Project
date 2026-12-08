@@ -1,0 +1,187 @@
+@model TimeTrackingSummaryDto
+@{
+    Layout = "_Layout";
+    var tasks = ViewData["Tasks"] as IReadOnlyList<TaskOptionDto> ?? Array.Empty<TaskOptionDto>();
+    var projectId = ViewData["ProjectId"] as int?;
+    var weekOffset = (int)(ViewData["WeekOffset"] ?? 0);
+    var weekStart = (DateOnly)ViewData["WeekStart"]!;
+    var timer = Model.RunningTimer;
+}
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Northstar / Time tracking &amp; timesheets</div>
+        <h1 class="page-title">Time tracking</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn-ghost" asp-action="Index" asp-route-weekOffset="@(weekOffset - 1)" asp-route-projectId="@projectId" aria-label="Previous week">
+            <i class="bi bi-chevron-left"></i>
+        </a>
+        <a class="btn-ghost" asp-action="Index" asp-route-weekOffset="@(weekOffset + 1)" asp-route-projectId="@projectId" aria-label="Next week">
+            <i class="bi bi-chevron-right"></i>
+        </a>
+        <a class="btn-ghost" asp-action="Timesheet" asp-route-projectId="@projectId"><i class="bi bi-table"></i>Timesheet</a>
+        <a class="btn-ghost" asp-action="Export"><i class="bi bi-download"></i>Export timesheet</a>
+    </div>
+</div>
+
+<div class="stats">
+    <div class="panel stat">
+        <small>This week (@weekStart.ToString("dd MMM"))</small>
+        <b>@Model.WeekMinutesText</b>
+        <span style="color:var(--brand)">@Model.EntryCount entr@(Model.EntryCount == 1 ? "y" : "ies")</span>
+    </div>
+    <div class="panel stat">
+        <small>Today</small>
+        <b>@Model.TodayMinutesText</b>
+        <span style="color:var(--mint)">@Model.TrackedTaskCount task(s) tracked</span>
+    </div>
+    <div class="panel stat">
+        <small>Estimate variance</small>
+        <b>@Model.VarianceText</b>
+        <span style="color:@(Model.IsUnderEstimate ? "var(--mint)" : "var(--coral)")">
+            @(Model.IsUnderEstimate ? "Under estimate" : "Over estimate")
+        </span>
+    </div>
+</div>
+
+<div class="split">
+    <section class="panel card-pad">
+        <h2 class="panel-title">Hours this week</h2>
+        <p class="panel-sub">Logged time per day (UTC)</p>
+
+        <div class="week">
+            @foreach (var day in Model.Days)
+            {
+                var height = Math.Max(4, Model.PercentOfPeak(day));
+                <div class="day @(day.Minutes == 0 ? "off" : string.Empty)">
+                    <b>@day.MinutesText</b>
+                    <i style="--h:@(height)%"></i>
+                    <small>@day.DayLabel</small>
+                </div>
+            }
+        </div>
+
+        @if (Model.RecentEntries.Count == 0)
+        {
+            <div class="tf-empty mt-3">
+                <i class="bi bi-clock-history"></i>
+                <strong>No time logged this week</strong>
+                <p>Start the timer or log an entry manually to fill this list.</p>
+            </div>
+        }
+        else
+        {
+            <ul class="entries">
+                @foreach (var entry in Model.RecentEntries)
+                {
+                    <li>
+                        <span class="avatar" style="background:var(--brand-soft);color:var(--brand)"><i class="bi bi-clock"></i></span>
+                        <div>
+                            <strong>@entry.TaskTitle</strong>
+                            <small>
+                                @entry.ProjectName · @entry.StartedAt.ToString("ddd dd MMM HH:mm")
+                                @if (!string.IsNullOrWhiteSpace(entry.WorkNote))
+                                {
+                                    <text> · @entry.WorkNote</text>
+                                }
+                            </small>
+                        </div>
+                        <span class="t">@entry.DurationText</span>
+                        <form method="post" asp-action="DeleteEntry" asp-route-projectId="@projectId"
+                              onsubmit="return confirm('Delete this time entry?');">
+                            <input type="hidden" name="id" value="@entry.Id" />
+                            <button type="submit" class="btn-ghost" aria-label="Delete entry" style="height:34px;padding:0 12px">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <aside>
+        <section class="panel timer" id="timerCard"
+                 data-started-at="@(timer?.StartedAt.ToString("o"))">
+            <small class="text-secondary fw-semibold">@(timer != null ? timer.TaskTitle : "No timer running")</small>
+            <output id="timerClock" aria-live="off">@(timer?.ElapsedText ?? "00:00:00")</output>
+
+            @if (timer != null)
+            {
+                <form method="post" asp-action="StopTimer" asp-route-projectId="@projectId">
+                    <button class="btn-tf" type="submit"><i class="bi bi-pause-fill"></i><span>Stop timer</span></button>
+                </form>
+            }
+            else if (tasks.Count == 0)
+            {
+                <p class="panel-sub mb-0">There are no tasks to track yet.</p>
+            }
+            else
+            {
+                <form method="post" asp-action="StartTimer" asp-route-projectId="@projectId" class="d-flex flex-column gap-2">
+                    <select class="form-select" name="taskId" aria-label="Task to track" required>
+                        @foreach (var task in tasks)
+                        {
+                            <option value="@task.Id">@task.Title · @task.ProjectName</option>
+                        }
+                    </select>
+                    <button class="btn-tf" type="submit"><i class="bi bi-play-fill"></i><span>Start timer</span></button>
+                </form>
+            }
+        </section>
+
+        <section class="panel card-pad mt-3">
+            <h2 class="panel-title">Log time manually</h2>
+            <p class="panel-sub">For work you did away from the timer.</p>
+
+            @if (tasks.Count == 0)
+            {
+                <p class="panel-sub mb-0">No tasks available yet.</p>
+            }
+            else
+            {
+                <form method="post" asp-action="AddEntry" asp-route-projectId="@projectId" class="d-flex flex-column gap-2">
+                    <label for="entryTask">Task</label>
+                    <select id="entryTask" class="form-select" name="TaskId" required>
+                        @foreach (var task in tasks)
+                        {
+                            <option value="@task.Id">@task.Title · @task.ProjectName</option>
+                        }
+                    </select>
+
+                    <label for="entryStart">Start (UTC)</label>
+                    <input id="entryStart" class="form-control" type="datetime-local" name="StartedAt"
+                           value="@DateTime.UtcNow.AddHours(-1).ToString("yyyy-MM-ddTHH:mm")" required />
+
+                    <label for="entryEnd">End (UTC)</label>
+                    <input id="entryEnd" class="form-control" type="datetime-local" name="EndedAt"
+                           value="@DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm")" required />
+
+                    <label for="entryNote">Note</label>
+                    <input id="entryNote" class="form-control" type="text" name="WorkNote" maxlength="500" placeholder="What did you work on?" />
+
+                    <button class="btn-tf mt-2" type="submit"><i class="bi bi-plus-lg"></i>Add entry</button>
+                </form>
+            }
+        </section>
+
+        <section class="panel card-pad mt-3">
+            <h2 class="panel-title">At a glance</h2>
+            <dl class="glance-list">
+                <div><dt>Estimated</dt><dd>@Model.EstimatedText</dd></div>
+                <div><dt>Actual</dt><dd>@Model.ActualText</dd></div>
+                <div><dt>Variance</dt><dd>@Model.VarianceText</dd></div>
+                <div><dt>Access</dt><dd>Role-aware</dd></div>
+            </dl>
+            <div class="notice">
+                <i class="bi bi-shield-check"></i>
+                <div><strong>Permission protected</strong><p>Actions shown here follow your workspace and team permissions.</p></div>
+            </div>
+        </section>
+    </aside>
+</div>
+
+@section Scripts {
+    <script src="~/js/timer.js"></script>
+}

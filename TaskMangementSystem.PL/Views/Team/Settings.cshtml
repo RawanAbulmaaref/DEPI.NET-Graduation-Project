@@ -1,0 +1,67 @@
+@model TaskMangementSystem.PL.ViewModels.TeamSettingsViewModel
+@{
+    ViewData["Title"] = "Team settings";
+    ViewData["Section"] = "Teams";
+    var t = Model.Team;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+}
+
+<partial name="_Alerts" />
+
+<div class="page-head align-items-center">
+    <div>
+        <div class="page-eyebrow">Teams / @t.Name</div>
+        <h1 class="page-title">Team settings</h1>
+    </div>
+    <a asp-action="Details" asp-route-teamId="@t.Id" class="btn-tf-light">Back to team</a>
+</div>
+
+<div class="split-layout settings-layout">
+    <section class="panel settings-card">
+        <div class="card-intro">
+            <span class="tile-icon"><i class="bi bi-people"></i></span>
+            <div>
+                <h2 class="panel-title">Team information</h2>
+                <p class="panel-sub">Name and description shown to the team.</p>
+            </div>
+        </div>
+
+        <form asp-action="Settings" asp-route-teamId="@t.Id" method="post" class="ws-form" novalidate>
+            <input type="hidden" name="teamId" value="@t.Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Form.Name" class="form-label"></label>
+                <input asp-for="Form.Name" class="form-control" maxlength="200" />
+                <span asp-validation-for="Form.Name" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Form.Description" class="form-label"></label>
+                <textarea asp-for="Form.Description" class="form-control" rows="3" maxlength="1000"></textarea>
+                <span asp-validation-for="Form.Description" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn-tf">Save changes</button>
+        </form>
+    </section>
+
+    <aside class="panel glance-card">
+        <h2 class="panel-title">At a glance</h2>
+        <dl class="glance-list">
+            <div><dt>Members</dt><dd>@t.MemberCount</dd></div>
+            <div><dt>Projects</dt><dd>@t.ProjectCount</dd></div>
+            <div><dt>Created</dt><dd>@t.CreatedAt.ToString("MMM d, yyyy")</dd></div>
+            <div><dt>Your role</dt><dd>@t.MyRoleName</dd></div>
+        </dl>
+        <div class="notice">
+            <i class="bi bi-shield-check"></i>
+            <div>
+                <strong>Permission protected</strong>
+                <p>Only people with the Team.Manage permission can change these settings.</p>
+            </div>
+        </div>
+    </aside>
+</div>

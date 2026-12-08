@@ -1,0 +1,25 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - TaskFlow</title>
+    <meta name="description" content="TaskFlow helps teams plan projects, assign tasks, and track progress, with clear roles so everyone sees only what they should." />
+
+    @* Loaded first, exactly like the main layout: it applies the saved light/dark choice before the first paint *@
+    <script src="~/js/theme.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    @* Same order as the main layout: shell, then the page's own styles, then theme.css last *@
+    <link rel="stylesheet" href="~/css/tf-shell.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+</head>
+<body>
+    @RenderBody()
+</body>
+</html>

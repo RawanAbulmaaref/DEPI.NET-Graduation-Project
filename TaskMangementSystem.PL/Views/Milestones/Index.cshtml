@@ -1,0 +1,108 @@
+@model IReadOnlyList<MilestoneDto>
+@{
+    Layout = "_Layout";
+    var projects = ViewData["Projects"] as IReadOnlyList<ProjectOptionDto> ?? Array.Empty<ProjectOptionDto>();
+    var projectId = ViewData["ProjectId"] as int?;
+    var completed = Model.Count(m => m.IsCompleted);
+    var overdue = Model.Count(m => m.IsOverdue);
+    var next = Model.Where(m => !m.IsCompleted).OrderBy(m => m.MilestoneDate).FirstOrDefault();
+}
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Northstar / Milestone management</div>
+        <h1 class="page-title">Milestones</h1>
+    </div>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+        <form method="get" class="d-flex gap-2">
+            <select name="projectId" class="form-select" style="min-width:200px" onchange="this.form.submit()" aria-label="Project">
+                @foreach (var project in projects)
+                {
+                    <option value="@project.Id" selected="@(projectId == project.Id)">@project.Name</option>
+                }
+            </select>
+        </form>
+        <a class="btn-tf" asp-action="Create" asp-route-projectId="@projectId"><i class="bi bi-plus-lg"></i>Add milestone</a>
+    </div>
+</div>
+
+<div class="split">
+    <section class="panel card-pad">
+        <div class="card-intro">
+            <span class="tile-icon"><i class="bi bi-flag"></i></span>
+            <div>
+                <h2 class="panel-title">Delivery points</h2>
+                <p class="panel-sub">Track the moments that matter across the project.</p>
+            </div>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="tf-empty">
+                <i class="bi bi-flag"></i>
+                <strong>No milestones yet</strong>
+                <p>Add the first delivery point to put it on the timeline and the Gantt chart.</p>
+            </div>
+        }
+        else
+        {
+            <ol class="tl">
+                @foreach (var milestone in Model)
+                {
+                    var color = milestone.IsCompleted ? "#12b886"
+                        : milestone.Status == "Cancelled" ? "#94a3b8"
+                        : milestone.IsOverdue ? "#ff5d6c"
+                        : milestone.Status == "InProgress" ? "#5b4bff"
+                        : "#f59f00";
+
+                    <li class="@(milestone.IsCompleted ? "done" : string.Empty)" style="--c:@color;--p:@(milestone.ProgressPercent)%">
+                        <span class="tl-dot"><i class="bi bi-@milestone.TimelineIcon"></i></span>
+                        <div>
+                            <strong>@milestone.Name</strong>
+                            <small>@milestone.TimingText · @milestone.CompletedTaskCount/@milestone.TaskCount task(s) · @milestone.DateText</small>
+                            <div class="bar"><i></i></div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="pill @milestone.StatusPillClass">@milestone.StatusLabel</span>
+                            <div class="date-chip"><small>@milestone.MonthLabel</small>@milestone.DayNumber</div>
+                            @if (!milestone.IsCompleted)
+                            {
+                                <form method="post" asp-action="Complete" asp-route-projectId="@projectId">
+                                    <input type="hidden" name="id" value="@milestone.Id" />
+                                    <button type="submit" class="btn-ghost" style="height:34px;padding:0 12px" aria-label="Mark completed">
+                                        <i class="bi bi-check2"></i>
+                                    </button>
+                                </form>
+                            }
+                            <a class="btn-ghost" style="height:34px;padding:0 12px" asp-action="Edit" asp-route-id="@milestone.Id" aria-label="Edit milestone">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" asp-action="Delete" asp-route-projectId="@projectId"
+                                  onsubmit="return confirm('Delete this milestone?');">
+                                <input type="hidden" name="id" value="@milestone.Id" />
+                                <button type="submit" class="btn-ghost" style="height:34px;padding:0 12px" aria-label="Delete milestone">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ol>
+        }
+    </section>
+
+    <aside class="panel card-pad">
+        <h2 class="panel-title">At a glance</h2>
+        <dl class="glance-list">
+            <div><dt>Milestones</dt><dd>@Model.Count</dd></div>
+            <div><dt>Completed</dt><dd><span class="pill pill-green">@completed</span></dd></div>
+            <div><dt>Overdue</dt><dd><span class="pill @(overdue > 0 ? "pill-coral" : "pill-green")">@overdue</span></dd></div>
+            <div><dt>Next up</dt><dd>@(next == null ? "-" : next.Name)</dd></div>
+            <div><dt>Access</dt><dd>Role-aware</dd></div>
+        </dl>
+        <div class="notice">
+            <i class="bi bi-shield-check"></i>
+            <div><strong>Permission protected</strong><p>Actions shown here follow your workspace and team permissions.</p></div>
+        </div>
+    </aside>
+</div>

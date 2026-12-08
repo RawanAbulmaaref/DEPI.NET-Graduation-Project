@@ -1,0 +1,68 @@
+/* Automation rules page. Shell (sidebar, topbar, cards) comes from style.css + ../assets */
+.rules-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.card-top{padding:22px 24px 16px;border-bottom:1px solid var(--tf-border-soft);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.card-top h2{font-size:1.1rem;font-weight:700;margin:0}
+.card-top p{margin:2px 0 0;color:var(--tf-muted);font-size:.82rem}
+.rule-row{display:flex;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid var(--tf-border-soft)}
+.rule-row:last-child{border-bottom:0}
+.rule-row .r-ico{width:40px;height:40px;border-radius:12px;background:var(--tf-primary-soft);color:var(--tf-primary);display:grid;place-items:center;flex:none;font-size:1.1rem}
+.rule-row .r-main{flex:1;min-width:0}
+.rule-row .r-t{font-weight:700;font-size:.82rem;line-height:1.3}
+.rule-row .r-s{font-size:.7rem;color:var(--tf-muted)}
+.rule-row.off .r-ico{background:var(--tf-bg);color:var(--tf-muted)}
+.rule-row.off .r-t{color:var(--tf-muted)}
+.rule-row.active-rule{background:color-mix(in srgb,var(--tf-primary-soft) 45%,transparent)}
+.tf-switch{position:relative;width:44px;height:24px;flex:none;border:0;border-radius:999px;background:#cfd3e2;padding:0;transition:background .18s;cursor:pointer}
+.tf-switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+.tf-switch[aria-checked="true"]{background:var(--tf-primary)}
+.tf-switch[aria-checked="true"]::after{transform:translateX(20px)}
+[data-bs-theme="dark"] .tf-switch{background:#3a4060}
+.dots-wrap{position:relative;flex:none}
+.dots-wrap .dropdown-menu{font-size:.85rem;border-radius:12px;border-color:var(--tf-border);background:var(--tf-surface)}
+.step{display:flex;gap:16px;padding:0 24px}
+.step-rail{display:flex;flex-direction:column;align-items:center;flex:none}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--tf-primary-soft);color:var(--tf-muted);display:grid;place-items:center;font-size:.75rem;font-weight:700;border:1px solid var(--tf-border)}
+.step-line{flex:1;width:0;border-left:1px dashed var(--tf-border);min-height:24px;margin:6px 0}
+.step-body{flex:1;min-width:0;padding:18px 0 8px}
+.step:last-of-type .step-line{display:none}
+.step-label{font-size:.68rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--tf-muted);margin-bottom:8px}
+.pick-row{width:100%;display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--tf-border);border-radius:12px;background:var(--tf-bg);color:var(--tf-text);font-size:.82rem;font-weight:600;text-align:left}
+.pick-row:hover,.pick-row[aria-expanded="true"]{border-color:var(--tf-primary);background:var(--tf-surface)}
+.pick-row .p-ico{width:30px;height:30px;border-radius:9px;background:var(--tf-primary-soft);color:var(--tf-primary);display:grid;place-items:center;flex:none}
+.pick-row .p-txt{flex:1;min-width:0}
+.pick-row .bi-chevron-right{color:var(--tf-muted);transition:transform .15s}
+.pick-row[aria-expanded="true"] .bi-chevron-right{transform:rotate(90deg)}
+.picker{margin-top:8px;border:1px solid var(--tf-border);border-radius:12px;background:var(--tf-surface);box-shadow:var(--tf-shadow);padding:6px;display:none}
+.picker.show{display:block}
+.picker button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:9px 10px;border-radius:9px;color:var(--tf-text);font-size:.82rem;text-align:left}
+.picker button:hover{background:var(--tf-bg)}
+.picker button.sel{background:var(--tf-primary-soft);color:var(--tf-primary);font-weight:700}
+.picker button .bi{color:var(--tf-primary)}
+.cond-row{display:grid;grid-template-columns:1fr .7fr 1.2fr 36px;gap:8px;margin-bottom:8px}
+.cond-row select{border:1px solid var(--tf-border);border-radius:12px;background:var(--tf-bg);color:var(--tf-text);font-size:.82rem;padding:9px 12px;min-height:42px;min-width:0;width:100%}
+.cond-row select:focus{outline:2px solid var(--tf-primary);background:var(--tf-surface)}
+.cond-x{border:1px solid var(--tf-border);background:var(--tf-surface);color:var(--tf-muted);border-radius:10px;height:42px;display:grid;place-items:center}
+.cond-x:hover{color:var(--tf-red);border-color:var(--tf-red)}
+.add-cond{border:0;background:transparent;color:var(--tf-primary);font-weight:700;font-size:.78rem;padding:6px 0;display:inline-flex;align-items:center;gap:6px}
+.add-cond:hover{color:var(--tf-primary-hover)}
+.builder-foot{padding:16px 24px 22px;border-top:1px solid var(--tf-border-soft);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.btn-soft{background:var(--tf-bg);border:1px solid var(--tf-border);color:var(--tf-text);border-radius:12px;font-weight:600;padding:10px 18px}
+.btn-soft:hover{background:var(--tf-primary-soft);color:var(--tf-primary)}
+.save-pill{transition:all .2s}
+.toast-wrap{position:fixed;right:20px;bottom:20px;z-index:2000;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 40px)}
+.tf-toast{background:var(--tf-surface);border:1px solid var(--tf-border);border-left:4px solid var(--tf-green);border-radius:12px;padding:12px 16px;box-shadow:0 12px 30px -12px rgba(22,22,58,.35);display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:600}
+.tf-toast .bi{color:var(--tf-green);font-size:1.1rem}
+.tf-toast.info{border-left-color:var(--tf-primary)}.tf-toast.info .bi{color:var(--tf-primary)}
+.page-head{gap:12px}
+@media (max-width:1199.98px){.rules-grid{grid-template-columns:1fr}}
+@media (max-width:575.98px){
+  .rule-row{padding:14px 16px;gap:10px}
+  .step{padding:0 16px;gap:12px}
+  .card-top{padding:18px 16px 14px;flex-wrap:wrap}
+  .builder-foot{padding:14px 16px 18px}
+  .builder-foot .btn-tf,.builder-foot .btn-soft{flex:1;justify-content:center}
+  .cond-row{grid-template-columns:1fr 1fr 36px}
+  .cond-row select:nth-child(3){grid-column:1 / span 2}
+  .cond-row .cond-x{grid-column:3;grid-row:1}
+  .page-head .btn-tf{width:100%;justify-content:center}
+}

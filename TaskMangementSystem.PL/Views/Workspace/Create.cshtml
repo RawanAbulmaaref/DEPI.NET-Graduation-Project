@@ -1,0 +1,50 @@
+@model TaskMangementSystem.PL.ViewModels.WorkspaceFormViewModel
+@{
+    ViewData["Title"] = "Create workspace";
+    ViewData["Section"] = "Workspace";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+}
+
+<div class="page-head">
+    <div>
+        <div class="page-eyebrow">Workspace / New</div>
+        <h1 class="page-title">Create workspace</h1>
+    </div>
+</div>
+
+<section class="panel settings-card" style="max-width: 640px;">
+    <div class="card-intro">
+        <span class="tile-icon"><i class="bi bi-building"></i></span>
+        <div>
+            <h2 class="panel-title">Workspace details</h2>
+            <p class="panel-sub">You will be the owner. You can add teams and members after it is created.</p>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" class="ws-form" novalidate>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" maxlength="200" autofocus />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3" maxlength="1000"></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn-tf">Create workspace</button>
+            <a asp-action="Switch" class="btn-tf-light">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,156 @@
+
+@model TaskMangementSystem.PL.ViewModels.ActivityLogViewModel
+
+@{
+    ViewData["Title"] = "Activity Log";
+    ViewData["Section"] = "Collaboration";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/TaskFlow-Unified/Extras/css/style.css" />
+}
+
+<main class="tf-content">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <div class="tf-eyebrow">Collaboration / Activity Log</div>
+            <h1 class="tf-title">Activity log</h1>
+        </div>
+        <span class="pill-preview">Personal activity</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <section class="tf-card p-4">
+                <div class="card-head">
+                    <span class="ico"><i class="bi bi-clock-history"></i></span>
+                    <div>
+                        <h2>Activity log</h2>
+                        <p>A chronological record of your activities.</p>
+                    </div>
+                </div>
+
+                <div class="list-rows" id="listRows">
+
+                    @if (Model.Activities.Any())
+                    {
+                        var index = 0;
+
+                        foreach (var activity in Model.Activities)
+                        {
+                            index++;
+
+                            <div class="l-item">
+                                <button class="l-row"
+                                        type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#activity-@activity.Id"
+                                        aria-expanded="false"
+                                        aria-controls="activity-@activity.Id">
+
+                                    <span class="l-num">@index</span>
+
+                                    <span class="l-body">
+                                        <span class="t">
+                                            @activity.ActionType
+                                        </span>
+
+                                        <span class="s">
+                                            @activity.Timestamp.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                                        </span>
+                                    </span>
+
+                                    <i class="bi bi-chevron-right l-chev"></i>
+                                </button>
+
+                                <div class="collapse" id="activity-@activity.Id">
+                                    <div class="l-detail">
+                                        <p>
+                                            @(string.IsNullOrWhiteSpace(activity.Description)
+                                                ? "No additional details available."
+                                                : activity.Description)
+                                        </p>
+
+                                        @if (!string.IsNullOrWhiteSpace(activity.EntityName))
+                                        {
+                                            <p>
+                                                <strong>Entity:</strong>
+                                                @activity.EntityName
+                                            </p>
+                                        }
+
+                                        @if (activity.EntityId.HasValue)
+                                        {
+                                            <p>
+                                                <strong>Entity ID:</strong>
+                                                @activity.EntityId
+                                            </p>
+                                        }
+
+                                        @if (activity.TaskId.HasValue)
+                                        {
+                                            <p>
+                                                <strong>Task ID:</strong>
+                                                @activity.TaskId
+                                            </p>
+                                        }
+
+                                        @if (activity.ProjectId.HasValue)
+                                        {
+                                            <p>
+                                                <strong>Project ID:</strong>
+                                                @activity.ProjectId
+                                            </p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+
+                @if (!Model.Activities.Any())
+                {
+                    <div class="empty">
+                        Nothing here yet.
+                    </div>
+                }
+            </section>
+        </div>
+
+        <div class="col-xl-4">
+            <aside class="tf-card glance p-4">
+                <h2>At a glance</h2>
+
+                <div class="glance-row">
+                    <span>Status</span>
+                    <span class="pill pill-green">Available</span>
+                </div>
+
+                <div class="glance-row">
+                    <span>Total activities</span>
+                    <b>@Model.Activities.Count</b>
+                </div>
+
+                <div class="glance-row" style="border-bottom:0">
+                    <span>Last updated</span>
+                    <b>
+                        @(Model.LastUpdated.HasValue
+                            ? Model.LastUpdated.Value.ToLocalTime().ToString("dd MMM, hh:mm tt")
+                            : "No activity yet")
+                    </b>
+                </div>
+
+                <div class="perm">
+                    <i class="bi bi-shield-check"></i>
+                    <div>
+                        <div class="t">Personal activity</div>
+                        <div class="s">
+                            This page displays activity associated with your account.
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</main>
