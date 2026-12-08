@@ -64,7 +64,13 @@ namespace TaskMangementSystem.PL
 
             // Workspace and email services
             builder.Services.AddScoped<ICurrentWorkspace, CurrentWorkspace>();
-            builder.Services.AddScoped<IEmailService, LoggingEmailService>();
+            // Real SMTP when Smtp:Host is configured (user-secrets / environment variables),
+            // otherwise the development stand-in that prints the email to the console
+            builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
+            if (!string.IsNullOrWhiteSpace(builder.Configuration["Smtp:Host"]))
+                builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+            else
+                builder.Services.AddScoped<IEmailService, LoggingEmailService>();
 
             // Business layer + current user + permission policies
             builder.Services.AddHttpContextAccessor();
